@@ -168,7 +168,7 @@ When `autoRetry` is `true` (the default), the client automatically retries 429 r
 | CDN cache eligibility | Check `X-Cacheable-On-Cdn` and the reported URL size/limit pair |
 | Real-time update connections | 500 concurrent per project |
 
-**Monthly usage allowances are separate from technical limits.** Plan-specific overages or monthly service limits do not remove request-rate or concurrency limits. Diagnose the actual response before treating an error as a billing issue.
+**Monthly usage allowances are separate from technical limits.** Every request counts as one call against the plan's monthly CDA allowance, CDN cache hit or not — a hit skips rate limits, not the allowance. Plan-specific overages or monthly service limits do not remove request-rate or concurrency limits. Diagnose the actual response before treating an error as a billing issue.
 
 **CDN caching:** Eligible queries can be cached and selectively invalidated when content changes. Eligibility depends on the length of the internally encoded GET URL, including query and variables, not a fixed gzip-body budget. An eligible response can still be a cache miss.
 
