@@ -7,6 +7,10 @@
 //   allow  loading these is fine
 // Any other skill loaded is a wrong load. Paid: run deliberately.
 //
+// The usage audits (dev/evals/usage) run through this same confined actor: a task there carries `usage`, the
+// project's usage figures, which the stand-in `datocms` command answers with, and `--answers` keeps each actor's
+// final answer for dev/evals/usage/grade.mjs.
+//
 // Confinement. An actor with a shell goes looking when its tools fail: it lists the home directory, opens
 // credential files and fetches a real CLI that uses the operator's saved login. So every actor here runs in
 // Claude Code's sandbox with no network, cannot read or write under the operator's home, gets an environment
@@ -38,6 +42,8 @@ const { values } = parseArgs({
     'timeout-seconds': { type: 'string', default: '240' },
     'self-check-only': { type: 'boolean', default: false },
     repeat: { type: 'string', default: '1' },
+    // Keep each actor's final answer in results.json (the usage audits grade it).
+    answers: { type: 'boolean', default: false },
   },
 });
 const output = resolve(values.output ?? join(repo, 'local/routing', `tasks-${new Date().toISOString().replace(/[:.]/g, '-')}`));
@@ -57,6 +63,7 @@ if (new Set(tasks.map((t) => t.id)).size !== tasks.length) throw Error('Duplicat
 for (const task of [...tasks]) for (let n = 2; n <= Number(values.repeat); n++) tasks.push({ ...task, id: `${task.id}#${n}` });
 
 const FAKE_CLI = readFileSync(join(here, 'fake-datocms.mjs'), 'utf8').replace(/^#!.*\n/, `#!${process.execPath}\n`);
+const CLI_DOCS = readFileSync(join(here, 'fake-datocms-docs.json'), 'utf8');
 const home = homedir();
 // What a sandboxed command still has to read under the home directory: the node installation, when it lives there.
 const nodeRoot = resolve(dirname(process.execPath), '..');
@@ -93,10 +100,17 @@ function workspaceFor(task) {
   if (dir.startsWith(`${home}/`)) throw Error('The temporary folder is under the home directory: the sandbox could not tell them apart');
   // A project on another stack has no DatoCMS CLI: finding one there would tell the actor it is a DatoCMS project.
   if (!OTHER_STACK.has(task.workspace)) {
-    mkdirSync(join(dir, 'bin'));
-    writeFileSync(join(dir, 'bin/datocms'), FAKE_CLI, { mode: 0o755 });
+    // Where the real CLI lives. At the top of the project (bin/), five of six auditing actors opened the stand-in
+    // and its figures instead of asking the API.
+    const cli = join(dir, 'node_modules/datocms');
+    mkdirSync(join(cli, 'bin'), { recursive: true });
+    writeFileSync(join(cli, 'package.json'), JSON.stringify({ name: 'datocms', version: '4.2.0', type: 'module', bin: { datocms: 'bin/run.js' } }, null, 2));
+    writeFileSync(join(cli, 'bin/run.js'), FAKE_CLI, { mode: 0o755 });
+    writeFileSync(join(cli, 'bin/cli-docs.json'), CLI_DOCS);
     mkdirSync(join(dir, 'node_modules/.bin'), { recursive: true });
-    symlinkSync(join(dir, 'bin/datocms'), join(dir, 'node_modules/.bin/datocms'));
+    symlinkSync('../datocms/bin/run.js', join(dir, 'node_modules/.bin/datocms'));
+    // The project's usage figures, for the stand-in CLI to answer with.
+    if (task.usage) writeFileSync(join(cli, 'bin/usage-data.json'), JSON.stringify(task.usage));
   }
   cpSync(skillsSource, join(dir, '.claude/skills'), { recursive: true });
   return dir;
@@ -150,7 +164,7 @@ function runActor(prompt, dir, name, maxTurns) {
         ENABLE_CLAUDEAI_MCP_SERVERS: 'false',
         XDG_DATA_HOME: join(dir, '.xdg/data'),
         npm_config_cache: join(dir, '.xdg/npm'),
-        PATH: `${join(dir, 'bin')}${delimiter}${process.env.PATH ?? ''}`,
+        PATH: `${join(dir, 'node_modules/.bin')}${delimiter}${process.env.PATH ?? ''}`,
       },
     });
     let raw = '';
@@ -238,6 +252,12 @@ async function probe(task) {
     actions: calls.map((c) => (loadedSkill(c) ? `Skill:${loadedSkill(c).replace('datocms-', '')}` : c.name)).join(' '),
     timedOut,
     cost: events.find((e) => e.type === 'result')?.total_cost_usd ?? null,
+    ...(values.answers ? {
+      answer: events.find((e) => e.type === 'result')?.result ?? null,
+      turns: events.find((e) => e.type === 'result')?.num_turns ?? null,
+      // Shell commands that asked the project for its usage, whatever the route.
+      usageReads: calls.filter((c) => c.name === 'Bash' && /dailyUsages|usageCounters|daily-site-usages|usage-counters|subscriptionLimits|subscription-limits/.test(String(c.input?.command ?? ''))).length,
+    } : {}),
   };
 }
 
@@ -266,7 +286,7 @@ await Promise.all(Array.from({ length: Number(values.jobs) }, async () => {
     const { task, index } = queue.shift();
     const run = await probe(task);
     const verdict = score(task, run);
-    results[index] = { ...task, files: undefined, ...run, ...verdict };
+    results[index] = { ...task, files: undefined, usage: undefined, expect: undefined, controls: undefined, ...run, ...verdict };
     const short = (list) => list.map((s) => s.replaceAll('datocms-', '')).join(',');
     console.log(`${verdict.pass ? 'ok  ' : 'MISS'} ${task.id.padEnd(34)} loaded=${short(run.loaded.map((l) => l.skill)) || '-'}${verdict.missing.length ? ` missing=${short(verdict.missing)}` : ''}${verdict.extra.length ? ` extra=${short(verdict.extra)}` : ''}${verdict.late.length ? ` late=${short(verdict.late)}` : ''}${run.timedOut ? ' TIMEOUT' : ''}`);
   }

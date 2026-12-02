@@ -1,12 +1,13 @@
 # Skill evals
 
-Three evals measure what the skills change for an agent, each against a baseline: the same agent with no skills, or with an older snapshot of `skills/`. They complement the [trigger check](../../evals/README.md) (does a skill load?) and the [end-to-end suite](../e2e/README.md) (does a Claude Code or Codex session complete a workflow against a live project?). To compare two versions of the skills on real work, start there: its cases run on Sonnet and Haiku in minutes and each carries controls for its own check.
+Four evals measure what the skills change for an agent, each against a baseline: the same agent with no skills, or with an older snapshot of `skills/`. They complement the [trigger check](../../evals/README.md) (does a skill load?) and the [end-to-end suite](../e2e/README.md) (does a Claude Code or Codex session complete a workflow against a live project?). To compare two versions of the skills on real work, start there: its cases run on Sonnet and Haiku in minutes and each carries controls for its own check.
 
 | Eval | Question | Judge | Needs |
 | - | - | - | - |
 | [`knowledge/`](knowledge) | Can the agent find a precise fact (a validator, an editor parameter, a limit, an error code)? | Patterns, plus a judge model for the answers that need one | A model |
 | [`tasks/`](tasks) | Can it write a script that changes blocks, nested blocks, Structured Text, locales or the schema correctly? | Type-check, then the resulting project state | A model; nothing else (emulated API) or an empty DatoCMS project (real API) |
 | [`design/`](design) | Does plugin UI it writes compile against `datocms-react-ui` and follow the design language? | Type-check, then rules read from the code | A model; npm registry once |
+| [`usage/`](usage) | Does a usage audit read the figures, name the planted cause and its file, estimate the month and propose a fitting saving? Method in [`usage/README.md`](usage/README.md) | Patterns and arithmetic over the answer | A model; nothing else (stand-in CLI) |
 
 Runs make model calls: start them deliberately, and keep their output in `local/` (gitignored). The controls and the offline tests in `dev/tests/` need no model.
 

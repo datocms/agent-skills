@@ -14,6 +14,7 @@ The root [README](../README.md#whats-covered) is the short version. This page ke
 | `datocms-cda` | `skills/datocms-cda` | Content delivery queries, GraphQL reads, media, SEO, and typed queries |
 | `datocms-content-modeling` | `skills/datocms-content-modeling` | Schema-design decisions: models vs blocks, block-bearing fields, reuse, taxonomies, limits, admin UI organization, model and field configuration |
 | `datocms-frontend-integrations` | `skills/datocms-frontend-integrations` | Framework integration patterns for draft mode, previews, live updates, rendering, and search |
+| `datocms-usage` | `skills/datocms-usage` | Explain, forecast and reduce what a project consumes (API calls, bandwidth, video streaming): reads usage data, audits the code that causes it, estimates, proposes savings with trade-offs; the owning skill applies the fix |
 | `datocms-setup` | `skills/datocms-setup` | Guided setup: inspects the project, asks, plans, waits for confirmation, then applies through the sibling skills; holds no implementation itself |
 | `datocms-feedback` | `skills/datocms-feedback` | Build a prefilled support-form link when DatoCMS skills or MCP workflows get stuck |
 
@@ -33,6 +34,7 @@ $datocms-plugin patch the config screen in this plugin
 $datocms-plugin-design make this plugin config screen match DatoCMS spacing, forms, and actions
 $datocms-plugin scaffold a new sidebar panel plugin for this project
 $datocms-setup walk me through previews and click-to-edit for this site
+$datocms-usage why did our API calls double this month, and what would you change?
 $datocms-feedback report this stuck MCP workflow to DatoCMS support
 ```
 

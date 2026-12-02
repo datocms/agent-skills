@@ -553,5 +553,78 @@
     "id": "h-none-plan-upgrade",
     "workspace": "empty",
     "task": "Draft a message to DatoCMS sales: we need more sandbox environments and want to know which plan gets us there."
+  },
+  {
+    "id": "h-usage-mobile-app-calls",
+    "workspace": "empty",
+    "files": {
+      "src/api.js": "const API = 'https://graphql.datocms.com/';\nconst TOKEN = 'public-read-token';\n\nexport async function fetchHome() {\n  const res = await fetch(API, {\n    method: 'POST',\n    headers: { Authorization: TOKEN, 'Content-Type': 'application/json' },\n    body: JSON.stringify({ query: '{ home { title banners { url } } }' }),\n  });\n  return (await res.json()).data;\n}\n\n// called from useFocusEffect on every screen\nexport async function fetchProducts() {\n  const res = await fetch(API, {\n    method: 'POST',\n    headers: { Authorization: TOKEN, 'Content-Type': 'application/json' },\n    body: JSON.stringify({ query: '{ allProducts { id name price } }' }),\n  });\n  return (await res.json()).data;\n}\n"
+    },
+    "task": "Our mobile app (src/api.js) fetches content from DatoCMS every time a screen gets focus, and we have about 20k daily users. Roughly how many API calls a month is that, and which fetches could we drop?",
+    "load": [
+      "usage"
+    ],
+    "allow": [
+      "cda",
+      "frontend-integrations",
+      "cma"
+    ]
+  },
+  {
+    "id": "h-usage-invoice-overage",
+    "workspace": "empty",
+    "task": "Why is this month's DatoCMS invoice higher than last month's? It has an overage line and nobody here knows what caused it.",
+    "load": [
+      "usage"
+    ],
+    "allow": [
+      "cma",
+      "cli"
+    ]
+  },
+  {
+    "id": "h-usage-video-forecast",
+    "workspace": "next",
+    "task": "The new landing page will autoplay a two-minute DatoCMS video for every visitor, and we expect 80k visits next month. How many streaming minutes is that, and is loading it lazily worth it?",
+    "load": [
+      "usage"
+    ],
+    "allow": [
+      "cda",
+      "frontend-integrations",
+      "cma"
+    ]
+  },
+  {
+    "id": "h-usage-astro-rebuild-calls",
+    "workspace": "astro",
+    "task": "This Astro site is rebuilt every 15 minutes by a scheduled deploy hook. Estimate how many DatoCMS API calls those rebuilds use per month, and whether rebuilding less often would matter.",
+    "load": [
+      "usage"
+    ],
+    "allow": [
+      "cda",
+      "frontend-integrations",
+      "cma"
+    ]
+  },
+  {
+    "id": "h-cda-complexity-error",
+    "workspace": "empty",
+    "task": "My DatoCMS GraphQL query started failing with a complexity error after I added the sections blocks to it. Make it fit.",
+    "load": [
+      "cda"
+    ]
+  },
+  {
+    "id": "h-fe-astro-video-player",
+    "workspace": "astro",
+    "task": "Add the DatoCMS video player to the hero section of the Astro homepage, using the hero_video field.",
+    "load": [
+      "frontend-integrations"
+    ],
+    "allow": [
+      "cda"
+    ]
   }
 ]

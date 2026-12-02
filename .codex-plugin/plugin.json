@@ -1,7 +1,7 @@
 {
   "name": "datocms",
   "version": "1.6.8",
-  "description": "DatoCMS skills for content delivery, content management, content modeling, Structured Text, CLI workflows, frontend integrations, plugin development, plugin UI design, and project setup",
+  "description": "DatoCMS skills for content delivery, content management, content modeling, Structured Text, CLI workflows, frontend integrations, plugin development, plugin UI design, project setup, and usage audits",
   "author": {
     "name": "DatoCMS",
     "url": "https://www.datocms.com"
@@ -24,7 +24,7 @@
   "interface": {
     "displayName": "DatoCMS",
     "shortDescription": "Content delivery, management, modeling, Structured Text, CLI, frontends, plugin dev, and project setup for DatoCMS",
-    "longDescription": "Focused DatoCMS skills: query content (CDA/GraphQL), manage records and schema (CMA), make content-modeling decisions (models vs blocks, taxonomies, reuse, limits, admin UI), work with Structured Text (DAST) documents, run CLI workflows and migrations, integrate with frontend frameworks (Next.js, Nuxt, Astro, SvelteKit), build, maintain, and restyle DatoCMS plugins, and guide project setup (previews and visual editing, caching, SEO, migrations, imports) with a plan you confirm before anything changes.",
+    "longDescription": "Focused DatoCMS skills: query content (CDA/GraphQL), manage records and schema (CMA), make content-modeling decisions (models vs blocks, taxonomies, reuse, limits, admin UI), work with Structured Text (DAST) documents, run CLI workflows and migrations, integrate with frontend frameworks (Next.js, Nuxt, Astro, SvelteKit), build, maintain, and restyle DatoCMS plugins, and guide project setup (previews and visual editing, caching, SEO, migrations, imports) with a plan you confirm before anything changes, and audit what a project consumes (API calls, bandwidth, video streaming) against the code that causes it.",
     "developerName": "DatoCMS",
     "category": "Developer Tools",
     "capabilities": [

@@ -1,9 +1,9 @@
 {
   "skill_name": "datocms-cda",
-  "description": "Load BEFORE writing or changing a GraphQL query in any project whose package.json (read it first) lists `@datocms/cda-client` or another DatoCMS package, and whenever the request names DatoCMS or its Content Delivery API (CDA), the read-only GraphQL API: fetching records, filters, sorting, pagination, locale fallbacks, modular content, Structured Text with blocks and inline records, responsive images, video, SEO fields (_seoMetaTags), draft or environment reads, cache tags via rawExecuteQuery, CDN cache misses and rate limits, Content Link metadata, typed queries with gql.tada or GraphQL Code Generator. Draft mode endpoints, preview links, overlays, real-time updates, cache invalidation routes and rendering components: `datocms-frontend-integrations`. Changing content or schema: `datocms-cma`.",
+  "description": "Load BEFORE writing or changing a GraphQL query in any project whose package.json (read it first) lists `@datocms/cda-client` or another DatoCMS package, and whenever the request names DatoCMS or its Content Delivery API (CDA), the read-only GraphQL API: records, filters, pagination, locale fallbacks, modular content, Structured Text blocks and inline records, responsive images, video, SEO fields (_seoMetaTags), draft or environment reads, cache tags (rawExecuteQuery), CDN cache misses, rate limits, Content Link metadata, typed queries (gql.tada, GraphQL Code Generator). Draft mode, previews, real-time, cache invalidation, rendering code: `datocms-frontend-integrations`. Content or schema changes: `datocms-cma`.",
   "evaluation_source": "frontmatter",
   "routing_surface": {
-    "description": "Load BEFORE writing or changing a GraphQL query in any project whose package.json (read it first) lists `@datocms/cda-client` or another DatoCMS package, and whenever the request names DatoCMS or its Content Delivery API (CDA), the read-only GraphQL API: fetching records, filters, sorting, pagination, locale fallbacks, modular content, Structured Text with blocks and inline records, responsive images, video, SEO fields (_seoMetaTags), draft or environment reads, cache tags via rawExecuteQuery, CDN cache misses and rate limits, Content Link metadata, typed queries with gql.tada or GraphQL Code Generator. Draft mode endpoints, preview links, overlays, real-time updates, cache invalidation routes and rendering components: `datocms-frontend-integrations`. Changing content or schema: `datocms-cma`."
+    "description": "Load BEFORE writing or changing a GraphQL query in any project whose package.json (read it first) lists `@datocms/cda-client` or another DatoCMS package, and whenever the request names DatoCMS or its Content Delivery API (CDA), the read-only GraphQL API: records, filters, pagination, locale fallbacks, modular content, Structured Text blocks and inline records, responsive images, video, SEO fields (_seoMetaTags), draft or environment reads, cache tags (rawExecuteQuery), CDN cache misses, rate limits, Content Link metadata, typed queries (gql.tada, GraphQL Code Generator). Draft mode, previews, real-time, cache invalidation, rendering code: `datocms-frontend-integrations`. Content or schema changes: `datocms-cma`."
   },
   "model": "claude-sonnet-5-5",
   "results": [
@@ -430,11 +430,47 @@
       "triggers": 1,
       "runs": 1,
       "pass": true
+    },
+    {
+      "query": "How many Content Delivery API calls does a product listing page make per visit if every product card loads with its own query, and what would that come to for 200k visits a month?",
+      "should_trigger": false,
+      "query_mode": "overlap",
+      "boundary_with": [
+        "datocms-usage"
+      ],
+      "trigger_rate": 1.0,
+      "triggers": 1,
+      "runs": 1,
+      "pass": false
+    },
+    {
+      "query": "Our DatoCMS call count for the month is already at 70% on the 12th. Are we on track to go over, and which API is it counting?",
+      "should_trigger": false,
+      "query_mode": "overlap",
+      "boundary_with": [
+        "datocms-usage"
+      ],
+      "trigger_rate": 0.0,
+      "triggers": 0,
+      "runs": 1,
+      "pass": true
+    },
+    {
+      "query": "Roughly how many DatoCMS GraphQL API calls will our site use per month with 50k daily visitors if each page view fires two queries?",
+      "should_trigger": false,
+      "query_mode": "overlap",
+      "boundary_with": [
+        "datocms-usage"
+      ],
+      "trigger_rate": 1.0,
+      "triggers": 1,
+      "runs": 1,
+      "pass": false
     }
   ],
   "summary": {
-    "total": 39,
-    "passed": 38,
-    "failed": 1
+    "total": 42,
+    "passed": 39,
+    "failed": 3
   }
 }

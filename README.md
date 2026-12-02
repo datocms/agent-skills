@@ -26,6 +26,7 @@ The skills load on their own, based on what you ask. They link to each other, so
 - **Writing content and automation**: create, update and publish records, bulk imports and exports, asset uploads, environments, webhooks, roles, scheduled publishing, audit logs.
 - **CLI**: migrations, generated schema types, typed scripts, CI/CD pipelines, imports from WordPress and Contentful.
 - **Frontend integrations**: draft mode, Web Previews, Visual Editing, Content Link, real-time previews, cache invalidation, SEO and sitemaps for Next.js, Nuxt, SvelteKit and Astro.
+- **Usage**: explains what a project consumes (API calls, bandwidth, video streaming). Reads the real usage figures, finds the code responsible, estimates a month and proposes savings with what each one costs. Holds no prices: it reads the pricing page when a figure is needed.
 - **Guided setup**: plans a setup with you and changes nothing until you agree. See [Guided setup](#guided-setup).
 - **Feedback**: when a skill or the MCP server leaves you stuck, writes a report with private details removed and opens a prefilled DatoCMS support form.
 

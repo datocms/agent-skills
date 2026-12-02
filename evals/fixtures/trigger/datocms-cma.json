@@ -656,5 +656,29 @@
     "boundary_with": [
       "datocms-setup"
     ]
+  },
+  {
+    "query": "Where in the DatoCMS dashboard can I read this month's Content Management API call count, and how does it compare to previous months?",
+    "should_trigger": false,
+    "query_mode": "overlap",
+    "boundary_with": [
+      "datocms-usage"
+    ]
+  },
+  {
+    "query": "Our scheduled script updates about 400 records every hour through the management API. How many CMA calls a month is that?",
+    "should_trigger": false,
+    "query_mode": "overlap",
+    "boundary_with": [
+      "datocms-usage"
+    ]
+  },
+  {
+    "query": "Is it normal that our DatoCMS CMA calls are ten times our CDA calls this month? What usually causes that?",
+    "should_trigger": false,
+    "query_mode": "overlap",
+    "boundary_with": [
+      "datocms-usage"
+    ]
   }
 ]

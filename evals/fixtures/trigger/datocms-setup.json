@@ -446,5 +446,21 @@
     "boundary_with": [
       "datocms-feedback"
     ]
+  },
+  {
+    "query": "What kind of API traffic and bandwidth should a 40-page marketing site on DatoCMS expect each month at 30k visitors?",
+    "should_trigger": false,
+    "query_mode": "overlap",
+    "boundary_with": [
+      "datocms-usage"
+    ]
+  },
+  {
+    "query": "Before we go live, how many DatoCMS API calls will our site consume per month? It has about 10 pages and 20k visits.",
+    "should_trigger": false,
+    "query_mode": "overlap",
+    "boundary_with": [
+      "datocms-usage"
+    ]
   }
 ]

@@ -397,5 +397,21 @@
     "boundary_with": [
       "datocms-cda"
     ]
+  },
+  {
+    "query": "Our DatoCMS image traffic was three times higher in October than in September. What could explain a jump in monthly asset bandwidth?",
+    "should_trigger": false,
+    "query_mode": "overlap",
+    "boundary_with": [
+      "datocms-usage"
+    ]
+  },
+  {
+    "query": "How many video streaming minutes would a 90-second hero clip use if it autoplays for 100k visitors a month?",
+    "should_trigger": false,
+    "query_mode": "overlap",
+    "boundary_with": [
+      "datocms-usage"
+    ]
   }
 ]

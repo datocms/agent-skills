@@ -1,0 +1,24 @@
+---
+layout: false
+---
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Pinecrest Trails</title></head>
+<body>
+  <h1>Trails</h1>
+  <ul class="grid">
+  {% for trail in cms.trails %}
+    <li>
+      <img
+        src="{{ trail.cover.url }}?auto=format&w=800"
+        srcset="{{ trail.cover.url }}?auto=format&w=400 400w, {{ trail.cover.url }}?auto=format&w=800 800w, {{ trail.cover.url }}?auto=format&w=1200 1200w"
+        sizes="(min-width: 900px) 33vw, 100vw"
+        width="{{ trail.cover.width }}" height="{{ trail.cover.height }}"
+        alt="{{ trail.cover.alt }}" loading="lazy">
+      <h2>{{ trail.name }}</h2>
+      <p>{{ trail.summary }}</p>
+    </li>
+  {% endfor %}
+  </ul>
+</body>
+</html>

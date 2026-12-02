@@ -23,6 +23,7 @@ skills/
   datocms-feedback/
   datocms-plugin/
   datocms-plugin-design/
+  datocms-usage/
   datocms-setup/
     agents/
     references/

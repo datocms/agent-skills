@@ -1,9 +1,9 @@
 {
   "skill_name": "datocms-setup",
-  "description": "Load FIRST when the user names an outcome to set up rather than a specific code change, wants a setup planned or to be walked through it, is unsure what they need, or is starting a new DatoCMS site. Guided: inspects the project, asks only what it can't infer, proposes a plan and changes nothing until the user agrees. Covers a website or repo: previews and visual editing, live updates, caching and rebuild-on-publish, content rendering, SEO, search, migrations workflow and releases, multi-project sync, webhooks, build triggers, WordPress or Contentful moves. A change whose files or steps are already specified (this endpoint, this route, this migration, link the CLI, this webhook) belongs to its owning skill.",
+  "description": "Load FIRST when the user names an outcome to set up rather than a specific code change, wants a setup planned or to be walked through it, is unsure what they need, or is starting a new DatoCMS site. Guided: inspects the project, asks only what it can't infer, proposes a plan, changes nothing until the user agrees. Covers a website or repo: previews and visual editing, live updates, caching and rebuild-on-publish, content rendering, SEO, search, migrations workflow and releases, multi-project sync, webhooks, build triggers, WordPress or Contentful moves. An already specified change (this endpoint, this migration, this webhook) belongs to its owning skill.",
   "evaluation_source": "frontmatter",
   "routing_surface": {
-    "description": "Load FIRST when the user names an outcome to set up rather than a specific code change, wants a setup planned or to be walked through it, is unsure what they need, or is starting a new DatoCMS site. Guided: inspects the project, asks only what it can't infer, proposes a plan and changes nothing until the user agrees. Covers a website or repo: previews and visual editing, live updates, caching and rebuild-on-publish, content rendering, SEO, search, migrations workflow and releases, multi-project sync, webhooks, build triggers, WordPress or Contentful moves. A change whose files or steps are already specified (this endpoint, this route, this migration, link the CLI, this webhook) belongs to its owning skill."
+    "description": "Load FIRST when the user names an outcome to set up rather than a specific code change, wants a setup planned or to be walked through it, is unsure what they need, or is starting a new DatoCMS site. Guided: inspects the project, asks only what it can't infer, proposes a plan, changes nothing until the user agrees. Covers a website or repo: previews and visual editing, live updates, caching and rebuild-on-publish, content rendering, SEO, search, migrations workflow and releases, multi-project sync, webhooks, build triggers, WordPress or Contentful moves. An already specified change (this endpoint, this migration, this webhook) belongs to its owning skill."
   },
   "model": "claude-sonnet-5-5",
   "results": [
@@ -102,10 +102,10 @@
       "should_trigger": true,
       "query_mode": "implicit",
       "boundary_with": [],
-      "trigger_rate": 0.0,
-      "triggers": 0,
+      "trigger_rate": 1.0,
+      "triggers": 1,
       "runs": 1,
-      "pass": false
+      "pass": true
     },
     {
       "query": "Get DatoCMS Site Search working on our Next.js site end to end, including the index, the token and a search page.",
@@ -733,11 +733,35 @@
       "triggers": 0,
       "runs": 1,
       "pass": true
+    },
+    {
+      "query": "What kind of API traffic and bandwidth should a 40-page marketing site on DatoCMS expect each month at 30k visitors?",
+      "should_trigger": false,
+      "query_mode": "overlap",
+      "boundary_with": [
+        "datocms-usage"
+      ],
+      "trigger_rate": 0.0,
+      "triggers": 0,
+      "runs": 1,
+      "pass": true
+    },
+    {
+      "query": "Before we go live, how many DatoCMS API calls will our site consume per month? It has about 10 pages and 20k visits.",
+      "should_trigger": false,
+      "query_mode": "overlap",
+      "boundary_with": [
+        "datocms-usage"
+      ],
+      "trigger_rate": 0.0,
+      "triggers": 0,
+      "runs": 1,
+      "pass": true
     }
   ],
   "summary": {
-    "total": 64,
-    "passed": 63,
-    "failed": 1
+    "total": 66,
+    "passed": 66,
+    "failed": 0
   }
 }
