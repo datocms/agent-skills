@@ -7,12 +7,10 @@ description: >-
   removing nodes, blocks, inline records, links or marks, rewriting prose,
   changing headings or lists. Alone for local work: explain nodes and marks,
   write a document, convert Markdown, HTML or a Google Docs export, edit a tree
-  while preserving embedded references, diagnose an invalid document, tell CMA
-  and GraphQL representations apart, extract text, serialize to HTML, Dastdown.
-  Not for saving a ready document unchanged, publishing or editing other fields,
-  choosing a field type (`datocms-content-modeling`), GraphQL queries
-  (`datocms-cda`), framework rendering (`datocms-frontend-integrations`) or
-  Slate editing in a plugin (`datocms-plugin`).
+  keeping embedded references, diagnose an invalid document, tell CMA and
+  GraphQL representations apart, extract text, serialize to HTML, Dastdown. Not
+  for saving a ready document unchanged, publishing, other fields, field-type
+  choice, GraphQL queries, framework rendering or plugin Slate editing.
 ---
 
 # DatoCMS Structured Text

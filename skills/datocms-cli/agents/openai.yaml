@@ -1,5 +1,5 @@
 # synced_from_name: datocms-cli
-# synced_from_description_sha256: e11f42beef9e27b1fe104661d6f884b012f4cf50b472b9581f80e3e4830ec241
+# synced_from_description_sha256: de7d1272f2667605feb7cf73dc78a7e759677b5cc30bca5f49c324b213081bfe
 interface:
   display_name: "DatoCMS CLI"
   short_description: "Inspect schemas and run migrations with the DatoCMS CLI"

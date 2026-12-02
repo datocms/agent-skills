@@ -4,17 +4,16 @@ description: >-
   Load BEFORE the first command of any task that reads or changes DatoCMS
   records, uploads or schema through the Content Management API (CMA), the
   `datocms` CLI (`cma:call`, `cma:script`) or a DatoCMS MCP, even a one-record
-  edit: writes to blocks, Structured Text and localized fields replace whole
-  values, what a payload leaves out is deleted, and some operations publish.
-  Covers records, blocks, locales, uploads, publishing, scheduling, restore,
-  bulk imports/exports; direct changes to models, blocks and fields (types,
-  validators, editors); roles/tokens, webhooks, installed plugins, environments;
-  API errors; typed CMA scripts; the token or OAuth login such work needs.
-  Includes short follow-ups ("publish them", "fix those slugs"). Building or
-  rewriting a Structured Text document: also load `datocms-structured-text`.
-  Schema inspection only, migrations, CLI setup, WordPress or Contentful
-  imports: `datocms-cli`. GraphQL reads: `datocms-cda`. Modeling advice:
-  `datocms-content-modeling`. Guided setup: `datocms-setup`.
+  edit: writes replace whole block, Structured Text and localized values, what a
+  payload omits is deleted, some operations publish. Covers records, blocks,
+  locales, uploads, publishing, scheduling, restore, bulk imports/exports;
+  direct model, block and field changes (types, validators, editors);
+  roles/tokens, webhooks, installed plugins, environments; API errors; typed CMA
+  scripts; token or OAuth login. Also short follow-ups ("publish them", "fix
+  those slugs"). Building or rewriting a Structured Text document: also load
+  `datocms-structured-text`. Schema inspection only, migrations,
+  WordPress/Contentful imports: `datocms-cli`. GraphQL reads: `datocms-cda`.
+  Modeling advice: `datocms-content-modeling`.
 ---
 
 # DatoCMS Content Management API Skill

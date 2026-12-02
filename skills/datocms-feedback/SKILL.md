@@ -3,11 +3,10 @@ name: datocms-feedback
 description: >-
   Build a sanitized, prefilled datocms.com/support link reporting a bad
   experience with the DatoCMS skills or MCP. Only when the user asks to report,
-  email or summarize feedback about the DatoCMS skills/MCP, or that workflow is
-  at a dead end after repeated loops or wrong routing with no credible next
-  step. Never for a first or retryable failure (command, API, MCP, validation),
-  a missing value, a project, plugin or dashboard bug, other support requests,
-  or anything another DatoCMS skill can still continue.
+  email or summarize feedback about them, or the workflow is at a dead end after
+  repeated loops or wrong routing with no credible next step. Never for a first
+  or retryable failure, a missing value, a project, plugin or dashboard bug,
+  other support requests, or work another DatoCMS skill can continue.
 ---
 
 # DatoCMS Feedback

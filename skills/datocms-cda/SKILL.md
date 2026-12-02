@@ -4,14 +4,13 @@ description: >-
   Load BEFORE writing or changing a GraphQL query in any project whose
   package.json (read it first) lists `@datocms/cda-client` or another DatoCMS
   package, and whenever the request names DatoCMS or its Content Delivery API
-  (CDA), the read-only GraphQL API: fetching records, filters, sorting,
-  pagination, locale fallbacks, modular content, Structured Text with blocks and
-  inline records, responsive images, video, SEO fields (_seoMetaTags), draft or
-  environment reads, cache tags via rawExecuteQuery, CDN cache misses and rate
-  limits, Content Link metadata, typed queries with gql.tada or GraphQL Code
-  Generator. Draft mode endpoints, preview links, overlays, real-time updates,
-  cache invalidation routes and rendering components:
-  `datocms-frontend-integrations`. Changing content or schema: `datocms-cma`.
+  (CDA), the read-only GraphQL API: records, filters, pagination, locale
+  fallbacks, modular content, Structured Text blocks and inline records,
+  responsive images, video, SEO fields (_seoMetaTags), draft or environment
+  reads, cache tags (rawExecuteQuery), CDN cache misses, rate limits, Content
+  Link metadata, typed queries (gql.tada, GraphQL Code Generator). Draft mode,
+  previews, real-time, cache invalidation, rendering code:
+  `datocms-frontend-integrations`. Content or schema changes: `datocms-cma`.
 ---
 
 # DatoCMS Content Delivery API Skill

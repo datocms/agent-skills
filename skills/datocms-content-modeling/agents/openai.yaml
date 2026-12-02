@@ -1,5 +1,5 @@
 # synced_from_name: datocms-content-modeling
-# synced_from_description_sha256: 49314acc77e39fce76755723e595dbe2d7f5aeb1fd6987725c740668dcf76e38
+# synced_from_description_sha256: 1af2daff2cddd813e8e97d7674dcd8820bbe93c4b3c34653787b41b5d21c2d37
 interface:
   display_name: "DatoCMS Content Modeling"
   short_description: "Design DatoCMS schemas, field settings and editor UI"

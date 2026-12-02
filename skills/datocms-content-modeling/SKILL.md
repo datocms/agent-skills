@@ -4,13 +4,12 @@ description: >-
   Load BEFORE advising on or deciding how DatoCMS content should be modelled,
   and before designing a schema that will then be created. Decisions, not
   implementation: model vs block; single block vs Modular Content vs Structured
-  Text; link vs embedded block; inside Structured Text, record link vs inline
-  record vs block vs inline block; taxonomies; record size and nesting limits;
-  model behaviour (singleton, draft mode, all locales required, ordering); which
-  field type, validator and editor fit a need; whether a field is worth adding;
-  the editor's experience: hints, fieldsets, menu organisation, saved views.
-  Also schema reviews. Making a decided change: `datocms-cma` or `datocms-cli`.
-  Queries and rendering: `datocms-cda`, `datocms-frontend-integrations`.
+  Text; link vs embedded block; in Structured Text, record link vs inline record
+  vs block vs inline block; taxonomies; record size and nesting limits; model
+  behaviour (singleton, draft mode, all locales required, ordering); field type,
+  validator and editor choice; whether a field is worth adding; editor
+  experience (hints, fieldsets, menu, saved views); schema reviews. Making a
+  decided change: `datocms-cma` or `datocms-cli`.
 ---
 
 # DatoCMS Content Modeling

@@ -4,13 +4,12 @@ description: >-
   Load FIRST when the user names an outcome to set up rather than a specific
   code change, wants a setup planned or to be walked through it, is unsure what
   they need, or is starting a new DatoCMS site. Guided: inspects the project,
-  asks only what it can't infer, proposes a plan and changes nothing until the
-  user agrees. Covers a website or repo: previews and visual editing, live
-  updates, caching and rebuild-on-publish, content rendering, SEO, search,
-  migrations workflow and releases, multi-project sync, webhooks, build
-  triggers, WordPress or Contentful moves. A change whose files or steps are
-  already specified (this endpoint, this route, this migration, link the CLI,
-  this webhook) belongs to its owning skill.
+  asks only what it can't infer, proposes a plan, changes nothing until the user
+  agrees. Covers a website or repo: previews and visual editing, live updates,
+  caching and rebuild-on-publish, content rendering, SEO, search, migrations
+  workflow and releases, multi-project sync, webhooks, build triggers, WordPress
+  or Contentful moves. An already specified change (this endpoint, this
+  migration, this webhook) belongs to its owning skill.
 ---
 
 # DatoCMS Setup

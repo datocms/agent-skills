@@ -1,5 +1,5 @@
 # synced_from_name: datocms-cma
-# synced_from_description_sha256: 805a1c43b986dee6fdef28eba416d7d9a5dba6b16d31b6a582fe5b88e9932d9a
+# synced_from_description_sha256: a99f59d3adb23a8b898f3dd5f0243d9421284400d902c6632e4886baf14e9100
 interface:
   display_name: "DatoCMS CMA"
   short_description: "Manage DatoCMS content via scripts, the CLI or MCP"

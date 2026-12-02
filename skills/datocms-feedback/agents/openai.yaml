@@ -1,5 +1,5 @@
 # synced_from_name: datocms-feedback
-# synced_from_description_sha256: 3797c1b3cc45bf144cda5fab9dc45af8f4bd58a0fa6596f48105a565b33bcfb6
+# synced_from_description_sha256: f3b9789894373884be3dc4d1f0b18e7158dd97526f2333a7dcf1b08a7ebaf426
 interface:
   display_name: "DatoCMS Feedback"
   short_description: "Build a prefilled DatoCMS support link for stuck workflows"

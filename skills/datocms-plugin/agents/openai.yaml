@@ -1,5 +1,5 @@
 # synced_from_name: datocms-plugin
-# synced_from_description_sha256: 77d4ef1a9f2c57e887ee5ca4da11101d261662e2fc2b5657470f3f4b996a63e4
+# synced_from_description_sha256: 70b2b89cf73ebbffafd356eaf750eda1c96400510b6615cdd9fb05874e4f7685
 interface:
   display_name: "DatoCMS Plugin"
   short_description: "Build and maintain DatoCMS plugins"

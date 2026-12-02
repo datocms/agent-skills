@@ -1,5 +1,5 @@
 # synced_from_name: datocms-setup
-# synced_from_description_sha256: 4cd8cbc0bf218f8cdfd0004c7daac205eeb1a24c1a76a108d8b648b0573ca241
+# synced_from_description_sha256: a0c9d79f0abad2adaae02fd9f65236544c9c75ef592f9924a98df49b19e284c1
 interface:
   display_name: "DatoCMS Setup"
   short_description: "Guided DatoCMS setup: plan first, then build"

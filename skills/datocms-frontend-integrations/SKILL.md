@@ -7,11 +7,11 @@ description: >-
   @datocms/astro, even when the request never mentions DatoCMS or is a one-file
   patch; also to explain it. An outcome to set up, plan or be walked through, or
   a new site: `datocms-setup`. Next.js, Nuxt, SvelteKit, Astro,
-  React/Vue/Svelte: draft mode endpoints, preview links, Web Previews, Visual
-  Editing, Content Link overlays, real-time subscriptions, cache-tag
-  revalidation, robots and sitemap routes, Site Search UI, responsive Image,
-  StructuredText rendering, VideoPlayer, SEO/meta tags. The GraphQL query
-  itself: `datocms-cda`. Content or schema changes: `datocms-cma`.
+  React/Vue/Svelte: draft mode, preview links, Web Previews, Visual Editing,
+  Content Link overlays, real-time subscriptions, cache-tag revalidation,
+  robots, sitemap, Site Search UI, responsive Image, StructuredText rendering,
+  VideoPlayer, SEO/meta tags. The GraphQL query itself: `datocms-cda`. Content
+  or schema changes: `datocms-cma`.
 ---
 
 # DatoCMS Front-End Integrations Skill

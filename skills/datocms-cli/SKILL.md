@@ -4,14 +4,13 @@ description: >-
   Load BEFORE running or writing anything with the DatoCMS CLI (`datocms`) apart
   from record edits: schema migrations (`migrations:new`, `migrations:run`,
   migration scripts) and any request to add, rename, change or remove a model,
-  block or field that does not say to skip migrations; inspecting a schema
-  without changing it (`schema:inspect`: models, blocks, fields, validators,
-  appearance, where a block or model is used); `schema:generate` types;
-  environments (fork, promote, destroy) and maintenance mode; CLI setup
-  (`datocms.config.json`, profiles, link, login); CI/CD releases; WordPress and
-  Contentful imports; CLI plugins. Record and upload work, even through
-  `cma:call`, `cma:script` or the CLI login, and schema changes to make
-  directly: `datocms-cma`. A setup to plan or be walked through:
+  block or field that does not say to skip migrations; read-only schema
+  inspection (`schema:inspect`: fields, validators, where a block or model is
+  used); `schema:generate` types; environments (fork, promote, destroy),
+  maintenance mode; CLI setup (`datocms.config.json`, profiles, link, login);
+  CI/CD releases; WordPress and Contentful imports; CLI plugins. Record and
+  upload work, even via `cma:call`, `cma:script` or the CLI login, and direct
+  schema changes: `datocms-cma`. A setup to plan or be walked through:
   `datocms-setup`.
 ---
 
