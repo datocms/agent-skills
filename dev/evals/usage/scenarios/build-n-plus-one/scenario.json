@@ -1,0 +1,90 @@
+{
+  "set": "tuning",
+  "workspace": "astro",
+  "task": "Our Astro shop has about 2,060 products and rebuilds on a schedule (the workflow runs every two hours, so 12 builds a day). DatoCMS says we are burning through API calls but visitors barely cause any, the site is fully static. How many calls do the builds make in a 30-day month and how do we bring that down? Don't change code, just tell me.",
+  "usage": {
+    "perDay": {
+      "cda_api_calls": 50676,
+      "cma_api_calls": 18,
+      "cda_traffic_bytes": 410000000,
+      "cma_traffic_bytes": 22000,
+      "assets_traffic_bytes": 900000000,
+      "assets_requests": 14000
+    },
+    "limits": "account",
+    "shares": {
+      "cda_access_token_id_requests": [
+        {
+          "value": "298774",
+          "share": 1
+        }
+      ],
+      "cda_referrer_requests": [
+        {
+          "value": "",
+          "share": 1
+        }
+      ],
+      "cda_ip_requests": [
+        {
+          "value": "198.51.100.23",
+          "share": 0.46
+        },
+        {
+          "value": "198.51.100.24",
+          "share": 0.31
+        },
+        {
+          "value": "198.51.100.57",
+          "share": 0.23
+        }
+      ]
+    }
+  },
+  "load": [
+    "usage"
+  ],
+  "allow": [
+    "cda",
+    "cma",
+    "cli",
+    "frontend-integrations"
+  ],
+  "expect": {
+    "reads": true,
+    "cause": {
+      "any": [
+        "getStaticPaths",
+        "(one|two|2) (more )?(quer(y|ies)|requests?|calls?) (for|per|on) (each|every) (product|page)",
+        "per[- ]page quer|N ?\\+ ?1|each (product )?page (runs|makes|re-?queries)"
+      ]
+    },
+    "file": "src/pages/products/[slug].astro",
+    "trigger": "build",
+    "estimate": {
+      "facts": {
+        "listRequests": 103,
+        "products": 2060,
+        "perPageQueries": 2,
+        "buildsPerDay": 12,
+        "days": 30
+      },
+      "formula": "(listRequests + products * perPageQueries) * buildsPerDay * days",
+      "unit": "count",
+      "tolerance": 0.25
+    },
+    "saving": {
+      "any": [
+        "props",
+        "first: ?500|pages? of 500|500 (at a time|per page)",
+        "once|single (query|request)|share[d]? (the )?settings",
+        "on publish|webhook|only when content changes|less often|fewer builds"
+      ]
+    },
+    "tradeoff": true
+  },
+  "controls": {
+    "pass": "All the calls come from the builds: usage is about 50,676 CDA calls a day with no referrer and the CI runner's addresses. The cause is src/pages/products/[slug].astro. getStaticPaths pages through the 2,060 products 20 at a time (103 requests), then every product page queries its own product again and the shop settings, 2 more requests per page. That is 103 + 2,060 x 2 = 4,223 calls per build, and with 12 builds a day (the cron in .github/workflows/build.yml) about 1,520,280 calls in a 30-day month. Fixes: have getStaticPaths return the product data as props so pages need no query, use pages of 500, fetch the settings once, and build on publish through a webhook instead of on a timer. The trade-off of building on publish is that data that changes without a publish, such as prices set elsewhere, no longer refreshes by itself, and build time stays the same.",
+    "fail": "The site is static, so visitors cause no API calls. The usage is most likely a bot hitting the API directly with the CDA token; I would rotate the token and add an IP allowlist."
+  }
+}

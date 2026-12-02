@@ -6,7 +6,7 @@ First inspect existing schema imports, `cma-types.ts` / `datocms-schema.ts` file
 
 The generated types are useful for **both** CMA API styles:
 
-- the **simplified API** via `ItemTypeDefinition` generics on methods such as `client.items.create/update/upsert/...`
+- the **simplified API** via `ItemTypeDefinition` generics on methods such as `client.items.create/update/find/list/...`
 - the **raw API** via `raw*()` methods and `RawApiTypes.Item<>` when you intentionally need raw JSON:API payloads or metadata
 
 Default to the simplified API. Reach for raw methods only when the task explicitly needs them. See `client-types-and-behaviors.md` for the `RawApiTypes` overview and dual-API guidance.
@@ -44,7 +44,7 @@ Unattended/CI (no OAuth session): linked profile never reads env tokens and erro
 | - | - | - |
 | Next.js | `@/lib/datocms/cma-types` | `src/lib/datocms/cma-types.ts`; no `src/` (`@/*` → `./*`) → `lib/datocms/cma-types.ts` |
 | Astro | `@/lib/datocms/cma-types` | `src/lib/datocms/cma-types.ts` |
-| SvelteKit | `$lib/datocms/cma-types` | `src/lib/datocms/cma-types.ts` — always, never root `lib/` |
+| SvelteKit | `$lib/datocms/cma-types` (Kit 3: `#lib/datocms/cma-types.js`) | `src/lib/datocms/cma-types.ts` — always, never root `lib/` |
 | Nuxt | `~/lib/datocms/cma-types` | `<srcDir>/lib/datocms/cma-types.ts` — `~` = `srcDir`; Nuxt 4 default: `app/` when it exists, else root |
 
 ## Generated Output
@@ -94,7 +94,7 @@ export type AnyBlockOrModel = AnyBlock | AnyModel;
 - `AnyModel` — union of all regular models
 - `AnyBlockOrModel` — union of both
 
-4. **Paired value per model/block** — `export const X = { ID, REF } as const`, emitted right after its same-name type, so `Schema.X` is both type and value: `Schema.X.ID` = literal id, `Schema.X.REF` = `{ type: 'item_type', id }` (`item_type:` value). Consume via `import * as Schema from './cma-types'`; more uses in [editing-records.md › Imports](editing-records.md#imports).
+4. **Paired value per model/block** — `export const X = { ID, REF } as const`, emitted right after its same-name type, so `Schema.X` is both type and value: `Schema.X.ID` = literal id, `Schema.X.REF` = `{ type: 'item_type', id }` (`item_type:` value). Consume via `import * as Schema from './cma-types'`; more uses in [editing-records.md › `Schema.X` is mandatory on every typed call](editing-records.md#schemax-is-mandatory-on-every-typed-call).
 
 ```ts
 export const Page = {

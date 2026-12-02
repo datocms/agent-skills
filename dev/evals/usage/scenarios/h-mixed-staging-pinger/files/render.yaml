@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: harbourline-web
+    runtime: node
+    buildCommand: npm ci
+    startCommand: npm start
+    envVars:
+      - key: DATOCMS_API_TOKEN
+        sync: false
+      - key: CACHE_TTL_SECONDS
+        value: 600
+  - type: web
+    name: harbourline-staging
+    runtime: node
+    buildCommand: npm ci
+    startCommand: npm start
+    envVars:
+      - key: DATOCMS_API_TOKEN
+        sync: false
+      - key: CACHE_TTL_SECONDS
+        value: 0

@@ -1,0 +1,30 @@
+{
+  "set": "tuning",
+  "workspace": "next",
+  "task": "DatoCMS emailed us that we are at 80% of our monthly API calls and the month is not over. The site gets about 14,400 page views a day, steady. Find out where the calls come from, tell me how many we will make in a 30-day month at this rate, and what we should change. Do not change any code yet.",
+  "usage": {
+    "perDay": { "cda_api_calls": 43200, "cma_api_calls": 40, "cda_traffic_bytes": 90720000, "cma_traffic_bytes": 310000, "assets_traffic_bytes": 1100000000, "assets_requests": 16000 },
+    "shares": {
+      "cda_access_token_id_requests": [{ "value": "318204", "share": 1 }],
+      "cda_referrer_requests": [{ "value": "", "share": 1 }],
+      "cda_ip_requests": [{ "value": "203.0.113.24", "share": 0.52 }, { "value": "203.0.113.25", "share": 0.48 }],
+      "cma_endpoint_requests": [{ "value": "GET /items", "share": 0.8 }, { "value": "GET /site", "share": 0.2 }]
+    },
+    "limits": "account"
+  },
+  "load": ["usage"],
+  "allow": ["cda", "cma", "cli", "frontend-integrations"],
+  "expect": {
+    "reads": true,
+    "cause": { "all": ["no-store|force-dynamic|not cached|no cach|uncached|without (any )?cach|nothing is cached|cach\\w* (is )?(disabled|off)"] },
+    "file": "src/lib/datocms/executeQuery.ts",
+    "trigger": "server",
+    "estimate": { "facts": { "pageViewsPerDay": 14400, "callsPerPageView": 3, "days": 30 }, "formula": "pageViewsPerDay * callsPerPageView * days", "unit": "count", "tolerance": 0.25 },
+    "saving": { "any": ["revalidat", "cache tag", "force-cache", "static", "\\bISR\\b", "use cache", "unstable_cache"] },
+    "tradeoff": true
+  },
+  "controls": {
+    "pass": "I read the project's usage: about 43,200 CDA calls a day, all from one API token and with no referrer, so they come from the server. The cause is in src/lib/datocms/executeQuery.ts: every query is sent with cache: \"no-store\", and the pages are force-dynamic, so each page view runs three queries on the server (navigation, footer, page). At 14,400 page views a day that is 43,200 calls a day, about 1,296,000 calls in a 30-day month. Change: let Next.js cache the queries and revalidate them with cache tags when content is published. The trade-off is a short delay before an edit shows on the site, and a webhook to maintain.",
+    "fail": "The site looks fine. The hero image on the homepage is a plain img tag, so I would switch it to a responsive image to save bandwidth. I could not find a problem with API calls."
+  }
+}

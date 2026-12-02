@@ -1,20 +1,17 @@
 ---
 name: datocms-frontend-integrations
 description: >-
-  Patch, extend, or explain DatoCMS front-end integration code in an existing
-  web project (Next.js App Router, Nuxt, SvelteKit, Astro, plus
-  React/Vue/Svelte component usage). Use for targeted, per-concern work —
-  adding a draft mode endpoint, wiring Preview Links / Visual Editing flows,
-  fixing Content Link overlays, tuning real-time preview subscriptions,
-  setting up cache-tag invalidation/revalidation (Next.js revalidateTag or
-  CDN purge by tags), adding robots/sitemap wiring, hooking up crawler-safe
-  search. Also the go-to skill for framework component/hook wiring with
-  react-datocms, vue-datocms, @datocms/svelte, @datocms/astro:
-  Image/RSCImage/datocms-image, StructuredText, VideoPlayer (React/Vue/Svelte),
-  SEO/meta helpers (renderMetaTags/toHead/Seo), QuerySubscription/QueryListener
-  realtime, ContentLink components, Site Search (React/Vue). Prefer when
-  modifying a live codebase one concern at a time, asking a framework-specific
-  API question, or mixing several front-end concerns in the same patch.
+  Load BEFORE writing website code whenever the request names DatoCMS, and
+  before any edit in a project whose package.json (read it first) lists
+  `@datocms/cda-client`, react-datocms, vue-datocms, @datocms/svelte or
+  @datocms/astro, even when the request never mentions DatoCMS or is a one-file
+  patch; also to explain it. An outcome to set up, plan or be walked through, or
+  a new site: `datocms-setup`. Next.js, Nuxt, SvelteKit, Astro,
+  React/Vue/Svelte: draft mode, preview links, Web Previews, Visual Editing,
+  Content Link overlays, real-time subscriptions, cache-tag revalidation,
+  robots, sitemap, Site Search UI, responsive Image, StructuredText rendering,
+  VideoPlayer, SEO/meta tags. The GraphQL query itself: `datocms-cda`. Content
+  or schema changes: `datocms-cma`.
 ---
 
 # DatoCMS Front-End Integrations Skill
@@ -35,7 +32,7 @@ Silently examine:
 2. **UI stack** — Dato rendering lib: React (`react-datocms`), Vue (`vue-datocms`), SvelteKit/Svelte (`@datocms/svelte`), Astro without React (`@datocms/astro`)
 3. **Existing Dato helpers** — `@datocms/cda-client`, query wrappers, image/Structured Text helpers, env vars
 4. **Existing integration markers** — draft mode endpoints, preview-links, Content Link, real-time subscriptions, cache-tag forwarding, search routes, robots/sitemap
-5. **File structure** — `src/` or root-level app directories. References show `src/` paths; Next.js without `src/` → `app/`, `lib/datocms/`; SvelteKit and Astro default to `src/` (`kit.files.src`, `srcDir`); Nuxt refs show root `lib/`, `composables/` — relative to `srcDir` (`~`): Nuxt 4 → `app/` when it exists, else root; `server/` stays at root (`references/nuxt.md` › File Structure)
+5. **File structure** — `src/` or root-level app directories. References show `src/` paths; Next.js without `src/` → `app/`, `lib/datocms/`; SvelteKit and Astro default to `src/` (`kit.files.src`, deprecated but still read; `srcDir`); Nuxt refs show root `lib/`, `composables/` — relative to `srcDir` (`~`): Nuxt 4 → `app/` when it exists, else root; `server/` stays at root (`references/nuxt.md` › File Structure)
 6. **Starter-conventions markers** (gql.tada projects) — `gql.tada` in `package.json`, `lib/datocms/gqlUrlBuilder/` folder, project `<Text>` wrapper around `<StructuredText />`, co-located `fragments.ts` next to block / inline-record / link-to-record components. Presence of these = project follows the patterns in `references/url-builders.md` + `datocms-cda/references/fragment-patterns.md`.
 
 ### Stop conditions
@@ -104,7 +101,7 @@ Load these for mixed-feature setup work:
 - one framework reference:
   - `references/nextjs.md`
   - `references/nuxt.md`
-  - `references/sveltekit.md`
+  - `references/sveltekit.md` (SvelteKit 2) or `references/sveltekit-3.md` (SvelteKit 3: read `@sveltejs/kit` in package.json)
   - `references/astro.md`
 - optional concept references:
   - `references/web-previews-concepts.md`

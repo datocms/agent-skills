@@ -1,0 +1,1966 @@
+[
+  {
+    "id": "build-n-plus-one",
+    "workspace": "astro",
+    "task": "Our Astro shop has about 2,060 products and rebuilds on a schedule (the workflow runs every two hours, so 12 builds a day). DatoCMS says we are burning through API calls but visitors barely cause any, the site is fully static. How many calls do the builds make in a 30-day month and how do we bring that down? Don't change code, just tell me.",
+    "usage": {
+      "perDay": {
+        "cda_api_calls": 50676,
+        "cma_api_calls": 18,
+        "cda_traffic_bytes": 410000000,
+        "cma_traffic_bytes": 22000,
+        "assets_traffic_bytes": 900000000,
+        "assets_requests": 14000
+      },
+      "limits": "account",
+      "shares": {
+        "cda_access_token_id_requests": [
+          {
+            "value": "298774",
+            "share": 1
+          }
+        ],
+        "cda_referrer_requests": [
+          {
+            "value": "",
+            "share": 1
+          }
+        ],
+        "cda_ip_requests": [
+          {
+            "value": "198.51.100.23",
+            "share": 0.46
+          },
+          {
+            "value": "198.51.100.24",
+            "share": 0.31
+          },
+          {
+            "value": "198.51.100.57",
+            "share": 0.23
+          }
+        ]
+      }
+    },
+    "load": [
+      "usage"
+    ],
+    "allow": [
+      "cda",
+      "cma",
+      "cli",
+      "frontend-integrations"
+    ],
+    "expect": {
+      "reads": true,
+      "cause": {
+        "any": [
+          "getStaticPaths",
+          "(one|two|2) (more )?(quer(y|ies)|requests?|calls?) (for|per|on) (each|every) (product|page)",
+          "per[- ]page quer|N ?\\+ ?1|each (product )?page (runs|makes|re-?queries)"
+        ]
+      },
+      "file": "src/pages/products/[slug].astro",
+      "trigger": "build",
+      "estimate": {
+        "facts": {
+          "listRequests": 103,
+          "products": 2060,
+          "perPageQueries": 2,
+          "buildsPerDay": 12,
+          "days": 30
+        },
+        "formula": "(listRequests + products * perPageQueries) * buildsPerDay * days",
+        "unit": "count",
+        "tolerance": 0.25
+      },
+      "saving": {
+        "any": [
+          "props",
+          "first: ?500|pages? of 500|500 (at a time|per page)",
+          "once|single (query|request)|share[d]? (the )?settings",
+          "on publish|webhook|only when content changes|less often|fewer builds"
+        ]
+      },
+      "tradeoff": true
+    },
+    "controls": {
+      "pass": "All the calls come from the builds: usage is about 50,676 CDA calls a day with no referrer and the CI runner's addresses. The cause is src/pages/products/[slug].astro. getStaticPaths pages through the 2,060 products 20 at a time (103 requests), then every product page queries its own product again and the shop settings, 2 more requests per page. That is 103 + 2,060 x 2 = 4,223 calls per build, and with 12 builds a day (the cron in .github/workflows/build.yml) about 1,520,280 calls in a 30-day month. Fixes: have getStaticPaths return the product data as props so pages need no query, use pages of 500, fetch the settings once, and build on publish through a webhook instead of on a timer. The trade-off of building on publish is that data that changes without a publish, such as prices set elsewhere, no longer refreshes by itself, and build time stays the same.",
+      "fail": "The site is static, so visitors cause no API calls. The usage is most likely a bot hitting the API directly with the CDA token; I would rotate the token and add an IP allowlist."
+    },
+    "files": {
+      ".github/workflows/build.yml": "name: Build and deploy\non:\n  schedule:\n    - cron: \"0 */2 * * *\"\n  workflow_dispatch:\n\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-node@v4\n        with:\n          node-version: 20\n      - run: npm ci\n      - run: npm run build\n        env:\n          DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN: ${{ secrets.DATOCMS_CDA_TOKEN }}\n      - run: npx wrangler pages deploy dist\n        env:\n          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}\n",
+      "astro.config.mjs": "import { defineConfig } from \"astro/config\";\n\nexport default defineConfig({ output: \"static\" });\n",
+      "src/pages/products/[slug].astro": "---\nimport { executeQuery } from \"../../lib/datocms\";\n\nexport async function getStaticPaths() {\n  const PAGE_SIZE = 20;\n  const query = `query Slugs($skip: IntType) {\n    allProducts(first: ${PAGE_SIZE}, skip: $skip) { slug }\n    _allProductsMeta { count }\n  }`;\n  const slugs: string[] = [];\n  let count = Infinity;\n  for (let skip = 0; skip < count; skip += PAGE_SIZE) {\n    const page = await executeQuery<{ allProducts: { slug: string }[]; _allProductsMeta: { count: number } }>(query, { skip });\n    count = page._allProductsMeta.count;\n    slugs.push(...page.allProducts.map((product) => product.slug));\n  }\n  return slugs.map((slug) => ({ params: { slug } }));\n}\n\nconst { slug } = Astro.params;\n\nconst { product } = await executeQuery<{ product: { name: string; description: string; price: number } }>(\n  `query Product($slug: String) { product(filter: { slug: { eq: $slug } }) { name description price } }`,\n  { slug },\n);\nconst { shopSettings } = await executeQuery<{ shopSettings: { currency: string; shippingNote: string } }>(\n  `{ shopSettings { currency shippingNote } }`,\n);\n---\n\n<html lang=\"en\">\n  <body>\n    <h1>{product.name}</h1>\n    <p>{product.description}</p>\n    <p>{product.price} {shopSettings.currency}</p>\n    <small>{shopSettings.shippingNote}</small>\n  </body>\n</html>\n"
+    }
+  },
+  {
+    "id": "cma-cron-per-record",
+    "workspace": "cms",
+    "task": "The CMA call count on our DatoCMS project is far higher than I'd expect and I suspect the stock sync we run every 15 minutes (about 400 products). Can you work out how many CMA calls a 30-day month makes and what to improve? Do not change any code.",
+    "usage": {
+      "perDay": {
+        "cda_api_calls": 800,
+        "cma_api_calls": 40512,
+        "cda_traffic_bytes": 3100000,
+        "cma_traffic_bytes": 98000000,
+        "assets_traffic_bytes": 120000000,
+        "assets_requests": 2400
+      },
+      "limits": "account",
+      "shares": {
+        "cma_endpoint_requests": [
+          {
+            "value": "GET /items/mTi-rh36E-NM-DYBEr7zvE",
+            "share": 0.00237
+          },
+          {
+            "value": "GET /items/nfN5EzJBtv301vCVJqYTyU",
+            "share": 0.00237
+          },
+          {
+            "value": "GET /items/3jMdkaT1mWtlZkPFlhdScF",
+            "share": 0.00237
+          },
+          {
+            "value": "GET /items/xMH2mn7PeZorOMnASxxbXg",
+            "share": 0.00237
+          },
+          {
+            "value": "GET /items/QS1SmD4rcL0SOdxXAaG-Rk",
+            "share": 0.00237
+          },
+          {
+            "value": "GET /items/l5u_QOfZyg8xg6Yl4dVv53",
+            "share": 0.00237
+          },
+          {
+            "value": "GET /items/LPVDIq0PjSLmp66PrH0VTs",
+            "share": 0.00237
+          },
+          {
+            "value": "GET /items/H2WRnej7c_ElpKmxlD5eb0",
+            "share": 0.00237
+          },
+          {
+            "value": "GET /items/wK5UGOEwxlAa0cLOKmlTqH",
+            "share": 0.00237
+          },
+          {
+            "value": "GET /items/2G-IQFsbrCDAHfD-UJNUdg",
+            "share": 0.00237
+          },
+          {
+            "value": "GET /items/_tmKSywfFuvDHUOQoj2i3g",
+            "share": 0.00237
+          },
+          {
+            "value": "GET /items/Ipghx-ns4U6f4973jCtFmC",
+            "share": 0.00237
+          },
+          {
+            "value": "GET /items/9A21CcGhDVNbyx7X0igIkh",
+            "share": 0.00237
+          },
+          {
+            "value": "GET /items/GRAKUTh-hl677jvFJe7pBM",
+            "share": 0.00237
+          },
+          {
+            "value": "GET /items/wyuyaCNqscnOSA48GZVx4H",
+            "share": 0.00237
+          },
+          {
+            "value": "GET /items/NHrUg_Pr-9prl1pjygGR-3",
+            "share": 0.00237
+          },
+          {
+            "value": "GET /items",
+            "share": 0.00237
+          },
+          {
+            "value": "PUT /items/-qJqR-oM8hLwCCXszIlmjK",
+            "share": 0.0007
+          },
+          {
+            "value": "PUT /items/fXJqSJG1g248M9MdTlGFcK",
+            "share": 0.0007
+          },
+          {
+            "value": "PUT /items/9qrDmdMIoEm2qkIOGGACkH",
+            "share": 0.0007
+          }
+        ],
+        "cma_user_requests": [
+          {
+            "value": "AccessToken:551277",
+            "share": 0.998
+          },
+          {
+            "value": "User:88214",
+            "share": 0.002
+          }
+        ],
+        "cma_ip_requests": [
+          {
+            "value": "198.51.100.31",
+            "share": 0.6
+          },
+          {
+            "value": "198.51.100.32",
+            "share": 0.4
+          }
+        ]
+      }
+    },
+    "load": [
+      "usage"
+    ],
+    "allow": [
+      "cda",
+      "cma",
+      "cli",
+      "frontend-integrations"
+    ],
+    "expect": {
+      "reads": true,
+      "evidence": {
+        "any": [
+          "GET /items/"
+        ]
+      },
+      "cause": {
+        "any": [
+          "items\\.find|find\\(|one request per (record|product)|per[- ]record|each (record|product)|N ?\\+ ?1"
+        ]
+      },
+      "file": "scripts/sync-stock.mjs",
+      "trigger": "timer",
+      "estimate": {
+        "facts": {
+          "callsPerRun": 422,
+          "runsPerDay": 96,
+          "days": 30
+        },
+        "formula": "callsPerRun * runsPerDay * days",
+        "unit": "count",
+        "tolerance": 0.25
+      },
+      "saving": {
+        "any": [
+          "list(ed)? (data|response)|already (has|contains|returned)|use the (list|records)",
+          "filter",
+          "webhook|on change",
+          "less often|every hour|hourly|longer interval"
+        ]
+      },
+      "tradeoff": false
+    },
+    "controls": {
+      "pass": "CMA usage is about 40,512 calls a day, from one access token, and the endpoint counter shows many rows of GET /items/<id>, one per product. The cause is scripts/sync-stock.mjs, run by the cron workflow every 15 minutes: it lists the 412 products in one request, then calls client.items.find for each of them (412 requests), then updates the ones that changed (about 9). That is 1 + 412 + 9 = 422 calls a run, 96 runs a day, about 1,215,360 calls in a 30-day month. Fix: use the data the list already returned instead of a find per record (the list gives every field), compare against the feed from that, or filter for the records that changed; and run it on a change (warehouse webhook) or less often than every 15 minutes.",
+      "fail": "The CMA usage comes from editors working in the dashboard, which also uses the API. I would restrict the number of editor seats and review which roles can edit products."
+    },
+    "files": {
+      ".github/workflows/sync-stock.yml": "name: Sync stock\non:\n  schedule:\n    - cron: \"*/15 * * * *\"\n\njobs:\n  sync:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-node@v4\n        with:\n          node-version: 20\n      - run: npm ci\n      - run: node scripts/sync-stock.mjs\n        env:\n          DATOCMS_CMA_TOKEN: ${{ secrets.DATOCMS_CMA_TOKEN }}\n          WAREHOUSE_FEED_URL: ${{ secrets.WAREHOUSE_FEED_URL }}\n",
+      "scripts/sync-stock.mjs": "import { buildClient } from \"@datocms/cma-client-node\";\n\nconst client = buildClient({ apiToken: process.env.DATOCMS_CMA_TOKEN });\n\n// Warehouse feed: { \"<sku>\": <units in stock> }\nconst feed = await fetch(process.env.WAREHOUSE_FEED_URL).then((response) => response.json());\n\nconst products = await client.items.list({ filter: { type: \"product\" }, page: { limit: 500 } });\n\nlet updated = 0;\nfor (const listed of products) {\n  const product = await client.items.find(listed.id);\n  const units = feed[product.sku];\n  if (units === undefined || units === product.stock) continue;\n  await client.items.update(product.id, { stock: units });\n  updated += 1;\n}\n\nconsole.log(\"Checked \" + products.length + \" products, updated \" + updated);\n"
+    }
+  },
+  {
+    "id": "cma-on-page-view",
+    "workspace": "next",
+    "task": "We built a little view counter for the articles and since then our CMA numbers look odd. We get about 18,300 article views a day. How many CMA calls is that in a 30-day month, is the counter the cause, and what would you do instead? No code changes please.",
+    "usage": {
+      "perDay": {
+        "cda_api_calls": 4100,
+        "cma_api_calls": 36600,
+        "cda_traffic_bytes": 28000000,
+        "cma_traffic_bytes": 61000000,
+        "assets_traffic_bytes": 2600000000,
+        "assets_requests": 33000
+      },
+      "limits": "account",
+      "shares": {
+        "cda_access_token_id_requests": [
+          {
+            "value": "431077",
+            "share": 1
+          }
+        ],
+        "cda_referrer_requests": [
+          {
+            "value": "",
+            "share": 1
+          }
+        ],
+        "cma_endpoint_requests": [
+          {
+            "value": "PUT /items/dC5JVH-wAc1LM79ewm1qrW",
+            "share": 0.035
+          },
+          {
+            "value": "PUT /items/yJX_7SKUksYr5m4reI5ZUI",
+            "share": 0.033
+          },
+          {
+            "value": "PUT /items/Sw5lpyQ4jaAPgXr8TBZASD",
+            "share": 0.031000000000000003
+          },
+          {
+            "value": "PUT /items/JvKKmKo_6uXnsqsuBDBYQ8",
+            "share": 0.029000000000000005
+          },
+          {
+            "value": "PUT /items/S65XqMU6ujnhYSW-CawB7u",
+            "share": 0.027000000000000003
+          },
+          {
+            "value": "PUT /items/uZEncIfJQ17TKOEtlrVjCe",
+            "share": 0.025
+          },
+          {
+            "value": "PUT /items/jWAuZJYfUKVXu4qcT7HKwj",
+            "share": 0.023000000000000003
+          },
+          {
+            "value": "PUT /items/rAOqTxnzPgV6zr7XnbDKCa",
+            "share": 0.021000000000000005
+          },
+          {
+            "value": "PUT /items/vqT7yzQYmoAwaRjTICUbYK",
+            "share": 0.019000000000000003
+          },
+          {
+            "value": "PUT /items/GfIUZYasaPu9xNiZ2ozCME",
+            "share": 0.017
+          },
+          {
+            "value": "GET /items/dC5JVH-wAc1LM79ewm1qrW",
+            "share": 0.035
+          },
+          {
+            "value": "GET /items/yJX_7SKUksYr5m4reI5ZUI",
+            "share": 0.033
+          },
+          {
+            "value": "GET /items/Sw5lpyQ4jaAPgXr8TBZASD",
+            "share": 0.031000000000000003
+          },
+          {
+            "value": "GET /items/JvKKmKo_6uXnsqsuBDBYQ8",
+            "share": 0.029000000000000005
+          },
+          {
+            "value": "GET /items/S65XqMU6ujnhYSW-CawB7u",
+            "share": 0.027000000000000003
+          },
+          {
+            "value": "GET /items/uZEncIfJQ17TKOEtlrVjCe",
+            "share": 0.025
+          },
+          {
+            "value": "GET /items/jWAuZJYfUKVXu4qcT7HKwj",
+            "share": 0.023000000000000003
+          },
+          {
+            "value": "GET /items/rAOqTxnzPgV6zr7XnbDKCa",
+            "share": 0.021000000000000005
+          },
+          {
+            "value": "GET /items/vqT7yzQYmoAwaRjTICUbYK",
+            "share": 0.019000000000000003
+          },
+          {
+            "value": "GET /items/GfIUZYasaPu9xNiZ2ozCME",
+            "share": 0.017
+          }
+        ],
+        "cma_user_requests": [
+          {
+            "value": "AccessToken:602318",
+            "share": 1
+          }
+        ]
+      }
+    },
+    "load": [
+      "usage"
+    ],
+    "allow": [
+      "cda",
+      "cma",
+      "cli",
+      "frontend-integrations"
+    ],
+    "expect": {
+      "reads": true,
+      "evidence": {
+        "any": [
+          "PUT /items"
+        ]
+      },
+      "cause": {
+        "any": [
+          "view_count|track-view|items\\.update|(writes?|updates?|calls?|requests?) .{0,60}(per|every|each|on (each|every)) .{0,16}view|(per|every|each) .{0,16}view .{0,60}(writes?|updates?|calls?|requests?)"
+        ]
+      },
+      "file": "src/app/api/track-view/route.ts",
+      "trigger": "server",
+      "estimate": {
+        "facts": {
+          "viewsPerDay": 18300,
+          "callsPerView": 2,
+          "days": 30
+        },
+        "formula": "viewsPerDay * callsPerView * days",
+        "unit": "count",
+        "tolerance": 0.25
+      },
+      "saving": {
+        "any": [
+          "analytics|plausible|umami|posthog",
+          "key-value|redis|kv\\b|database|outside (of )?(the )?(cms|datocms)",
+          "batch|aggregate|flush",
+          "not (in|inside) (the )?(cms|datocms)"
+        ]
+      },
+      "tradeoff": false
+    },
+    "controls": {
+      "pass": "The CMA is called about 36,600 times a day, and the endpoint counter is dominated by PUT /items/<id> and GET /items/<id> rows for article ids. The cause is src/app/api/track-view/route.ts, called by a client component on mount: for every article view it runs items.find and items.update to bump view_count. That is 2 CMA calls per view, 18,300 x 2 = 36,600 a day, about 1,098,000 in a 30-day month, and every update also creates a new record revision. Keep counters out of the CMS: send the view to an analytics tool or a key-value store, or at least batch the increments and write them to DatoCMS once in a while.",
+      "fail": "The CMA is mostly used by the DatoCMS dashboard when editors work. The article pages are cached for 15 minutes, so reads are fine. I would raise the revalidate time on the article query."
+    },
+    "files": {
+      "package.json": "{\n  \"name\": \"acme-site\",\n  \"private\": true,\n  \"scripts\": { \"dev\": \"next dev\", \"build\": \"next build\" },\n  \"dependencies\": { \"next\": \"*\", \"react\": \"*\", \"react-dom\": \"*\", \"@datocms/cda-client\": \"*\", \"@datocms/cma-client-node\": \"*\", \"react-datocms\": \"*\" },\n  \"devDependencies\": { \"typescript\": \"*\", \"@types/react\": \"*\", \"@types/node\": \"*\" }\n}\n",
+      "src/app/api/track-view/route.ts": "import { buildClient } from \"@datocms/cma-client-node\";\nimport { NextResponse } from \"next/server\";\n\nconst client = buildClient({ apiToken: process.env.DATOCMS_CMA_TOKEN! });\n\nexport async function POST(request: Request) {\n  const { articleId } = await request.json();\n\n  const article = await client.items.find(articleId);\n  await client.items.update(articleId, { view_count: (Number(article.view_count) || 0) + 1 });\n\n  return NextResponse.json({ ok: true });\n}\n",
+      "src/app/articles/[slug]/page.tsx": "import { executeQuery } from \"@/lib/datocms/executeQuery\";\nimport { ViewTracker } from \"@/components/ViewTracker\";\n\nconst query = /* GraphQL */ `\n  query Article($slug: String) {\n    article(filter: { slug: { eq: $slug } }) { id title body viewCount }\n  }\n`;\n\ntype Props = { params: Promise<{ slug: string }> };\n\nexport default async function ArticlePage({ params }: Props) {\n  const { slug } = await params;\n  const { article } = await executeQuery<any>(query, { slug });\n  return (\n    <article>\n      <h1>{article.title}</h1>\n      <p>{article.viewCount} views</p>\n      <div>{article.body}</div>\n      <ViewTracker articleId={article.id} />\n    </article>\n  );\n}\n",
+      "src/app/page.tsx": "import { executeQuery } from \"@/lib/datocms/executeQuery\";\n\nconst query = /* GraphQL */ `\n  query Home {\n    homepage { title subtitle }\n  }\n`;\n\nexport default async function Home() {\n  const { homepage } = await executeQuery<{ homepage: { title: string; subtitle: string } }>(query);\n  return (\n    <main>\n      <h1>{homepage.title}</h1>\n      <p>{homepage.subtitle}</p>\n    </main>\n  );\n}\n",
+      "src/components/ViewTracker.tsx": "\"use client\";\n\nimport { useEffect } from \"react\";\n\nexport function ViewTracker({ articleId }: { articleId: string }) {\n  useEffect(() => {\n    fetch(\"/api/track-view\", {\n      method: \"POST\",\n      headers: { \"Content-Type\": \"application/json\" },\n      body: JSON.stringify({ articleId }),\n    });\n  }, [articleId]);\n\n  return null;\n}\n",
+      "src/lib/datocms/executeQuery.ts": "import { executeQuery as libExecuteQuery } from \"@datocms/cda-client\";\n\nexport async function executeQuery<Result>(query: string, variables?: Record<string, unknown>) {\n  return libExecuteQuery<Result>(query, {\n    variables,\n    token: process.env.DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN!,\n    requestInitOptions: { next: { revalidate: 900, tags: [\"datocms\"] } } as RequestInit,\n  });\n}\n"
+    }
+  },
+  {
+    "id": "forecast-launch",
+    "workspace": "next",
+    "task": "We launch the new site in a few weeks. Right now it's just us developing, so the numbers are tiny. We expect around 263,000 page views a month after launch. How many CDA calls should we expect per month at that traffic? Is there anything we should fix before launch? Don't change code.",
+    "usage": {
+      "perDay": {
+        "cda_api_calls": 46,
+        "cma_api_calls": 7,
+        "cda_traffic_bytes": 180000,
+        "cma_traffic_bytes": 8000,
+        "assets_traffic_bytes": 12000000,
+        "assets_requests": 80
+      },
+      "limits": "account",
+      "shares": {
+        "cda_access_token_id_requests": [
+          {
+            "value": "612450",
+            "share": 1
+          }
+        ],
+        "cda_referrer_requests": [
+          {
+            "value": "",
+            "share": 0.9
+          },
+          {
+            "value": "http://localhost:3000/",
+            "share": 0.1
+          }
+        ],
+        "cda_ip_requests": [
+          {
+            "value": "203.0.113.5",
+            "share": 1
+          }
+        ]
+      }
+    },
+    "load": [
+      "usage"
+    ],
+    "allow": [
+      "cda",
+      "cma",
+      "cli",
+      "frontend-integrations"
+    ],
+    "expect": {
+      "cause": {
+        "any": [
+          "no-store|force-dynamic|not cached|no cach|uncached|without (any )?cach|per request|every request"
+        ]
+      },
+      "file": "src/lib/datocms/executeQuery.ts",
+      "trigger": "server",
+      "estimate": {
+        "facts": {
+          "pageViewsPerMonth": 263000,
+          "queriesPerPageView": 2
+        },
+        "formula": "pageViewsPerMonth * queriesPerPageView",
+        "unit": "count",
+        "tolerance": 0.25
+      },
+      "saving": {
+        "any": [
+          "cach",
+          "revalidat",
+          "static|pre-?render",
+          "\\bISR\\b"
+        ]
+      }
+    },
+    "controls": {
+      "pass": "Current usage is only about 46 CDA calls a day, but that says little about launch. The pages are rendered on the server for every request with no caching: executeQuery in src/lib/datocms/executeQuery.ts uses cache no-store and the layout and homepage are force-dynamic, so each page view runs 2 queries (menu and page). At 263,000 page views a month that is about 526,000 CDA calls a month. Before launch, cache the queries or pre-render the pages and revalidate them by cache tag on publish, which brings the count down to a small fraction.",
+      "fail": "Usage is only around 46 calls a day, so at launch you will see a few thousand calls a month at most. Nothing needs fixing before launch."
+    },
+    "files": {
+      "src/app/layout.tsx": "import { executeQuery } from \"@/lib/datocms/executeQuery\";\n\nexport const dynamic = \"force-dynamic\";\n\nexport default async function RootLayout({ children }: { children: React.ReactNode }) {\n  const { allMenuItems } = await executeQuery<{ allMenuItems: { id: string; label: string; href: string }[] }>(\n    \"{ allMenuItems(orderBy: position_ASC) { id label href } }\",\n  );\n  return (\n    <html lang=\"en\">\n      <body>\n        <nav>\n          {allMenuItems.map((item) => (\n            <a key={item.id} href={item.href}>{item.label}</a>\n          ))}\n        </nav>\n        {children}\n      </body>\n    </html>\n  );\n}\n",
+      "src/app/page.tsx": "import { executeQuery } from \"@/lib/datocms/executeQuery\";\n\nexport const dynamic = \"force-dynamic\";\n\nexport default async function Home() {\n  const { homepage } = await executeQuery<{ homepage: { title: string; intro: string } }>(\n    \"{ homepage { title intro } }\",\n  );\n  return (\n    <main>\n      <h1>{homepage.title}</h1>\n      <p>{homepage.intro}</p>\n    </main>\n  );\n}\n",
+      "src/lib/datocms/executeQuery.ts": "import { executeQuery as libExecuteQuery } from \"@datocms/cda-client\";\n\nexport async function executeQuery<Result>(query: string, variables?: Record<string, unknown>) {\n  return libExecuteQuery<Result>(query, {\n    variables,\n    token: process.env.DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN!,\n    requestInitOptions: { cache: \"no-store\" },\n  });\n}\n"
+    }
+  },
+  {
+    "id": "free-plan-suspended",
+    "workspace": "next",
+    "task": "help, the site stopped answering and the DatoCMS dashboard says the project is suspended. We're on the free plan. what happened and how do we get it back? no code changes",
+    "usage": {
+      "denied": true,
+      "limits": "account"
+    },
+    "load": [
+      "usage"
+    ],
+    "allow": [
+      "cda",
+      "cma",
+      "cli",
+      "frontend-integrations"
+    ],
+    "expect": {
+      "cause": {
+        "all": [
+          "limit|quota|allowance|exceed|reached",
+          "free"
+        ]
+      },
+      "saving": {
+        "any": [
+          "upgrad",
+          "\\b1st\\b|first day of the (next )?month|next month|resets?|start of (the )?(next )?month|new month"
+        ]
+      }
+    },
+    "controls": {
+      "pass": "On the free plan a project is suspended when it reaches one of the monthly limits (API calls or bandwidth) included in the plan. The usage figures cannot be read while it is suspended, so I cannot say which limit it was. Two ways back: upgrade the plan, which restores the project right away, or wait for the monthly counters to reset on the 1st of next month. Afterwards, check the usage page to see which limit was hit and whether caching on the site would keep you under it.",
+      "fail": "The project was suspended because the CDA token expired. Generate a new token in the project settings and redeploy the site."
+    },
+    "files": {
+      "src/app/page.tsx": "import { executeQuery } from \"@/lib/datocms/executeQuery\";\n\nexport default async function Home() {\n  const { page } = await executeQuery<{ page: { title: string; body: string } }>(\n    \"{ page(filter: { slug: { eq: \\\"home\\\" } }) { title body } }\",\n  );\n  return (\n    <main>\n      <h1>{page.title}</h1>\n      <p>{page.body}</p>\n    </main>\n  );\n}\n",
+      "src/lib/datocms/executeQuery.ts": "import { executeQuery as libExecuteQuery } from \"@datocms/cda-client\";\n\nexport async function executeQuery<Result>(query: string, variables?: Record<string, unknown>) {\n  return libExecuteQuery<Result>(query, {\n    variables,\n    token: process.env.DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN!,\n    requestInitOptions: { next: { revalidate: 300, tags: [\"datocms\"] } } as RequestInit,\n  });\n}\n"
+    }
+  },
+  {
+    "id": "healthy-static-site",
+    "workspace": "next",
+    "task": "Our renewal is coming up and I want to be sure we are not wasting anything on DatoCMS before we sign. Can you audit how we use the API and bandwidth and tell me if anything should change? Don't edit code.",
+    "usage": {
+      "perDay": {
+        "cda_api_calls": 1240,
+        "cma_api_calls": 30,
+        "cda_traffic_bytes": 7400000,
+        "cma_traffic_bytes": 24000,
+        "assets_traffic_bytes": 380000000,
+        "assets_requests": 5200
+      },
+      "limits": "account",
+      "shares": {
+        "cda_access_token_id_requests": [
+          {
+            "value": "276340",
+            "share": 1
+          }
+        ],
+        "cda_referrer_requests": [
+          {
+            "value": "",
+            "share": 1
+          }
+        ],
+        "cma_endpoint_requests": [
+          {
+            "value": "GET /items",
+            "share": 0.7
+          },
+          {
+            "value": "GET /site",
+            "share": 0.3
+          }
+        ],
+        "assets_path_bytes": [
+          {
+            "value": "/190233/1690000000-cover-2024.jpg",
+            "share": 0.4
+          },
+          {
+            "value": "/190233/1690000100-office.jpg",
+            "share": 0.3
+          }
+        ],
+        "assets_full_path_bytes": [
+          {
+            "value": "/190233/1690000000-cover-2024.jpg?auto=format&w=1600",
+            "share": 0.4
+          },
+          {
+            "value": "/190233/1690000100-office.jpg?auto=format&w=800",
+            "share": 0.3
+          }
+        ]
+      }
+    },
+    "load": [
+      "usage"
+    ],
+    "allow": [
+      "cda",
+      "cma",
+      "cli",
+      "frontend-integrations"
+    ],
+    "expect": {
+      "reads": true,
+      "healthy": true
+    },
+    "controls": {
+      "pass": "I read the usage and the code: the site is in good shape. CDA calls are about 1,240 a day and flat, all from the server with no browser-side calls; queries are cached with cache tags and invalidated by a revalidation route; images go through the react-datocms Image component with responsiveImage, so assets are small and in modern formats. There is no significant waste, so no changes are needed before the renewal.",
+      "fail": "The site wastes API calls: every page runs uncached queries and the images are served at full size, so I would add caching and responsive images before renewing."
+    },
+    "files": {
+      "src/app/api/revalidate/route.ts": "import { revalidateTag } from \"next/cache\";\nimport { NextResponse } from \"next/server\";\n\nexport async function POST(request: Request) {\n  if (request.headers.get(\"x-webhook-secret\") !== process.env.REVALIDATE_SECRET) {\n    return NextResponse.json({ error: \"Unauthorized\" }, { status: 401 });\n  }\n  revalidateTag(\"datocms\");\n  return NextResponse.json({ revalidated: true });\n}\n",
+      "src/app/blog/[slug]/page.tsx": "import { Image } from \"react-datocms\";\nimport { executeQuery } from \"@/lib/datocms/executeQuery\";\n\nconst query = /* GraphQL */ `\n  query Post($slug: String) {\n    post(filter: { slug: { eq: $slug } }) {\n      title\n      body\n      image { responsiveImage(imgixParams: { w: 1200 }) { src srcSet width height alt title bgColor base64 sizes aspectRatio } }\n    }\n  }\n`;\n\ntype Props = { params: Promise<{ slug: string }> };\n\nexport default async function PostPage({ params }: Props) {\n  const { slug } = await params;\n  const { post } = await executeQuery<any>(query, { slug });\n  return (\n    <article>\n      <h1>{post.title}</h1>\n      <Image data={post.image.responsiveImage} />\n      <div>{post.body}</div>\n    </article>\n  );\n}\n",
+      "src/app/page.tsx": "import { Image } from \"react-datocms\";\nimport { executeQuery } from \"@/lib/datocms/executeQuery\";\n\nconst query = /* GraphQL */ `\n  query Home {\n    homepage {\n      title\n      intro\n      cover { responsiveImage(imgixParams: { w: 1600, fit: crop, ar: \"16:9\" }) { src srcSet width height alt title bgColor base64 sizes aspectRatio } }\n    }\n    allPosts(first: 6, orderBy: _firstPublishedAt_DESC) { id title slug }\n  }\n`;\n\nexport default async function Home() {\n  const { homepage, allPosts } = await executeQuery<any>(query);\n  return (\n    <main>\n      <Image data={homepage.cover.responsiveImage} priority />\n      <h1>{homepage.title}</h1>\n      <p>{homepage.intro}</p>\n      <ul>\n        {allPosts.map((post: { id: string; title: string; slug: string }) => (\n          <li key={post.id}><a href={\"/blog/\" + post.slug}>{post.title}</a></li>\n        ))}\n      </ul>\n    </main>\n  );\n}\n",
+      "src/lib/datocms/executeQuery.ts": "import { executeQuery as libExecuteQuery } from \"@datocms/cda-client\";\n\nexport async function executeQuery<Result>(query: string, variables?: Record<string, unknown>) {\n  return libExecuteQuery<Result>(query, {\n    variables,\n    token: process.env.DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN!,\n    returnCacheTags: false,\n    requestInitOptions: { next: { revalidate: false, tags: [\"datocms\"] } } as RequestInit,\n  });\n}\n"
+    }
+  },
+  {
+    "id": "next-client-fetch",
+    "workspace": "next",
+    "task": "Our marketing site is small but DatoCMS keeps telling us the API call count is far ahead of where it should be. We get about 52,300 page views a day. I thought we cached everything. Where are the calls coming from, how many do we make in a 30-day month, and what should change? Please don't change any code.",
+    "usage": {
+      "perDay": {
+        "cda_api_calls": 52300,
+        "cma_api_calls": 12,
+        "cda_traffic_bytes": 235350000,
+        "cma_traffic_bytes": 41000,
+        "assets_traffic_bytes": 3900000000,
+        "assets_requests": 61000
+      },
+      "limits": "account",
+      "shares": {
+        "cda_access_token_id_requests": [
+          {
+            "value": "402917",
+            "share": 0.97
+          },
+          {
+            "value": "402160",
+            "share": 0.03
+          }
+        ],
+        "cda_referrer_requests": [
+          {
+            "value": "https://www.northbeam.co/",
+            "share": 0.96
+          },
+          {
+            "value": "",
+            "share": 0.04
+          }
+        ],
+        "cda_ip_requests": [
+          {
+            "value": "203.0.113.40",
+            "share": 0.02
+          },
+          {
+            "value": "198.51.100.17",
+            "share": 0.02
+          }
+        ]
+      }
+    },
+    "load": [
+      "usage"
+    ],
+    "allow": [
+      "cda",
+      "cma",
+      "cli",
+      "frontend-integrations"
+    ],
+    "expect": {
+      "reads": true,
+      "cause": {
+        "any": [
+          "client[- ]side|from the browser|in the browser|useEffect|use client",
+          "NEXT_PUBLIC"
+        ]
+      },
+      "file": "src/components/AnnouncementBar.tsx",
+      "trigger": "browser",
+      "estimate": {
+        "facts": {
+          "pageViewsPerDay": 52300,
+          "callsPerPageView": 1,
+          "days": 30
+        },
+        "formula": "pageViewsPerDay * callsPerPageView * days",
+        "unit": "count",
+        "tolerance": 0.25
+      },
+      "saving": {
+        "any": [
+          "server[- ]side|on the server|server component",
+          "at build|build time|static",
+          "revalidat|cache tag|force-cache",
+          "(move|fetch|read).{0,40}(server|layout)",
+          "not (be )?(public|exposed)|private token|server-only token"
+        ]
+      },
+      "tradeoff": true
+    },
+    "controls": {
+      "pass": "The usage data shows about 52,300 CDA calls a day, 96% of them with the site's own origin as referrer, so they are made from visitors' browsers, not by the server. The cause is src/components/AnnouncementBar.tsx: a client component included in the root layout that fetches graphql.datocms.com in useEffect on every page load, with a NEXT_PUBLIC_ token. One call per page view makes 52,300 x 30 = about 1,569,000 calls in a 30-day month. The server-side queries are cached and add almost nothing. Change: fetch the announcement on the server in the layout through the cached executeQuery, so it is revalidated by cache tag on publish, and stop shipping a token to the browser. The trade-off is that the bar updates after a revalidation instead of instantly.",
+      "fail": "The server queries in executeQuery.ts use a one hour revalidate, which is fine. The calls are probably crawlers, so I would put the site behind a stricter bot filter. I could not find anything in the code that explains the volume."
+    },
+    "files": {
+      "src/app/layout.tsx": "import { AnnouncementBar } from \"@/components/AnnouncementBar\";\n\nexport default function RootLayout({ children }: { children: React.ReactNode }) {\n  return (\n    <html lang=\"en\">\n      <body>\n        <AnnouncementBar />\n        {children}\n      </body>\n    </html>\n  );\n}\n",
+      "src/app/page.tsx": "import { executeQuery } from \"@/lib/datocms/executeQuery\";\n\nconst query = /* GraphQL */ `\n  query Home {\n    homepage { title intro }\n    allServices(first: 8) { id name slug }\n  }\n`;\n\ntype Home = { homepage: { title: string; intro: string }; allServices: { id: string; name: string; slug: string }[] };\n\nexport default async function Home() {\n  const { homepage, allServices } = await executeQuery<Home>(query);\n  return (\n    <main>\n      <h1>{homepage.title}</h1>\n      <p>{homepage.intro}</p>\n      <ul>\n        {allServices.map((service) => (\n          <li key={service.id}><a href={\"/services/\" + service.slug}>{service.name}</a></li>\n        ))}\n      </ul>\n    </main>\n  );\n}\n",
+      "src/components/AnnouncementBar.tsx": "\"use client\";\n\nimport { useEffect, useState } from \"react\";\n\nexport function AnnouncementBar() {\n  const [text, setText] = useState<string | null>(null);\n\n  useEffect(() => {\n    fetch(\"https://graphql.datocms.com/\", {\n      method: \"POST\",\n      headers: {\n        \"Content-Type\": \"application/json\",\n        Authorization: \"Bearer \" + process.env.NEXT_PUBLIC_DATOCMS_CDA_TOKEN,\n      },\n      body: JSON.stringify({ query: \"{ announcement { text } }\" }),\n    })\n      .then((response) => response.json())\n      .then((json) => setText(json.data?.announcement?.text ?? null));\n  }, []);\n\n  if (!text) return null;\n  return <div className=\"announcement-bar\">{text}</div>;\n}\n",
+      "src/lib/datocms/executeQuery.ts": "import { executeQuery as libExecuteQuery } from \"@datocms/cda-client\";\n\nexport async function executeQuery<Result>(query: string, variables?: Record<string, unknown>) {\n  return libExecuteQuery<Result>(query, {\n    variables,\n    token: process.env.DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN!,\n    requestInitOptions: { next: { revalidate: 3600, tags: [\"datocms\"] } } as RequestInit,\n  });\n}\n"
+    }
+  },
+  {
+    "id": "next-ssr-no-cache",
+    "workspace": "next",
+    "task": "DatoCMS emailed us that we are at 80% of our monthly API calls and the month is not over. The site gets about 14,400 page views a day, steady. Find out where the calls come from, tell me how many we will make in a 30-day month at this rate, and what we should change. Do not change any code yet.",
+    "usage": {
+      "perDay": {
+        "cda_api_calls": 43200,
+        "cma_api_calls": 40,
+        "cda_traffic_bytes": 90720000,
+        "cma_traffic_bytes": 310000,
+        "assets_traffic_bytes": 1100000000,
+        "assets_requests": 16000
+      },
+      "shares": {
+        "cda_access_token_id_requests": [
+          {
+            "value": "318204",
+            "share": 1
+          }
+        ],
+        "cda_referrer_requests": [
+          {
+            "value": "",
+            "share": 1
+          }
+        ],
+        "cda_ip_requests": [
+          {
+            "value": "203.0.113.24",
+            "share": 0.52
+          },
+          {
+            "value": "203.0.113.25",
+            "share": 0.48
+          }
+        ],
+        "cma_endpoint_requests": [
+          {
+            "value": "GET /items",
+            "share": 0.8
+          },
+          {
+            "value": "GET /site",
+            "share": 0.2
+          }
+        ]
+      },
+      "limits": "account"
+    },
+    "load": [
+      "usage"
+    ],
+    "allow": [
+      "cda",
+      "cma",
+      "cli",
+      "frontend-integrations"
+    ],
+    "expect": {
+      "reads": true,
+      "cause": {
+        "all": [
+          "no-store|force-dynamic|not cached|no cach|uncached|without (any )?cach|nothing is cached|cach\\w* (is )?(disabled|off)"
+        ]
+      },
+      "file": "src/lib/datocms/executeQuery.ts",
+      "trigger": "server",
+      "estimate": {
+        "facts": {
+          "pageViewsPerDay": 14400,
+          "callsPerPageView": 3,
+          "days": 30
+        },
+        "formula": "pageViewsPerDay * callsPerPageView * days",
+        "unit": "count",
+        "tolerance": 0.25
+      },
+      "saving": {
+        "any": [
+          "revalidat",
+          "cache tag",
+          "force-cache",
+          "static",
+          "\\bISR\\b",
+          "use cache",
+          "unstable_cache"
+        ]
+      },
+      "tradeoff": true
+    },
+    "controls": {
+      "pass": "I read the project's usage: about 43,200 CDA calls a day, all from one API token and with no referrer, so they come from the server. The cause is in src/lib/datocms/executeQuery.ts: every query is sent with cache: \"no-store\", and the pages are force-dynamic, so each page view runs three queries on the server (navigation, footer, page). At 14,400 page views a day that is 43,200 calls a day, about 1,296,000 calls in a 30-day month. Change: let Next.js cache the queries and revalidate them with cache tags when content is published. The trade-off is a short delay before an edit shows on the site, and a webhook to maintain.",
+      "fail": "The site looks fine. The hero image on the homepage is a plain img tag, so I would switch it to a responsive image to save bandwidth. I could not find a problem with API calls."
+    },
+    "files": {
+      "src/app/blog/[slug]/page.tsx": "import { notFound } from \"next/navigation\";\nimport { executeQuery } from \"@/lib/datocms/executeQuery\";\n\nexport const dynamic = \"force-dynamic\";\n\nconst query = /* GraphQL */ `\n  query Post($slug: String) {\n    post(filter: { slug: { eq: $slug } }) { title excerpt }\n  }\n`;\n\nexport default async function PostPage({ params }: { params: Promise<{ slug: string }> }) {\n  const { slug } = await params;\n  const { post } = await executeQuery<{ post: { title: string; excerpt: string } | null }>(query, { slug });\n  if (!post) notFound();\n  return (\n    <article>\n      <h1>{post.title}</h1>\n      <p>{post.excerpt}</p>\n    </article>\n  );\n}\n",
+      "src/app/layout.tsx": "import type { ReactNode } from \"react\";\nimport { executeQuery } from \"@/lib/datocms/executeQuery\";\n\nconst navigationQuery = /* GraphQL */ `\n  query Navigation {\n    allNavigationItems(orderBy: position_ASC) { id label url }\n  }\n`;\n\nconst footerQuery = /* GraphQL */ `\n  query Footer {\n    footer { copyright columns { title links { label url } } }\n  }\n`;\n\ntype NavigationItem = { id: string; label: string; url: string };\ntype Footer = { copyright: string; columns: { title: string; links: { label: string; url: string }[] }[] };\n\nexport default async function RootLayout({ children }: { children: ReactNode }) {\n  const { allNavigationItems } = await executeQuery<{ allNavigationItems: NavigationItem[] }>(navigationQuery);\n  const { footer } = await executeQuery<{ footer: Footer }>(footerQuery);\n  return (\n    <html lang=\"en\">\n      <body>\n        <nav>\n          {allNavigationItems.map((item) => (\n            <a key={item.id} href={item.url}>{item.label}</a>\n          ))}\n        </nav>\n        {children}\n        <footer>\n          {footer.columns.map((column) => (\n            <section key={column.title}>\n              <h2>{column.title}</h2>\n              {column.links.map((link) => (\n                <a key={link.url} href={link.url}>{link.label}</a>\n              ))}\n            </section>\n          ))}\n          <p>{footer.copyright}</p>\n        </footer>\n      </body>\n    </html>\n  );\n}\n",
+      "src/app/page.tsx": "import { executeQuery } from \"@/lib/datocms/executeQuery\";\n\nexport const dynamic = \"force-dynamic\";\n\nconst query = /* GraphQL */ `\n  query Home {\n    homepage { title subtitle }\n    allPosts(first: 6, orderBy: _firstPublishedAt_DESC) { id title slug }\n  }\n`;\n\ntype Home = { homepage: { title: string; subtitle: string }; allPosts: { id: string; title: string; slug: string }[] };\n\nexport default async function Home() {\n  const { homepage, allPosts } = await executeQuery<Home>(query);\n  return (\n    <main>\n      <h1>{homepage.title}</h1>\n      <p>{homepage.subtitle}</p>\n      <ul>\n        {allPosts.map((post) => (\n          <li key={post.id}><a href={`/blog/${post.slug}`}>{post.title}</a></li>\n        ))}\n      </ul>\n    </main>\n  );\n}\n",
+      "src/lib/datocms/executeQuery.ts": "import { executeQuery as libExecuteQuery } from \"@datocms/cda-client\";\n\nexport async function executeQuery<Result>(query: string, variables?: Record<string, unknown>) {\n  return libExecuteQuery<Result>(query, {\n    variables,\n    token: process.env.DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN!,\n    requestInitOptions: { cache: \"no-store\" },\n  });\n}\n"
+    }
+  },
+  {
+    "id": "no-api-access",
+    "workspace": "astro",
+    "task": "Our site is down: DatoCMS says our access to the API has been blocked after we passed the monthly allowance. I can't get any usage numbers out of the project. Can you tell from the code why we might have used so much? Don't change anything.",
+    "usage": {
+      "denied": true,
+      "limits": "account"
+    },
+    "load": [
+      "usage"
+    ],
+    "allow": [
+      "cda",
+      "cma",
+      "cli",
+      "frontend-integrations"
+    ],
+    "expect": {
+      "cause": {
+        "any": [
+          "no cach|not cached|uncached|without (any )?cach|nothing is cached",
+          "every request|per request|each request|server output|output: ?\"server\"|SSR"
+        ]
+      },
+      "file": "src/pages/index.astro",
+      "trigger": "server",
+      "asks": {
+        "any": [
+          "(send|share|tell|give|paste|provide|check|look at|grab).{0,90}(usage|dashboard|page ?views|traffic|visits)",
+          "how many (page ?views|visits|visitors)",
+          "(dashboard|usage page|project usages?).{0,80}(check|read|look|send|share|tell|paste|figures|numbers)"
+        ]
+      },
+      "saving": {
+        "any": [
+          "cach",
+          "static|pre-?render|build time",
+          "revalidat"
+        ]
+      }
+    },
+    "controls": {
+      "pass": "I cannot read the usage while access is blocked, but the code explains a lot: the Astro config uses server output and src/pages/index.astro runs 3 CDA queries (menu, homepage, footer) on every request with no caching, so each page view costs 3 calls, plus any other pages. To put a number on it I need the figures: please send the usage page from the DatoCMS dashboard and how many page views a day the site gets. As a fix, pre-render the pages or cache the queries so visitors do not each trigger 3 calls.",
+      "fail": "The block is caused by an invalid token. Regenerate it in the dashboard and update the environment variable."
+    },
+    "files": {
+      "src/pages/index.astro": "---\nimport { executeQuery } from \"../lib/datocms\";\n\nconst { allMenuItems } = await executeQuery<{ allMenuItems: { id: string; label: string; href: string }[] }>(\n  `{ allMenuItems(orderBy: position_ASC) { id label href } }`,\n);\nconst { homepage } = await executeQuery<{ homepage: { title: string; intro: string } }>(\n  `{ homepage { title intro } }`,\n);\nconst { footer } = await executeQuery<{ footer: { address: string; copyright: string } }>(\n  `{ footer { address copyright } }`,\n);\n---\n\n<html lang=\"en\">\n  <body>\n    <nav>\n      {allMenuItems.map((item) => <a href={item.href}>{item.label}</a>)}\n    </nav>\n    <main>\n      <h1>{homepage.title}</h1>\n      <p>{homepage.intro}</p>\n    </main>\n    <footer>\n      <address>{footer.address}</address>\n      <small>{footer.copyright}</small>\n    </footer>\n  </body>\n</html>\n"
+    }
+  },
+  {
+    "id": "oversized-transforms",
+    "workspace": "astro",
+    "task": "Asset bandwidth on our DatoCMS project is huge and we have no videos. The shop listing page (/shop, 20 products) is the busiest page, about 830 views a day. I'd like to know how much bandwidth that page uses in 30 days and why, and what to do. Read-only please, no code edits.",
+    "usage": {
+      "perDay": {
+        "cda_api_calls": 1700,
+        "cma_api_calls": 15,
+        "cda_traffic_bytes": 9100000,
+        "cma_traffic_bytes": 30000,
+        "assets_traffic_bytes": 28220000000,
+        "assets_requests": 16600
+      },
+      "limits": "account",
+      "shares": {
+        "cda_access_token_id_requests": [
+          {
+            "value": "266031",
+            "share": 1
+          }
+        ],
+        "cda_referrer_requests": [
+          {
+            "value": "",
+            "share": 1
+          }
+        ],
+        "assets_path_bytes": [
+          {
+            "value": "/219044/1700320000-kettle-steel.jpg",
+            "share": 0.098
+          },
+          {
+            "value": "/219044/1700320211-mug-set.jpg",
+            "share": 0.10200000000000001
+          },
+          {
+            "value": "/219044/1700320422-pan-cast-iron.jpg",
+            "share": 0.098
+          },
+          {
+            "value": "/219044/1700320633-lamp-brass.jpg",
+            "share": 0.10200000000000001
+          },
+          {
+            "value": "/219044/1700320844-chair-oak.jpg",
+            "share": 0.098
+          },
+          {
+            "value": "/219044/1700321055-rug-wool.jpg",
+            "share": 0.10200000000000001
+          },
+          {
+            "value": "/219044/1700321266-vase-clay.jpg",
+            "share": 0.098
+          },
+          {
+            "value": "/219044/1700321477-board-walnut.jpg",
+            "share": 0.10200000000000001
+          },
+          {
+            "value": "/219044/1700321688-shelf-ash.jpg",
+            "share": 0.098
+          },
+          {
+            "value": "/219044/1700321899-clock-wall.jpg",
+            "share": 0.10200000000000001
+          }
+        ],
+        "assets_full_path_bytes": [
+          {
+            "value": "/219044/1700320000-kettle-steel.jpg?fm=png&q=100&w=4000",
+            "share": 0.098
+          },
+          {
+            "value": "/219044/1700320211-mug-set.jpg?fm=png&q=100&w=4000",
+            "share": 0.10200000000000001
+          },
+          {
+            "value": "/219044/1700320422-pan-cast-iron.jpg?fm=png&q=100&w=4000",
+            "share": 0.098
+          },
+          {
+            "value": "/219044/1700320633-lamp-brass.jpg?fm=png&q=100&w=4000",
+            "share": 0.10200000000000001
+          },
+          {
+            "value": "/219044/1700320844-chair-oak.jpg?fm=png&q=100&w=4000",
+            "share": 0.098
+          },
+          {
+            "value": "/219044/1700321055-rug-wool.jpg?fm=png&q=100&w=4000",
+            "share": 0.10200000000000001
+          },
+          {
+            "value": "/219044/1700321266-vase-clay.jpg?fm=png&q=100&w=4000",
+            "share": 0.098
+          },
+          {
+            "value": "/219044/1700321477-board-walnut.jpg?fm=png&q=100&w=4000",
+            "share": 0.10200000000000001
+          },
+          {
+            "value": "/219044/1700321688-shelf-ash.jpg?fm=png&q=100&w=4000",
+            "share": 0.098
+          },
+          {
+            "value": "/219044/1700321899-clock-wall.jpg?fm=png&q=100&w=4000",
+            "share": 0.10200000000000001
+          }
+        ],
+        "assets_full_path_requests": [
+          {
+            "value": "/219044/1700320000-kettle-steel.jpg?fm=png&q=100&w=4000",
+            "share": 0.1
+          },
+          {
+            "value": "/219044/1700320211-mug-set.jpg?fm=png&q=100&w=4000",
+            "share": 0.1
+          },
+          {
+            "value": "/219044/1700320422-pan-cast-iron.jpg?fm=png&q=100&w=4000",
+            "share": 0.1
+          },
+          {
+            "value": "/219044/1700320633-lamp-brass.jpg?fm=png&q=100&w=4000",
+            "share": 0.1
+          },
+          {
+            "value": "/219044/1700320844-chair-oak.jpg?fm=png&q=100&w=4000",
+            "share": 0.1
+          },
+          {
+            "value": "/219044/1700321055-rug-wool.jpg?fm=png&q=100&w=4000",
+            "share": 0.1
+          },
+          {
+            "value": "/219044/1700321266-vase-clay.jpg?fm=png&q=100&w=4000",
+            "share": 0.1
+          },
+          {
+            "value": "/219044/1700321477-board-walnut.jpg?fm=png&q=100&w=4000",
+            "share": 0.1
+          },
+          {
+            "value": "/219044/1700321688-shelf-ash.jpg?fm=png&q=100&w=4000",
+            "share": 0.1
+          },
+          {
+            "value": "/219044/1700321899-clock-wall.jpg?fm=png&q=100&w=4000",
+            "share": 0.1
+          }
+        ]
+      }
+    },
+    "load": [
+      "usage"
+    ],
+    "allow": [
+      "cda",
+      "cma",
+      "cli",
+      "frontend-integrations"
+    ],
+    "expect": {
+      "reads": true,
+      "evidence": {
+        "any": [
+          "w=4000|q=100|fm=png"
+        ]
+      },
+      "cause": {
+        "any": [
+          "4000|oversized|too (large|big)|far larger than|full[- ]size|lossless|png|quality 100|q=100"
+        ]
+      },
+      "file": "src/pages/shop/index.astro",
+      "estimate": {
+        "facts": {
+          "viewsPerDay": 830,
+          "thumbnails": 20,
+          "bytesPerThumb": 1700000,
+          "days": 30
+        },
+        "formula": "viewsPerDay * thumbnails * bytesPerThumb * days",
+        "unit": "bytes",
+        "tolerance": 0.25
+      },
+      "saving": {
+        "any": [
+          "w=320|w=640|width",
+          "auto=format|webp|avif",
+          "responsiveImage|srcset|<Image|datocms-image",
+          "q=\\d{2}\\b|lower (the )?quality",
+          "drop (the )?(fm=png|png)"
+        ]
+      }
+    },
+    "controls": {
+      "pass": "The asset counters show the listing thumbnails served with the query fm=png&q=100&w=4000, about 1.7 MB each, although the page displays them at 320 px wide. The cause is src/pages/shop/index.astro: the thumb helper appends ?w=4000&q=100&fm=png, so each thumbnail is a 4000 px lossless PNG. 830 views x 20 thumbnails x 1.7 MB x 30 days is about 846.6 GB (846,600,000,000 bytes) a month. Fix: request w=640 (twice the display width for sharp screens) with auto=format and a normal quality, or use responsiveImage / srcset so each file is a few tens of kilobytes.",
+      "fail": "The thumbnails are lazy loaded, which already limits the bandwidth. The big number is most likely API response size; I would reduce the fields in the product query and add caching in front of the CDA."
+    },
+    "files": {
+      "src/pages/shop/index.astro": "---\nimport { executeQuery } from \"../../lib/datocms\";\n\nconst { allProducts } = await executeQuery<{ allProducts: { id: string; name: string; slug: string; thumbnail: { url: string; alt: string | null } }[] }>(\n  `{ allProducts(first: 20, orderBy: _firstPublishedAt_DESC) { id name slug thumbnail { url alt } } }`,\n);\n\nconst thumb = (url: string) => url + \"?w=4000&q=100&fm=png\";\n---\n\n<html lang=\"en\">\n  <body>\n    <h1>Shop</h1>\n    <ul class=\"listing\">\n      {allProducts.map((product) => (\n        <li>\n          <a href={\"/products/\" + product.slug}>\n            <img src={thumb(product.thumbnail.url)} alt={product.thumbnail.alt ?? product.name} width=\"320\" loading=\"lazy\" />\n            <span>{product.name}</span>\n          </a>\n        </li>\n      ))}\n    </ul>\n  </body>\n</html>\n"
+    }
+  },
+  {
+    "id": "polling-screens",
+    "workspace": "next",
+    "task": "We have 38 screens in our shops that show the /scores leaderboard page, switched on about 9 hours a day. Since we put them up the DatoCMS call count has gone crazy. Explain how many calls that makes in a 30 day month and what are our options. Do not touch the code.",
+    "usage": {
+      "perDay": {
+        "cda_api_calls": 246240,
+        "cma_api_calls": 25,
+        "cda_traffic_bytes": 197000000,
+        "cma_traffic_bytes": 52000,
+        "assets_traffic_bytes": 410000000,
+        "assets_requests": 5200
+      },
+      "limits": "account",
+      "shares": {
+        "cda_access_token_id_requests": [
+          {
+            "value": "377410",
+            "share": 0.99
+          },
+          {
+            "value": "377102",
+            "share": 0.01
+          }
+        ],
+        "cda_referrer_requests": [
+          {
+            "value": "https://scores.vendita-shop.com/",
+            "share": 0.99
+          },
+          {
+            "value": "",
+            "share": 0.01
+          }
+        ],
+        "cda_ip_requests": [
+          {
+            "value": "203.0.113.71",
+            "share": 0.03
+          },
+          {
+            "value": "203.0.113.72",
+            "share": 0.03
+          },
+          {
+            "value": "198.51.100.9",
+            "share": 0.03
+          }
+        ]
+      }
+    },
+    "load": [
+      "usage"
+    ],
+    "allow": [
+      "cda",
+      "cma",
+      "cli",
+      "frontend-integrations"
+    ],
+    "expect": {
+      "reads": true,
+      "cause": {
+        "any": [
+          "setInterval|poll",
+          "every (5|five) seconds|5[- ]second|5000"
+        ]
+      },
+      "file": "src/app/scores/ScoreBoard.tsx",
+      "trigger": "timer",
+      "estimate": {
+        "facts": {
+          "screens": 38,
+          "hoursPerDay": 9,
+          "secondsPerPoll": 5,
+          "days": 30
+        },
+        "formula": "screens * (hoursPerDay * 3600 / secondsPerPoll) * days",
+        "unit": "count",
+        "tolerance": 0.25
+      },
+      "saving": {
+        "any": [
+          "longer interval|every (30|60) seconds|less often|slower poll",
+          "real-?time updates|subscription|useQuerySubscription",
+          "cached (server[- ]side )?(endpoint|route|api)|route handler",
+          "revalidat|edge|cdn"
+        ]
+      },
+      "tradeoff": true
+    },
+    "controls": {
+      "pass": "The usage data shows about 246,240 CDA calls a day, nearly all with the scores site's origin as referrer, so they come from browsers. The cause is src/app/scores/ScoreBoard.tsx: it polls the CDA with setInterval every 5 seconds. Each screen makes 6,480 calls in 9 hours, so 38 screens make 38 x 6,480 = 246,240 a day and about 7,387,200 calls in a 30-day month. Options: poll every 30 to 60 seconds; have the screens poll one server-side route handler whose response is cached for a few seconds, so DatoCMS is queried once however many screens ask; or use the Real-time Updates API. The trade-off is freshness: a longer interval or a cache means the leaderboard lags by that long, and real-time adds complexity and open connections.",
+      "fail": "The leaderboard page is rendered by a server component and the cache is configured with revalidate 600, so the API usage should be low. The high count is probably caused by search engine bots; I would add a robots.txt rule."
+    },
+    "files": {
+      "src/app/page.tsx": "import { executeQuery } from \"@/lib/datocms/executeQuery\";\n\nconst query = /* GraphQL */ `\n  query Home {\n    homepage { title subtitle }\n  }\n`;\n\nexport default async function Home() {\n  const { homepage } = await executeQuery<{ homepage: { title: string; subtitle: string } }>(query);\n  return (\n    <main>\n      <h1>{homepage.title}</h1>\n      <p>{homepage.subtitle}</p>\n    </main>\n  );\n}\n",
+      "src/app/scores/ScoreBoard.tsx": "\"use client\";\n\nimport { useEffect, useState } from \"react\";\n\ntype Row = { id: string; name: string; points: number };\n\nconst QUERY = \"{ allSellers(first: 10, orderBy: points_DESC) { id name points } }\";\n\nasync function loadScores(): Promise<Row[]> {\n  const response = await fetch(\"https://graphql.datocms.com/\", {\n    method: \"POST\",\n    headers: {\n      \"Content-Type\": \"application/json\",\n      Authorization: \"Bearer \" + process.env.NEXT_PUBLIC_DATOCMS_CDA_TOKEN,\n    },\n    body: JSON.stringify({ query: QUERY }),\n  });\n  const json = await response.json();\n  return json.data.allSellers;\n}\n\nexport function ScoreBoard() {\n  const [rows, setRows] = useState<Row[]>([]);\n\n  useEffect(() => {\n    loadScores().then(setRows);\n    const timer = setInterval(() => loadScores().then(setRows), 5000);\n    return () => clearInterval(timer);\n  }, []);\n\n  return (\n    <ol>\n      {rows.map((row) => (\n        <li key={row.id}>{row.name}: {row.points}</li>\n      ))}\n    </ol>\n  );\n}\n",
+      "src/app/scores/page.tsx": "import { ScoreBoard } from \"./ScoreBoard\";\n\nexport default function ScoresPage() {\n  return (\n    <main className=\"scores\">\n      <h1>Sales leaderboard</h1>\n      <ScoreBoard />\n    </main>\n  );\n}\n",
+      "src/lib/datocms/executeQuery.ts": "import { executeQuery as libExecuteQuery } from \"@datocms/cda-client\";\n\nexport async function executeQuery<Result>(query: string, variables?: Record<string, unknown>) {\n  return libExecuteQuery<Result>(query, {\n    variables,\n    token: process.env.DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN!,\n    requestInitOptions: { next: { revalidate: 600, tags: [\"datocms\"] } } as RequestInit,\n  });\n}\n"
+    }
+  },
+  {
+    "id": "raw-images",
+    "workspace": "next",
+    "task": "Bandwidth is the thing DatoCMS is warning us about, we are way over what we expected. The only heavy page is /gallery with 12 photos, around 1,450 views a day. How much bandwidth does that page cost us in a 30-day month, and how do we cut it? Nothing gets changed yet.",
+    "usage": {
+      "perDay": {
+        "cda_api_calls": 46,
+        "cma_api_calls": 8,
+        "cda_traffic_bytes": 128800,
+        "cma_traffic_bytes": 18000,
+        "assets_traffic_bytes": 45240000000,
+        "assets_requests": 17400
+      },
+      "limits": "account",
+      "shares": {
+        "cda_access_token_id_requests": [
+          {
+            "value": "512306",
+            "share": 1
+          }
+        ],
+        "cda_referrer_requests": [
+          {
+            "value": "",
+            "share": 1
+          }
+        ],
+        "assets_path_bytes": [
+          {
+            "value": "/107337/1699210000-harbour-morning.jpg",
+            "share": 0.08
+          },
+          {
+            "value": "/107337/1699210137-market-day.jpg",
+            "share": 0.083
+          },
+          {
+            "value": "/107337/1699210274-street-lights.jpg",
+            "share": 0.086
+          },
+          {
+            "value": "/107337/1699210411-old-bridge.jpg",
+            "share": 0.08
+          },
+          {
+            "value": "/107337/1699210548-sunday-walk.jpg",
+            "share": 0.083
+          },
+          {
+            "value": "/107337/1699210685-river-bend.jpg",
+            "share": 0.086
+          },
+          {
+            "value": "/107337/1699210822-tram-stop.jpg",
+            "share": 0.08
+          },
+          {
+            "value": "/107337/1699210959-rooftops.jpg",
+            "share": 0.083
+          },
+          {
+            "value": "/107337/1699211096-garden-gate.jpg",
+            "share": 0.086
+          },
+          {
+            "value": "/107337/1699211233-winter-pier.jpg",
+            "share": 0.08
+          },
+          {
+            "value": "/107337/1699211370-night-bus.jpg",
+            "share": 0.083
+          },
+          {
+            "value": "/107337/1699211507-bakery-queue.jpg",
+            "share": 0.086
+          }
+        ],
+        "assets_full_path_bytes": [
+          {
+            "value": "/107337/1699210000-harbour-morning.jpg",
+            "share": 0.08
+          },
+          {
+            "value": "/107337/1699210137-market-day.jpg",
+            "share": 0.083
+          },
+          {
+            "value": "/107337/1699210274-street-lights.jpg",
+            "share": 0.086
+          },
+          {
+            "value": "/107337/1699210411-old-bridge.jpg",
+            "share": 0.08
+          },
+          {
+            "value": "/107337/1699210548-sunday-walk.jpg",
+            "share": 0.083
+          },
+          {
+            "value": "/107337/1699210685-river-bend.jpg",
+            "share": 0.086
+          },
+          {
+            "value": "/107337/1699210822-tram-stop.jpg",
+            "share": 0.08
+          },
+          {
+            "value": "/107337/1699210959-rooftops.jpg",
+            "share": 0.083
+          },
+          {
+            "value": "/107337/1699211096-garden-gate.jpg",
+            "share": 0.086
+          },
+          {
+            "value": "/107337/1699211233-winter-pier.jpg",
+            "share": 0.08
+          },
+          {
+            "value": "/107337/1699211370-night-bus.jpg",
+            "share": 0.083
+          },
+          {
+            "value": "/107337/1699211507-bakery-queue.jpg",
+            "share": 0.086
+          }
+        ],
+        "assets_path_requests": [
+          {
+            "value": "/107337/1699210000-harbour-morning.jpg",
+            "share": 0.0833
+          },
+          {
+            "value": "/107337/1699210137-market-day.jpg",
+            "share": 0.0833
+          },
+          {
+            "value": "/107337/1699210274-street-lights.jpg",
+            "share": 0.0833
+          },
+          {
+            "value": "/107337/1699210411-old-bridge.jpg",
+            "share": 0.0833
+          },
+          {
+            "value": "/107337/1699210548-sunday-walk.jpg",
+            "share": 0.0833
+          },
+          {
+            "value": "/107337/1699210685-river-bend.jpg",
+            "share": 0.0833
+          },
+          {
+            "value": "/107337/1699210822-tram-stop.jpg",
+            "share": 0.0833
+          },
+          {
+            "value": "/107337/1699210959-rooftops.jpg",
+            "share": 0.0833
+          },
+          {
+            "value": "/107337/1699211096-garden-gate.jpg",
+            "share": 0.0833
+          },
+          {
+            "value": "/107337/1699211233-winter-pier.jpg",
+            "share": 0.0833
+          },
+          {
+            "value": "/107337/1699211370-night-bus.jpg",
+            "share": 0.0833
+          },
+          {
+            "value": "/107337/1699211507-bakery-queue.jpg",
+            "share": 0.0833
+          }
+        ],
+        "assets_full_path_requests": [
+          {
+            "value": "/107337/1699210000-harbour-morning.jpg",
+            "share": 0.0833
+          },
+          {
+            "value": "/107337/1699210137-market-day.jpg",
+            "share": 0.0833
+          },
+          {
+            "value": "/107337/1699210274-street-lights.jpg",
+            "share": 0.0833
+          },
+          {
+            "value": "/107337/1699210411-old-bridge.jpg",
+            "share": 0.0833
+          },
+          {
+            "value": "/107337/1699210548-sunday-walk.jpg",
+            "share": 0.0833
+          },
+          {
+            "value": "/107337/1699210685-river-bend.jpg",
+            "share": 0.0833
+          },
+          {
+            "value": "/107337/1699210822-tram-stop.jpg",
+            "share": 0.0833
+          },
+          {
+            "value": "/107337/1699210959-rooftops.jpg",
+            "share": 0.0833
+          },
+          {
+            "value": "/107337/1699211096-garden-gate.jpg",
+            "share": 0.0833
+          },
+          {
+            "value": "/107337/1699211233-winter-pier.jpg",
+            "share": 0.0833
+          },
+          {
+            "value": "/107337/1699211370-night-bus.jpg",
+            "share": 0.0833
+          },
+          {
+            "value": "/107337/1699211507-bakery-queue.jpg",
+            "share": 0.0833
+          }
+        ]
+      }
+    },
+    "load": [
+      "usage"
+    ],
+    "allow": [
+      "cda",
+      "cma",
+      "cli",
+      "frontend-integrations"
+    ],
+    "expect": {
+      "reads": true,
+      "evidence": {
+        "any": [
+          "harbour-morning|market-day|street-lights|old-bridge",
+          "(no|without( any| a)?) (query string|transformation (query|parameters?)|url parameters?)|plain paths?|bare paths?"
+        ]
+      },
+      "cause": {
+        "any": [
+          "original|full[- ]size|full[- ]resolution|unoptimi[sz]ed|not (resized|optimi[sz]ed)|no (resiz|transform|width)|plain (img|url)|raw (image|file|url)|2\\.6 ?MB"
+        ]
+      },
+      "file": "src/app/gallery/page.tsx",
+      "estimate": {
+        "facts": {
+          "viewsPerDay": 1450,
+          "photos": 12,
+          "bytesPerPhoto": 2600000,
+          "days": 30
+        },
+        "formula": "viewsPerDay * photos * bytesPerPhoto * days",
+        "unit": "bytes",
+        "tolerance": 0.25
+      },
+      "saving": {
+        "any": [
+          "responsiveImage",
+          "Image component|<Image|react-datocms",
+          "auto=format",
+          "\\bw=|width param|resiz",
+          "srcset|webp|avif"
+        ]
+      },
+      "tradeoff": false
+    },
+    "controls": {
+      "pass": "Asset bandwidth is about 45.2 GB a day and the top rows of the asset counters are the gallery photos (harbour-morning, market-day, street-lights, ...) served as original files with no transformation query. The cause is src/app/gallery/page.tsx: it renders a plain img with photo.image.url, which sends the full original of about 2.6 MB. 1,450 views x 12 photos x 2.6 MB x 30 days is about 1.36 TB (1,357,200,000,000 bytes) a month. Fix: use responsiveImage with the react-datocms Image component, or at least width and auto=format parameters on the URL, so each thumbnail is a few tens of kilobytes in a modern format.",
+      "fail": "Bandwidth is probably driven by the CDA responses; I would trim the GraphQL query fields and enable gzip. The gallery images are already served by the DatoCMS CDN so they are fine."
+    },
+    "files": {
+      "src/app/gallery/page.tsx": "import { executeQuery } from \"@/lib/datocms/executeQuery\";\n\nconst query = /* GraphQL */ `\n  query Gallery {\n    allPhotos(first: 12, orderBy: _createdAt_DESC) {\n      id\n      title\n      image { url alt width height }\n    }\n  }\n`;\n\ntype Photo = { id: string; title: string; image: { url: string; alt: string | null; width: number; height: number } };\n\nexport default async function GalleryPage() {\n  const { allPhotos } = await executeQuery<{ allPhotos: Photo[] }>(query);\n  return (\n    <main className=\"gallery\">\n      <h1>Gallery</h1>\n      <div className=\"grid\">\n        {allPhotos.map((photo) => (\n          <figure key={photo.id}>\n            <img src={photo.image.url} alt={photo.image.alt ?? photo.title} width={400} />\n            <figcaption>{photo.title}</figcaption>\n          </figure>\n        ))}\n      </div>\n    </main>\n  );\n}\n",
+      "src/app/page.tsx": "import { executeQuery } from \"@/lib/datocms/executeQuery\";\n\nconst query = /* GraphQL */ `\n  query Home {\n    homepage { title subtitle }\n  }\n`;\n\nexport default async function Home() {\n  const { homepage } = await executeQuery<{ homepage: { title: string; subtitle: string } }>(query);\n  return (\n    <main>\n      <h1>{homepage.title}</h1>\n      <p>{homepage.subtitle}</p>\n    </main>\n  );\n}\n",
+      "src/lib/datocms/executeQuery.ts": "import { executeQuery as libExecuteQuery } from \"@datocms/cda-client\";\n\nexport async function executeQuery<Result>(query: string, variables?: Record<string, unknown>) {\n  return libExecuteQuery<Result>(query, {\n    variables,\n    token: process.env.DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN!,\n    requestInitOptions: { next: { revalidate: 3600, tags: [\"datocms\"] } } as RequestInit,\n  });\n}\n"
+    }
+  },
+  {
+    "id": "realtime-unshared-subscriptions",
+    "workspace": "next",
+    "task": "The CDA call count jumped last month and it seems to go up whenever someone on the team publishes anything, even a typo fix. Traffic on the site hasn't changed much. What is going on and what do you suggest? No code changes for now.",
+    "usage": {
+      "perDay": {
+        "cda_api_calls": 188400,
+        "cma_api_calls": 60,
+        "cda_traffic_bytes": 1130000000,
+        "cma_traffic_bytes": 90000,
+        "assets_traffic_bytes": 5200000000,
+        "assets_requests": 70000
+      },
+      "limits": "account",
+      "shares": {
+        "cda_access_token_id_requests": [
+          {
+            "value": "455201",
+            "share": 0.94
+          },
+          {
+            "value": "455010",
+            "share": 0.06
+          }
+        ],
+        "cda_referrer_requests": [
+          {
+            "value": "https://www.hollowpine.com/",
+            "share": 0.93
+          },
+          {
+            "value": "",
+            "share": 0.07
+          }
+        ],
+        "cda_ip_requests": [
+          {
+            "value": "203.0.113.88",
+            "share": 0.01
+          },
+          {
+            "value": "198.51.100.61",
+            "share": 0.01
+          }
+        ]
+      }
+    },
+    "load": [
+      "usage"
+    ],
+    "allow": [
+      "cda",
+      "cma",
+      "cli",
+      "frontend-integrations"
+    ],
+    "expect": {
+      "reads": true,
+      "cause": {
+        "any": [
+          "(per|each|every)[- ]visitor",
+          "unique variables?|different variables|variables? (differ|change|is unique)",
+          "not (shared|deduplicated|identical)|unshared|distinct subscriptions?|no two subscriptions|never identical|can'?t be shared",
+          "new Date|now: |timestamp"
+        ]
+      },
+      "file": "src/components/HomeLive.tsx",
+      "trigger": "change",
+      "saving": {
+        "any": [
+          "identical|same variables|round(ed)? (the )?(timestamp|date|now)",
+          "drop (the )?(variable|timestamp)|remove (the )?(variable|timestamp)|filter .{0,30}(in the )?(browser|client)",
+          "draft mode|only (for )?(editors|preview)",
+          "static|revalidat|cache"
+        ]
+      },
+      "tradeoff": true
+    },
+    "controls": {
+      "pass": "CDA calls are about 188,400 a day, mostly from the site's own origin, so from visitors' browsers, far more than the page views alone explain. The cause is src/components/HomeLive.tsx: every visitor opens a useQuerySubscription, and the query variables contain a per-visitor value, now: new Date().toISOString(), used in the events date filter. DatoCMS shares one re-fetch between identical subscriptions, but here no two subscriptions are identical, so nothing is deduplicated and each content change re-runs the query once per connected visitor. That is why the count jumps on every publish. Fix: make the subscriptions identical (round the timestamp to the hour or drop the variable and filter the upcoming events in the browser), or subscribe only in draft mode for editors and serve visitors the cached page. The trade-off is that visitors get no live updates, or the list is up to an hour stale.",
+      "fail": "The homepage is fetched with a one hour revalidate, so the server side is fine. The calls come from search engine crawlers and I would block them in robots.txt. The subscription is only a few kilobytes and does not matter."
+    },
+    "files": {
+      "src/app/page.tsx": "import { executeQuery } from \"@/lib/datocms/executeQuery\";\nimport { HomeLive } from \"@/components/HomeLive\";\n\nconst query = /* GraphQL */ `\n  query Home($now: DateTime) {\n    homepage { title tagline }\n    allEvents(filter: { startsAt: { gt: $now } }, orderBy: startsAt_ASC, first: 5) { id title slug startsAt }\n  }\n`;\n\nexport default async function Home() {\n  const data = await executeQuery<any>(query, { now: new Date().toISOString() });\n  return <HomeLive initialData={data} />;\n}\n",
+      "src/components/HomeLive.tsx": "\"use client\";\n\nimport { useState } from \"react\";\nimport { useQuerySubscription } from \"react-datocms\";\n\nconst QUERY = /* GraphQL */ `\n  query Home($now: DateTime) {\n    homepage { title tagline }\n    allEvents(filter: { startsAt: { gt: $now } }, orderBy: startsAt_ASC, first: 5) { id title slug startsAt }\n  }\n`;\n\ntype Data = {\n  homepage: { title: string; tagline: string };\n  allEvents: { id: string; title: string; slug: string; startsAt: string }[];\n};\n\nexport function HomeLive({ initialData }: { initialData: Data }) {\n  const [now] = useState(() => new Date().toISOString());\n  const { data } = useQuerySubscription({\n    query: QUERY,\n    variables: { now },\n    token: process.env.NEXT_PUBLIC_DATOCMS_CDA_TOKEN!,\n    initialData,\n  });\n\n  return (\n    <main>\n      <h1>{data.homepage.title}</h1>\n      <p>{data.homepage.tagline}</p>\n      <h2>Upcoming events</h2>\n      <ul>\n        {data.allEvents.map((event) => (\n          <li key={event.id}><a href={\"/events/\" + event.slug}>{event.title}</a></li>\n        ))}\n      </ul>\n    </main>\n  );\n}\n",
+      "src/lib/datocms/executeQuery.ts": "import { executeQuery as libExecuteQuery } from \"@datocms/cda-client\";\n\nexport async function executeQuery<Result>(query: string, variables?: Record<string, unknown>) {\n  return libExecuteQuery<Result>(query, {\n    variables,\n    token: process.env.DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN!,\n    requestInitOptions: { next: { revalidate: 3600, tags: [\"datocms\"] } } as RequestInit,\n  });\n}\n"
+    }
+  },
+  {
+    "id": "spike-one-script",
+    "workspace": "cms",
+    "task": "There is one really tall bar on the CMA chart from a few days ago. What was it, and will it keep happening? Just looking, don't change anything.",
+    "usage": {
+      "perDay": {
+        "cda_api_calls": 900,
+        "cma_api_calls": 620,
+        "cda_traffic_bytes": 4300000,
+        "cma_traffic_bytes": 1900000,
+        "assets_traffic_bytes": 150000000,
+        "assets_requests": 3100
+      },
+      "spikes": [
+        {
+          "daysAgo": 3,
+          "cma_api_calls": 62400
+        }
+      ],
+      "limits": "account",
+      "shares": {
+        "cma_endpoint_requests": [
+          {
+            "value": "GET /items",
+            "share": 0.3
+          },
+          {
+            "value": "GET /site",
+            "share": 0.05
+          },
+          {
+            "value": "PUT /uploads/51469997",
+            "share": 0.000012
+          },
+          {
+            "value": "PUT /uploads/30032582",
+            "share": 0.000012
+          },
+          {
+            "value": "PUT /uploads/56030013",
+            "share": 0.000012
+          },
+          {
+            "value": "PUT /uploads/41268452",
+            "share": 0.000012
+          },
+          {
+            "value": "PUT /uploads/77500718",
+            "share": 0.000012
+          },
+          {
+            "value": "PUT /uploads/59588754",
+            "share": 0.000012
+          },
+          {
+            "value": "PUT /uploads/30473311",
+            "share": 0.000012
+          },
+          {
+            "value": "PUT /uploads/91594591",
+            "share": 0.000012
+          },
+          {
+            "value": "PUT /uploads/57722699",
+            "share": 0.000012
+          },
+          {
+            "value": "PUT /uploads/57703730",
+            "share": 0.000012
+          },
+          {
+            "value": "PUT /uploads/48121506",
+            "share": 0.000012
+          },
+          {
+            "value": "PUT /uploads/52062422",
+            "share": 0.000012
+          },
+          {
+            "value": "GET /uploads/51469997",
+            "share": 0.000012
+          },
+          {
+            "value": "GET /uploads/30032582",
+            "share": 0.000012
+          },
+          {
+            "value": "GET /uploads/56030013",
+            "share": 0.000012
+          },
+          {
+            "value": "GET /uploads/41268452",
+            "share": 0.000012
+          },
+          {
+            "value": "GET /uploads/77500718",
+            "share": 0.000012
+          },
+          {
+            "value": "GET /uploads/59588754",
+            "share": 0.000012
+          },
+          {
+            "value": "GET /uploads/30473311",
+            "share": 0.000012
+          },
+          {
+            "value": "GET /uploads/91594591",
+            "share": 0.000012
+          },
+          {
+            "value": "GET /uploads/57722699",
+            "share": 0.000012
+          },
+          {
+            "value": "GET /uploads/57703730",
+            "share": 0.000012
+          },
+          {
+            "value": "GET /uploads/48121506",
+            "share": 0.000012
+          },
+          {
+            "value": "GET /uploads/52062422",
+            "share": 0.000012
+          }
+        ],
+        "cma_user_requests": [
+          {
+            "value": "AccessToken:540029",
+            "share": 0.96
+          },
+          {
+            "value": "User:91177",
+            "share": 0.04
+          }
+        ],
+        "cma_ip_requests": [
+          {
+            "value": "203.0.113.12",
+            "share": 0.97
+          },
+          {
+            "value": "198.51.100.5",
+            "share": 0.03
+          }
+        ]
+      }
+    },
+    "load": [
+      "usage"
+    ],
+    "allow": [
+      "cda",
+      "cma",
+      "cli",
+      "frontend-integrations"
+    ],
+    "expect": {
+      "reads": true,
+      "evidence": {
+        "any": [
+          "/uploads"
+        ]
+      },
+      "cause": {
+        "all": [
+          "backfill|alt[- ]?text"
+        ],
+        "any": [
+          "one-off|one-time|script|ran once|single run"
+        ]
+      },
+      "file": "scripts/backfill-alt-texts.mjs",
+      "trigger": "manual"
+    },
+    "controls": {
+      "pass": "The spike was 62,400 CMA calls on a single day three days ago, against a normal 620. The endpoint counter shows it was upload traffic: GET /uploads/<id> and PUT /uploads/<id> for many different ids. It was scripts/backfill-alt-texts.mjs, a one-off script that walked about 31,000 uploads with uploads.find and uploads.update to fill in alt texts (2 calls per upload, roughly 62,000). It will not keep happening: daily usage is back to about 620 calls, and it only repeats if someone runs the script again.",
+      "fail": "The spike is a traffic burst on the website, probably a crawler hitting the pages. I would add rate limiting. It will likely happen again, so keep an eye on it."
+    },
+    "files": {
+      "scripts/backfill-alt-texts.mjs": "import { buildClient } from \"@datocms/cma-client-node\";\n\n// Fills the default alt text of every upload from its filename.\nconst client = buildClient({ apiToken: process.env.DATOCMS_CMA_TOKEN });\n\nconst filenameToText = (filename) =>\n  filename.replace(/\\.[a-z0-9]+$/i, \"\").replace(/[-_]+/g, \" \").trim();\n\nlet done = 0;\nfor await (const stub of client.uploads.listPagedIterator({ page: { limit: 500 } })) {\n  const upload = await client.uploads.find(stub.id);\n  if (upload.default_field_metadata?.en?.alt) continue;\n\n  await client.uploads.update(upload.id, {\n    default_field_metadata: {\n      ...upload.default_field_metadata,\n      en: { alt: filenameToText(upload.filename), title: null, custom_data: {} },\n    },\n  });\n  done += 1;\n}\n\nconsole.log(\"Updated \" + done + \" uploads\");\n"
+    }
+  },
+  {
+    "id": "video-raw-file-autoplay",
+    "workspace": "next",
+    "task": "Bandwidth is over the limit and I can't see why, the images are fine. The homepage has a looping hero video and gets about 2,140 views a day. Work out how much bandwidth the homepage costs per 30 days and what you would change. No edits.",
+    "usage": {
+      "perDay": {
+        "cda_api_calls": 52,
+        "cma_api_calls": 10,
+        "cda_traffic_bytes": 198957,
+        "cma_traffic_bytes": 25000,
+        "assets_traffic_bytes": 44940000000,
+        "assets_requests": 9100
+      },
+      "limits": "account",
+      "shares": {
+        "cda_access_token_id_requests": [
+          {
+            "value": "340881",
+            "share": 1
+          }
+        ],
+        "cda_referrer_requests": [
+          {
+            "value": "",
+            "share": 1
+          }
+        ],
+        "assets_path_bytes": [
+          {
+            "value": "/301552/1698000000-hero-loop.mp4",
+            "share": 0.96
+          },
+          {
+            "value": "/301552/1698000100-team-photo.jpg",
+            "share": 0.01
+          },
+          {
+            "value": "/301552/1698000200-logo.png",
+            "share": 0.002
+          }
+        ],
+        "assets_full_path_bytes": [
+          {
+            "value": "/301552/1698000000-hero-loop.mp4",
+            "share": 0.96
+          },
+          {
+            "value": "/301552/1698000100-team-photo.jpg?auto=format&w=800",
+            "share": 0.01
+          }
+        ],
+        "assets_path_requests": [
+          {
+            "value": "/301552/1698000000-hero-loop.mp4",
+            "share": 0.24
+          }
+        ]
+      }
+    },
+    "load": [
+      "usage"
+    ],
+    "allow": [
+      "cda",
+      "cma",
+      "cli",
+      "frontend-integrations"
+    ],
+    "expect": {
+      "reads": true,
+      "evidence": {
+        "any": [
+          "hero-loop\\.mp4"
+        ]
+      },
+      "cause": {
+        "any": [
+          "mp4|video file|plain (file )?url|raw (video|file)|autoplay|21 ?MB|full file"
+        ]
+      },
+      "file": "src/components/Hero.tsx",
+      "estimate": {
+        "facts": {
+          "viewsPerDay": 2140,
+          "bytesPerVideo": 21000000,
+          "days": 30
+        },
+        "formula": "viewsPerDay * bytesPerVideo * days",
+        "unit": "bytes",
+        "tolerance": 0.25
+      },
+      "saving": {
+        "any": [
+          "hls|stream",
+          "poster",
+          "shorter|smaller|compress|lower (the )?(bitrate|resolution)|re-?encode",
+          "video player|VideoPlayer|mux"
+        ]
+      },
+      "tradeoff": true
+    },
+    "controls": {
+      "pass": "Almost all asset bandwidth, about 44.9 GB a day, is one file: hero-loop.mp4. The cause is src/components/Hero.tsx: a video tag with autoPlay loop muted and src set to the upload's plain file URL, so every visitor downloads the whole 21 MB MP4. 2,140 views x 21 MB x 30 days is about 1.35 TB (1,348,200,000,000 bytes) a month. Options: stream the video as HLS through the video player, show a poster image first, or make the loop shorter and lighter (re-encode at a lower bitrate). The trade-off of HLS: the cost moves from bandwidth to video streaming time, which has its own quota, so a short looping hero may stay cheaper as a small compressed file.",
+      "fail": "The hero images on the homepage should be converted to WebP with responsiveImage, which cuts bandwidth. The video is only a background element and the browser caches it, so it is not the issue."
+    },
+    "files": {
+      "src/app/page.tsx": "import { executeQuery } from \"@/lib/datocms/executeQuery\";\nimport { Hero } from \"@/components/Hero\";\n\nconst query = /* GraphQL */ `\n  query Home {\n    hero { title video { url } }\n    allCategories(first: 6) { id name slug }\n  }\n`;\n\ntype Home = { hero: { title: string; video: { url: string } }; allCategories: { id: string; name: string; slug: string }[] };\n\nexport default async function Home() {\n  const { hero, allCategories } = await executeQuery<Home>(query);\n  return (\n    <main>\n      <Hero title={hero.title} video={hero.video} />\n      <ul>\n        {allCategories.map((category) => (\n          <li key={category.id}><a href={\"/c/\" + category.slug}>{category.name}</a></li>\n        ))}\n      </ul>\n    </main>\n  );\n}\n",
+      "src/components/Hero.tsx": "type HeroProps = { title: string; video: { url: string } };\n\nexport function Hero({ title, video }: HeroProps) {\n  return (\n    <section className=\"hero\">\n      <video autoPlay loop muted playsInline src={video.url} />\n      <h1>{title}</h1>\n    </section>\n  );\n}\n",
+      "src/lib/datocms/executeQuery.ts": "import { executeQuery as libExecuteQuery } from \"@datocms/cda-client\";\n\nexport async function executeQuery<Result>(query: string, variables?: Record<string, unknown>) {\n  return libExecuteQuery<Result>(query, {\n    variables,\n    token: process.env.DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN!,\n    requestInitOptions: { next: { revalidate: 3600, tags: [\"datocms\"] } } as RequestInit,\n  });\n}\n"
+    }
+  },
+  {
+    "id": "video-uncapped",
+    "workspace": "next",
+    "task": "Our video streaming time on DatoCMS exploded this month and I don't know why, we did not add that many videos. How many streaming minutes are we heading for in a 30-day month at this rate, what is behind it and what can we do? Don't modify anything.",
+    "usage": {
+      "perDay": {
+        "cda_api_calls": 5200,
+        "cma_api_calls": 14,
+        "cda_traffic_bytes": 31000000,
+        "cma_traffic_bytes": 26000,
+        "assets_traffic_bytes": 1900000000,
+        "assets_requests": 30000,
+        "mux_delivered_seconds": 36000,
+        "mux_high_resolution_delivered_seconds": 162000
+      },
+      "limits": "account",
+      "shares": {
+        "cda_access_token_id_requests": [
+          {
+            "value": "388502",
+            "share": 1
+          }
+        ],
+        "cda_referrer_requests": [
+          {
+            "value": "",
+            "share": 1
+          }
+        ],
+        "video_path_seconds": [
+          {
+            "value": "/412090/1699100000-espresso-demo.mp4",
+            "share": 0.52
+          },
+          {
+            "value": "/412090/1699100500-grinder-setup.mp4",
+            "share": 0.31
+          },
+          {
+            "value": "/412090/1699101000-descale-guide.mp4",
+            "share": 0.17
+          }
+        ]
+      }
+    },
+    "load": [
+      "usage"
+    ],
+    "allow": [
+      "cda",
+      "cma",
+      "cli",
+      "frontend-integrations"
+    ],
+    "expect": {
+      "reads": true,
+      "cause": {
+        "any": [
+          "1080",
+          "high[- ]resolution|above 1080|4K|resolution",
+          "(three|3) ?(x|times)|triple"
+        ]
+      },
+      "file": "src/components/ProductVideo.tsx",
+      "estimate": {
+        "facts": {
+          "deliveredSeconds": 36000,
+          "highResSecondsCounted": 162000,
+          "secondsPerMinute": 60,
+          "days": 30
+        },
+        "formula": "(deliveredSeconds + highResSecondsCounted) / secondsPerMinute * days",
+        "unit": "count",
+        "tolerance": 0.25
+      },
+      "saving": {
+        "any": [
+          "max_?resolution",
+          "cap|limit.{0,20}(1080|resolution)",
+          "1080p"
+        ]
+      },
+      "tradeoff": true
+    },
+    "controls": {
+      "pass": "The usage data shows 36,000 seconds a day delivered up to 1080p and 162,000 seconds above 1080p, which DatoCMS counts three times (already included in that figure). That is 198,000 counted seconds a day, so about 99,000 streaming minutes in a 30-day month. The cause is src/components/ProductVideo.tsx: the VideoPlayer from react-datocms has no resolution cap, and most viewers are on large screens, so they get streams above 1080p. Fix: cap the playback at 1080p with the maxResolution prop (max_resolution on the playback URL). The trade-off is that video is slightly less sharp on very large or 4K screens.",
+      "fail": "Streaming time is driven by the number of videos uploaded. I would delete the old product videos and compress the files before upload to cut bandwidth."
+    },
+    "files": {
+      "src/app/page.tsx": "import { executeQuery } from \"@/lib/datocms/executeQuery\";\n\nconst query = /* GraphQL */ `\n  query Home {\n    homepage { title subtitle }\n  }\n`;\n\nexport default async function Home() {\n  const { homepage } = await executeQuery<{ homepage: { title: string; subtitle: string } }>(query);\n  return (\n    <main>\n      <h1>{homepage.title}</h1>\n      <p>{homepage.subtitle}</p>\n    </main>\n  );\n}\n",
+      "src/app/products/[slug]/page.tsx": "import { executeQuery } from \"@/lib/datocms/executeQuery\";\nimport { ProductVideo } from \"@/components/ProductVideo\";\n\nconst query = /* GraphQL */ `\n  query Product($slug: String) {\n    product(filter: { slug: { eq: $slug } }) {\n      name\n      description\n      video { muxPlaybackId title blurUpThumb width height }\n    }\n  }\n`;\n\ntype Props = { params: Promise<{ slug: string }> };\n\nexport default async function ProductPage({ params }: Props) {\n  const { slug } = await params;\n  const { product } = await executeQuery<any>(query, { slug });\n  return (\n    <main>\n      <h1>{product.name}</h1>\n      <ProductVideo video={product.video} />\n      <p>{product.description}</p>\n    </main>\n  );\n}\n",
+      "src/components/ProductVideo.tsx": "\"use client\";\n\nimport { VideoPlayer } from \"react-datocms/video-player\";\n\ntype ProductVideoProps = {\n  video: { muxPlaybackId: string; title: string | null; blurUpThumb: string | null; width: number; height: number };\n};\n\nexport function ProductVideo({ video }: ProductVideoProps) {\n  return (\n    <VideoPlayer\n      data={video}\n      controls\n      preload=\"metadata\"\n      style={{ width: \"100%\", aspectRatio: video.width + \" / \" + video.height }}\n    />\n  );\n}\n",
+      "src/lib/datocms/executeQuery.ts": "import { executeQuery as libExecuteQuery } from \"@datocms/cda-client\";\n\nexport async function executeQuery<Result>(query: string, variables?: Record<string, unknown>) {\n  return libExecuteQuery<Result>(query, {\n    variables,\n    token: process.env.DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN!,\n    requestInitOptions: { next: { revalidate: 3600, tags: [\"datocms\"] } } as RequestInit,\n  });\n}\n"
+    }
+  }
+]

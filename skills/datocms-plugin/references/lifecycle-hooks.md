@@ -93,10 +93,10 @@ ctx.scrollToField(path, locale?)  // Scroll to a specific field
 
 ### Payload shape
 
-The payload is a `SchemaTypes.ItemUpdateSchema` (existing record) or `SchemaTypes.ItemCreateSchema` (new record) — raw JSON:API format with a `data` wrapper:
+The payload is a `RawApiTypes.ItemUpdateSchema` (existing record) or `RawApiTypes.ItemCreateSchema` (new record) — raw JSON:API format with a `data` wrapper:
 
 ```ts
-import type { SchemaTypes } from '@datocms/cma-client';
+import type { RawApiTypes } from '@datocms/cma-client';
 ```
 
 Key paths:
@@ -109,7 +109,7 @@ payload.data.meta?.current_version               // Present on updates, absent o
 
 **Important**: This runs BEFORE server-side validation. Client-side field validations (onBlur) are not affected.
 
-If you return `false`, DatoCMS shows "A plugin blocked the action". Use `ctx.alert()` for a better user experience.
+Returning `false` from `onBeforeItemUpsert` shows "A plugin blocked the action". The publish, unpublish and destroy hooks cancel silently: call `ctx.alert()` so the editor knows why.
 
 ### Example: Validation Hook
 
