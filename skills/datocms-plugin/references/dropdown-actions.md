@@ -36,7 +36,7 @@ Dropdown actions add custom actions to context menus throughout DatoCMS. Each sc
 {
   id: string;              // Action ID — passed to execute hook
   label: string;           // Display label (must be unique)
-  icon: Icon;              // icon name or SVG definition; see sdk-connect-and-frames.md#icon-names
+  icon: Icon;              // FontAwesome name or SVG definition
   parameters?: Record<string, unknown>; // Arbitrary params passed to execute
   active?: boolean;        // Whether action appears "active" (highlighted)
   alert?: boolean;         // Whether action appears in alert/danger style
@@ -53,7 +53,7 @@ Groups actions into a submenu:
 ```ts
 {
   label: string;           // Group label (must be unique)
-  icon: Icon;              // icon name or SVG definition; see sdk-connect-and-frames.md#icon-names
+  icon: Icon;              // FontAwesome name or SVG definition
   actions: DropdownAction[]; // Grouped actions
   rank?: number;           // Sort order (ascending)
 }
@@ -83,8 +83,6 @@ executeFieldDropdownAction(
 
 The execute context also has item form methods (`setFieldValue`, `toggleField`, `disableField`, `scrollToField`, `saveCurrentItem`, etc.).
 
-In 3.0.0-next, actions from `itemFormDropdownActions`, `itemsDropdownActions`, `uploadsDropdownActions` and `schemaItemTypeDropdownActions` also appear in the CMS command palette, and `connect()` forwards key presses the plugin does not handle to the CMS (⌘K, `G` chords); call `preventDefault()` on `keydown` to keep a key for the plugin.
-
 ### Example: Field Action
 
 ```tsx
@@ -99,7 +97,7 @@ connect({
       {
         id: 'uppercase',
         label: 'Convert to uppercase',
-        icon: 'pen',
+        icon: 'font',
       },
     ];
   },
@@ -256,13 +254,13 @@ connect({
       {
         id: 'show-id',
         label: 'Show asset ID',
-        icon: 'info',
+        icon: 'info-circle',
       },
     ];
   },
   async executeUploadsDropdownAction(actionId, uploads, ctx) {
     if (actionId === 'show-id' && uploads.length === 1) {
-      ctx.notice(`Asset ID: ${uploads[0].id}`);
+      await ctx.notice(`Asset ID: ${uploads[0].id}`);
     }
   },
 });
@@ -298,7 +296,7 @@ connect({
       {
         id: 'export-model',
         label: 'Export as JSON...',
-        icon: 'upload',
+        icon: 'file-export',
       },
     ];
   },
@@ -324,7 +322,7 @@ connect({
     return [
       {
         label: 'Translations',
-        icon: 'globe',
+        icon: 'language',
         actions: [
           { id: 'translate-en', label: 'Translate to English', icon: 'flag' },
           { id: 'translate-fr', label: 'Translate to French', icon: 'flag' },

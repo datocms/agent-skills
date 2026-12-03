@@ -2,8 +2,6 @@
 
 This reference contains the exact code patterns for implementing draft mode in a SvelteKit project with DatoCMS. Sections are organized by feature — always follow `## Core`, then follow optional sections only for features the user selected.
 
-The snippets are written for SvelteKit 2 (`@sveltejs/kit@2`, tag `version-2`), the version of the official starter kit. A SvelteKit 3 project (`latest`): use [sveltekit-3.md](./sveltekit-3.md). These snippets do not build there: `$lib` is gone (`#lib/….js`), `Handle` moved to `@sveltejs/kit/hooks`, and the project is configured in `vite.config.ts` and `$app/tsconfig`, not `svelte.config.js`. `$env/dynamic/*` and `json` still work but are deprecated (`$app/env/private|public` with `src/env.ts`, `Response.json`). Check the installed `@sveltejs/kit` version before editing.
-
 ## Contents
 
 - Core
@@ -110,10 +108,9 @@ export const GET: RequestHandler = (event) => {
 ```ts
 import { env } from '$env/dynamic/private';
 import { env as publicEnv } from '$env/dynamic/public';
-import type { Cookies, RequestEvent } from '@sveltejs/kit';
+import type { RequestEvent } from '@sveltejs/kit';
 import jwt, { type JwtPayload } from 'jsonwebtoken';
-
-type CookieOptions = NonNullable<Parameters<Cookies['set']>[2]>;
+import type { CookieSerializeOptions } from 'cookie';
 
 /**
  * Generates a JSON Web Token (JWT) that is used as a signed cookie for
@@ -123,7 +120,7 @@ function jwtToken() {
   return jwt.sign({ enabled: true }, env.PRIVATE_SIGNED_COOKIE_JWT_SECRET);
 }
 
-const DRAFT_MODE_COOKIE_SERIALIZE_OPTIONS: CookieOptions & { path: string } = {
+const DRAFT_MODE_COOKIE_SERIALIZE_OPTIONS: CookieSerializeOptions & { path: string } = {
   path: '/',
   partitioned: true,
   sameSite: 'none',
@@ -184,7 +181,7 @@ Key points:
 
 - JWT payload is `{ enabled: true }` (simpler than Nuxt, which stores the draft token in the JWT)
 - Private env vars from `$env/dynamic/private`, public from `$env/dynamic/public`
-- Cookie options type is derived from `Cookies['set']` because the `cookie` package types differ by Kit major (Kit 2: cookie 0.x `CookieSerializeOptions`; Kit 3: cookie 2 `SerializeOptions`, where importing `CookieSerializeOptions` fails). `& { path: string }` is required by Kit 2's cookie API; Kit 3 defaults `path` to `/`
+- Cookie options type includes `& { path: string }` because SvelteKit's cookie API requires `path`
 - `httpOnly: false` — the cookie needs to be readable by client-side JavaScript for draft mode detection
 
 ### Utils
@@ -372,12 +369,11 @@ type WebPreviewsResponse = {
  *
  * https://www.datocms.com/marketplace/plugins/i/datocms-plugin-web-previews#the-previews-webhook
  */
-export const POST: RequestHandler = async ({ request }) => {
+export const POST: RequestHandler = async ({ url, request }) => {
   try {
-    // The plugin sends the secret as a request header (Custom Headers: `Authorization: Bearer <secret>`)
-    const token = request.headers.get('authorization')?.replace(/^Bearer /, '');
+    const token = url.searchParams.get('token');
 
-    if (!token || token !== privateEnv.PRIVATE_SECRET_API_TOKEN) {
+    if (!privateEnv.PRIVATE_SECRET_API_TOKEN || token !== privateEnv.PRIVATE_SECRET_API_TOKEN) {
       return invalidRequestResponse('Invalid token', 401);
     }
 

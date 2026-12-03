@@ -1,17 +1,15 @@
 ---
 name: datocms-plugin
 description: >-
-  Load BEFORE the first edit or answer in any project whose package.json (read
-  it first) lists `datocms-plugin-sdk`, not a Vite or other tool's plugin, even
-  when the request never mentions DatoCMS or is a small fix, and before creating
-  a DatoCMS plugin or hunting a bug in one: scaffolding, connect() hooks and
-  their ctx (field extensions, config screens, sidebar panels, pages, modals,
-  asset sources, dropdown actions, lifecycle hooks), form values, plugin
-  parameters, browser CMA calls, permissions, publishing, safe local testing.
-  Adding a surface that renders UI: also load `datocms-plugin-design`. Looks
-  only (restyling, colours, dark mode, UI review, datocms-react-ui upgrade):
-  that skill alone. Installing or configuring a plugin through the API:
-  `datocms-cma`.
+  Build, scaffold, maintain, or restyle DatoCMS plugins built with
+  datocms-plugin-sdk and datocms-react-ui. Use when users ask to create a new
+  DatoCMS plugin project, patch an existing plugin, add or adjust plugin hooks,
+  field extensions, config screens, sidebars, pages, modals, asset sources,
+  dropdown actions, lifecycle hooks, browser CMA flows, plugin permissions,
+  package metadata, dark mode upgrades, testing local plugin changes without
+  affecting the live installation, or UI changes that should match the
+  DatoCMS dashboard. Route standalone CMA scripts to datocms-cma and frontend
+  website integrations to datocms-frontend-integrations.
 ---
 
 # DatoCMS Plugin
@@ -28,7 +26,8 @@ Plugin code: patch in place; scaffold only when requested or absent. A project's
 2. Classify the request:
    - **Existing plugin:** package already exists and user asks to patch, add, maintain, fix, release-prep, or restyle. Default here.
    - **New plugin:** user asks to create/scaffold/bootstrap a plugin folder, or no plugin project exists.
-   - **Anything rendered** (new or changed panel, page, modal, field editor/addon, config form, asset source; layout, components, styling, dark mode, react-ui upgrade): load `datocms-plugin-design` now, before writing TSX; this skill keeps the hook wiring.
+   - **Design pass:** request mentions styling, layout, density, spacing, theme, dark mode, Canvas tokens, legacy CSS variables, hardcoded colors, forms, tables, panels, controls, or matching DatoCMS UI patterns.
+   - **Mixed:** combine hook/scaffold work with design changes in one pass.
 3. Ask only when inspection cannot resolve a behavior-changing choice:
    - plugin/folder name for a new scaffold
    - private vs marketplace plugin when package metadata changes
@@ -82,19 +81,28 @@ Plugin code: patch in place; scaffold only when requested or absent. A project's
 | Structured Text customization | `references/structured-text.md` |
 | Record presentation or picker query | `references/record-presentation.md` |
 
-### UI
+### Design
 
 | Need | Load |
 | - | - |
-| Any surface that renders UI, restyling, dark mode, upgrade from `datocms-react-ui` 2.x | `../datocms-plugin-design/SKILL.md` (setup contract, rules, surface shells, all react-ui.datocms.com pages) |
+| Dark-mode-only migration | `references/dark-mode-upgrade.md` |
+| First design pass | `references/design-foundations.md` + `references/design-datocms-react-ui-bridge.md` |
+| Token/variable lookup | `references/design-tokens.md` |
+| Layouts, pages, split views, toolbars | `references/design-layouts.md` |
+| Forms, controls, settings | `references/design-forms-and-controls.md` |
+| Dropdowns, tabs, tables, lists, notices | `references/design-navigation-feedback-and-data-display.md` |
+| Surface shell rules | `references/design-plugin-surfaces.md` |
+| Raw CSS fallback snippets | `references/design-raw-css-fallbacks.md` |
+
+For design work, prefer public `datocms-react-ui` components when they match the required shape. Fall back to local React/CSS only when public components do not express the layout cleanly. Use Canvas tokens and variables directly; customize beyond them only for explicit product styling, vendor widgets, media treatments, data visualization, or effects they cannot express.
 
 ## Guardrails
 
 - Keep exactly one top-level `connect()` call.
 - Inspect existing `connect()` before adding hooks.
-- `datocms-react-ui` 4 only: if `npm view datocms-react-ui version` is below 4, install exactly `4.0.0-next.8` (a bare install gets 2.x); one import per entry (`datocms-react-ui/Button`), never the root.
 - Import `datocms-react-ui/styles.css` once in the plugin entry file; keep `src/vite-env.d.ts` (`/// <reference types="vite/client" />`) or TS rejects it.
-- Wrap every rendered surface in `<Canvas ctx={ctx}>` (no `noAutoResizer` unless the plugin sets its own height).
+- Wrap every rendered surface in `<Canvas ctx={ctx}>`.
+- Use `<Canvas ctx={ctx} noAutoResizer>` for pages, inspectors, and full-width sidebars.
 - Use `switch` for ID-dispatched render hooks.
 - Use `import type { ... }` for SDK types.
 - Guard `ctx.item` before reading saved-record data.
@@ -105,6 +113,7 @@ Plugin code: patch in place; scaffold only when requested or absent. A project's
 - Use `ctx.setParameters()` directly in `renderManualFieldExtensionConfigScreen`.
 - Modular Content is `rich_text` in `FieldType` and API `field_type`. Do not create editor field extensions for Modular Content, single block, or Structured Text fields; use addons (Modular Content: `fieldTypes: ['rich_text']`; single block has no `FieldType`: `overrideFieldExtensions`, or `fieldTypes: 'all'` if every field type may offer it).
 - Prefer SDK helpers before browser CMA calls. If browser CMA is required, use `@datocms/cma-client-browser`, add only required permissions, and guard missing `ctx.currentUserAccessToken`.
+- Keep modals, sidebars, and config screens compact.
 
 ## Routing
 

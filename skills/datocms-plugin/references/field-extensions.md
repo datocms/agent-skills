@@ -214,7 +214,6 @@ ctx.toggleField(path, show)        // Show/hide a field
 ctx.disableField(path, disable)    // Enable/disable a field
 ctx.scrollToField(path, locale?)   // Scroll to a field
 ctx.saveCurrentItem(showToast?)    // Trigger form save
-ctx.openItemFormSidebar(sidebarId, { parameters? })  // Open one of this plugin's itemFormSidebars; parameters merge into its ctx.parameters (3.0.0-next)
 ctx.formValuesToItem(formValues, skipUnchanged?) // Convert form state to API Item
 ctx.itemToFormValues(item)         // Convert API Item to form state
 ```
@@ -275,14 +274,13 @@ connect({
 ```tsx
 // src/entrypoints/ColorEditor.tsx
 import type { RenderFieldExtensionCtx } from 'datocms-plugin-sdk';
-import Canvas from 'datocms-react-ui/Canvas';
+import { Canvas } from 'datocms-react-ui';
 import { get } from 'lodash-es';
 
 type Props = {
   ctx: RenderFieldExtensionCtx;
 };
 
-// The host draws the field label, hint and errors. Shell: datocms-plugin-design references/surfaces/field-editor.md
 export default function ColorEditor({ ctx }: Props) {
   const currentValue = (get(ctx.formValues, ctx.fieldPath) as string) || '#000000';
 
@@ -292,10 +290,9 @@ export default function ColorEditor({ ctx }: Props) {
 
   return (
     <Canvas ctx={ctx}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--spacing-s)' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
         <input
           type="color"
-          aria-label={ctx.field.attributes.label}
           value={currentValue}
           onChange={handleChange}
           disabled={ctx.disabled}
@@ -343,7 +340,7 @@ connect({
 ```tsx
 // src/entrypoints/WordCount.tsx
 import type { RenderFieldExtensionCtx } from 'datocms-plugin-sdk';
-import Canvas from 'datocms-react-ui/Canvas';
+import { Canvas } from 'datocms-react-ui';
 import { get } from 'lodash-es';
 
 type Props = {
@@ -357,7 +354,7 @@ export default function WordCount({ ctx }: Props) {
   return (
     <Canvas ctx={ctx}>
       {wordCount > 0 && (
-        <div style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color--ink-subtle)' }}>
+        <div style={{ fontSize: 'var(--font-size-s)', color: 'var(--color--ink-subtle)' }}>
           {wordCount} {wordCount === 1 ? 'word' : 'words'}
         </div>
       )}
@@ -427,7 +424,7 @@ const isLocalized = ctx.field.attributes.localized;
 
 - **ctx recreation in iframes**: The `ctx` object is recreated on every message from parent window, triggering `useEffect` even when values appear identical. Use `useDeepCompareEffect` from `use-deep-compare-effect` instead of `useEffect` when depending on `ctx` properties. See `sdk-context-and-cma.md`.
 
-- **`toggleField()` destroys plugin iframes**: When field is hidden via `ctx.toggleField(path, false)`, its plugin iframes are **completely destroyed**. A localized field is hidden per locale: pass `title.en`, not `title`. When field is shown again, iframes are recreated from scratch — all React state is lost. If you need to persist state across visibility changes, store it in plugin parameters or outside React tree.
+- **`toggleField()` destroys plugin iframes**: When field is hidden via `ctx.toggleField(path, false)`, its plugin iframes are **completely destroyed**. When field is shown again, iframes are recreated from scratch — all React state is lost. If you need to persist state across visibility changes, store it in plugin parameters or outside React tree.
 
 - **Avoid Editor extensions for Modular Content, Single Block, and Structured Text fields**: Use Addon extensions instead (Modular Content is `rich_text`; `FieldType` lacks `single_block`: reach it via `overrideFieldExtensions`, or `fieldTypes: 'all'` if every field type may offer the addon). Editor extensions for these field types require reimplementing rendering and update logic for all contained fields and blocks. See `form-values.md` for working with these field types programmatically.
 
@@ -517,24 +514,23 @@ connect({
 ```tsx
 // Per-field config component (NOT the plugin-wide ConfigScreen — use a distinct name to avoid collision)
 import type { RenderManualFieldExtensionConfigScreenCtx } from 'datocms-plugin-sdk';
-import Canvas from 'datocms-react-ui/Canvas';
-import FieldWrapper from 'datocms-react-ui/FieldWrapper';
-import NumberInput from 'datocms-react-ui/NumberInput';
+import { Canvas, TextField } from 'datocms-react-ui';
 
 type Props = { ctx: RenderManualFieldExtensionConfigScreenCtx };
 
-// No Save button: the field's appearance form saves the parameters
 export default function FieldExtensionConfig({ ctx }: Props) {
   return (
     <Canvas ctx={ctx}>
-      <FieldWrapper label="Maximum length" error={ctx.errors.maxLength as string | undefined}>
-        <NumberInput
-          value={(ctx.parameters.maxLength as number | undefined) ?? null}
-          onChange={(maxLength) => {
-            ctx.setParameters({ ...ctx.parameters, maxLength });
-          }}
-        />
-      </FieldWrapper>
+      <TextField
+        id="maxLength"
+        name="maxLength"
+        label="Maximum length"
+        value={String(ctx.parameters.maxLength || '')}
+        onChange={(newValue) => {
+          ctx.setParameters({ ...ctx.parameters, maxLength: Number(newValue) });
+        }}
+        error={ctx.errors.maxLength as string}
+      />
     </Canvas>
   );
 }

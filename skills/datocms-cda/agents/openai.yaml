@@ -1,5 +1,5 @@
 # synced_from_name: datocms-cda
-# synced_from_description_sha256: ec0ddffbe1f996b762ab3cdd1353cc2084a93221918e230a76e4ce24ffde8351
+# synced_from_description_sha256: 2f304fa447bcfdcfbb7a4198ec3f3fd8859f85fd359e755de5a535ee99112f91
 interface:
   display_name: "DatoCMS CDA"
   short_description: "Query DatoCMS GraphQL reads, media, and SEO"

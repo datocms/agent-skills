@@ -132,8 +132,7 @@ test("creates a localized record from Markdown while preserving existing records
 			expect(record.title).toBe(TITLE);
 			expect(record.summary).toBe(SUMMARY);
 			expect(record.meta.status).toBe("draft");
-			// A record created with only the English locale has no Italian key at all: that is empty too.
-			expect(record.body.it ?? null, "Italian must remain empty").toBeNull();
+			expect(record.body.it, "Italian must remain empty").toBeNull();
 			const body = record.body.en;
 			if (!body) throw new Error("missing English Structured Text");
 			expect(

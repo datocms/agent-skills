@@ -15,6 +15,5 @@
 		"isolatedModules": true,
 		"verbatimModuleSyntax": true
 	},
-	"include": ["e2e/**/*.ts", "scripts/**/*.ts", "vitest.e2e.config.ts"],
-	"exclude": ["e2e/routing/workspaces"]
+	"include": ["e2e/**/*.ts", "scripts/**/*.ts", "vitest.e2e.config.ts"]
 }

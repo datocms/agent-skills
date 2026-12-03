@@ -70,8 +70,7 @@ ctx.resolve(returnValue)  // Close the modal and return value to openModal()
 ```tsx
 // src/entrypoints/SidebarPanel.tsx
 import type { RenderItemFormSidebarPanelCtx } from 'datocms-plugin-sdk';
-import Button from 'datocms-react-ui/Button';
-import Canvas from 'datocms-react-ui/Canvas';
+import { Canvas, Button } from 'datocms-react-ui';
 
 type Props = {
   ctx: RenderItemFormSidebarPanelCtx;
@@ -96,7 +95,9 @@ export default function SidebarPanel({ ctx }: Props) {
 
   return (
     <Canvas ctx={ctx}>
-      <Button label="Pick theme color" onClick={handleOpenModal} />
+      <Button onClick={handleOpenModal}>
+        Pick theme color
+      </Button>
     </Canvas>
   );
 }
@@ -107,10 +108,7 @@ export default function SidebarPanel({ ctx }: Props) {
 ```tsx
 // src/entrypoints/ColorPickerModal.tsx
 import type { RenderModalCtx } from 'datocms-plugin-sdk';
-import Button from 'datocms-react-ui/Button';
-import Canvas from 'datocms-react-ui/Canvas';
-import Modal from 'datocms-react-ui/Modal';
-import RawButton from 'datocms-react-ui/RawButton';
+import { Canvas, Button, FieldGroup } from 'datocms-react-ui';
 import { useState } from 'react';
 
 type Props = {
@@ -119,26 +117,29 @@ type Props = {
 
 const COLORS = ['#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4', '#FFEAA7', '#DDA0DD'];
 
-// DatoCMS draws the title and the cross. Content rules: datocms-plugin-design references/surfaces/modal.md
 export default function ColorPickerModal({ ctx }: Props) {
   const currentColor = ctx.parameters.currentColor as string;
   const [selected, setSelected] = useState(currentColor || COLORS[0]);
 
   return (
     <Canvas ctx={ctx}>
-      <Modal.Body>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 'var(--spacing-s)' }}>
+      <FieldGroup>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px' }}>
           {COLORS.map((color) => (
-            // The swatch colors are content, not interface roles
-            <RawButton
+            <button
               key={color}
-              ariaLabel={`Select ${color}`}
-              radio={{ checked: selected === color }}
+              type="button"
+              aria-label={`Select ${color}`}
+              aria-pressed={selected === color}
               onClick={() => setSelected(color)}
               style={{
-                height: 60,
+                width: '100%',
+                height: '60px',
+                padding: 0,
+                appearance: 'none',
                 backgroundColor: color,
-                borderRadius: 'var(--radius-s)',
+                borderRadius: '4px',
+                cursor: 'pointer',
                 border:
                   selected === color
                     ? '3px solid var(--color--selected--border)'
@@ -147,11 +148,14 @@ export default function ColorPickerModal({ ctx }: Props) {
             />
           ))}
         </div>
-      </Modal.Body>
-      <Modal.Footer>
-        <Button tone="ghost" size="small" label="Cancel" onClick={() => ctx.resolve(null)} />
-        <Button tone="primary" size="small" label="Use this color" onClick={() => ctx.resolve(selected)} />
-      </Modal.Footer>
+      </FieldGroup>
+      <Button
+        buttonType="primary"
+        fullWidth
+        onClick={() => ctx.resolve(selected)}
+      >
+        Confirm: {selected}
+      </Button>
     </Canvas>
   );
 }
@@ -194,21 +198,17 @@ connect({
 
 ```tsx
 import type { RenderModalCtx } from 'datocms-plugin-sdk';
-import Button from 'datocms-react-ui/Button';
-import Canvas from 'datocms-react-ui/Canvas';
-import FieldWrapper from 'datocms-react-ui/FieldWrapper';
-import Modal from 'datocms-react-ui/Modal';
-import StringInput from 'datocms-react-ui/StringInput';
+import { Canvas, Button, TextField, FieldGroup } from 'datocms-react-ui';
 import { useState } from 'react';
 
 type Props = { ctx: RenderModalCtx };
 
 export default function InputModal({ ctx }: Props) {
-  const [value, setValue] = useState<string | null>(null);
+  const [value, setValue] = useState('');
   const [error, setError] = useState<string>();
 
   const handleSubmit = () => {
-    if (!value?.trim()) {
+    if (!value.trim()) {
       setError('Value is required');
       return;
     }
@@ -217,28 +217,19 @@ export default function InputModal({ ctx }: Props) {
 
   return (
     <Canvas ctx={ctx}>
-      <form
-        onSubmit={(event) => {
-          event.preventDefault();
-          handleSubmit();
-        }}
-      >
-        <Modal.Body>
-          <FieldWrapper label={(ctx.parameters.label as string) || 'Value'} error={error} required>
-            <StringInput
-              value={value}
-              onChange={(v) => {
-                setValue(v);
-                setError(undefined);
-              }}
-            />
-          </FieldWrapper>
-        </Modal.Body>
-        <Modal.Footer>
-          <Button tone="ghost" size="small" label="Cancel" onClick={() => ctx.resolve(null)} />
-          <Button tone="primary" size="small" submit label="Confirm" />
-        </Modal.Footer>
-      </form>
+      <FieldGroup>
+        <TextField
+          id="input"
+          name="input"
+          label={ctx.parameters.label as string || 'Enter value'}
+          value={value}
+          onChange={(v) => { setValue(v); setError(undefined); }}
+          error={error}
+        />
+      </FieldGroup>
+      <Button buttonType="primary" fullWidth onClick={handleSubmit}>
+        Confirm
+      </Button>
     </Canvas>
   );
 }
@@ -269,8 +260,6 @@ if (result === 'delete') {
   // proceed with deletion
 }
 ```
-
-For an action that cannot be undone, add `explicitConfirmation: { label, confirmString }` (the user must type `confirmString` before the choices turn on) and/or `acknowledgement: 'label'` (a switch the user must turn on first). Both are optional and exist in 3.0.0-next (2.6.0-next.0); an older CMS ignores them and shows the plain panel.
 
 ## Key Notes
 

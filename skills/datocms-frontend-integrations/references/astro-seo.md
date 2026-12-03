@@ -55,8 +55,7 @@ const query = `
   }
 `;
 
-// Result: this query's shape; a string query returns `unknown` without it.
-const result = await executeQuery<Result>(query, { token: '<YOUR-API-TOKEN>' });
+const result = await executeQuery(query, { token: '<YOUR-API-TOKEN>' });
 ---
 
 <html>
@@ -101,8 +100,7 @@ Then use it from a page:
 import Layout from '~/layouts/Layout.astro';
 import { executeQuery } from '@datocms/cda-client';
 
-// Result: this query's shape; a string query returns `unknown` without it.
-const result = await executeQuery<Result>(query, { token: '<YOUR-API-TOKEN>' });
+const result = await executeQuery(query, { token: '<YOUR-API-TOKEN>' });
 const seoData = [...result.page.seo, ...result.site.favicon];
 ---
 

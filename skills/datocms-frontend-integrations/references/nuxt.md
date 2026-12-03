@@ -427,10 +427,9 @@ export default eventHandler(async (event) => {
 
     const config = useRuntimeConfig();
 
-    // The plugin sends the secret as a request header (Custom Headers: `Authorization: Bearer <secret>`)
-    const token = getHeader(event, 'authorization')?.replace(/^Bearer /, '');
+    const { token } = getQuery(event);
 
-    if (!token || token !== config.secretApiToken) {
+    if (!config.secretApiToken || token !== config.secretApiToken) {
       throw createError({ message: 'Invalid token', status: 401 });
     }
 

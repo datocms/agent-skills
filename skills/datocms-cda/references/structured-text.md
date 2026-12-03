@@ -25,7 +25,7 @@ Structured text fields return an object with up to four sub-fields:
 
 **Critical:** Always query all sub-fields that the structured text field uses. If you query only `value` but the content contains embedded blocks or links, those references will be unresolvable and content will be silently missing during rendering.
 
-Check the generated GraphQL type before adding record fragments: an empty model allowlist exposes a sub-field such as `inlineBlocks` as `[String!]!` (always `[]`), which rejects nested selections. Omit unused reference sub-fields; for populated allowlists, select fragments only for the permitted record types. Inline records belong in `links`, while inline blocks belong in `inlineBlocks`.
+Check the generated GraphQL type before adding record fragments: an empty model allowlist can expose a sub-field such as `inlineBlocks` as a scalar `String`, which rejects nested selections. Omit unused reference sub-fields; for populated allowlists, select fragments only for the permitted record types. Inline records belong in `links`, while inline blocks belong in `inlineBlocks`.
 
 ```graphql
 query {
@@ -72,7 +72,7 @@ query {
 
 ## The `blocks` Field
 
-Query embedded block records using inline fragments. Each block node in the DAST references a block by its `item` ID, which corresponds to a record in the `blocks` array. Blocks without a published version are dropped from `blocks` and `inlineBlocks` when drafts are not included, so `value` can reference ids missing from the arrays.
+Query embedded block records using inline fragments. Each block node in the DAST references a block by its `item` ID, which corresponds to a record in the `blocks` array.
 
 ```graphql
 blocks {
@@ -103,8 +103,6 @@ blocks {
 ## The `links` Field
 
 Query linked records (referenced by `itemLink` and `inlineItem` nodes in the DAST). These are full DatoCMS records from any model.
-
-Linked records that are unpublished (when drafts are not included) or not readable by the token's role are omitted from `links`, while `value` still references their ids. `excludeInvalid` (`X-Exclude-Invalid`) does not filter `links` or blocks. A renderer that resolves `itemLink`/`inlineItem` by id then fails: `react-datocms` throws `RenderError` ([react-structured-text.md](../../datocms-frontend-integrations/references/react-structured-text.md)).
 
 ```graphql
 links {
@@ -206,8 +204,7 @@ const query = `
   }
 `;
 
-// Result: this query's shape, hand-written or generated (type-generation.md); a string query is `unknown` without it.
-const data = await executeQuery<Result>(query, {
+const data = await executeQuery(query, {
   token: process.env.DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN!,
   variables: { slug: "my-article" },
 });

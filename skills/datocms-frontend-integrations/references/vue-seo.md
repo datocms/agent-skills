@@ -62,7 +62,7 @@ export default {
 </script>
 ```
 
-### With Nuxt `useHead`
+### With Nuxt 3 `useHead`
 
 ```vue
 <script setup>

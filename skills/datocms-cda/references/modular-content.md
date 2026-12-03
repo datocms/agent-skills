@@ -11,7 +11,7 @@
 
 ## How Modular Content Works in GraphQL
 
-Modular content fields are represented as GraphQL **union types**. Each block model becomes a `<BlockModelApiKey>Record` type. You query specific block types using **inline fragments**. A Modular Content or Single Block field that allows exactly one block model is typed as that record type, not a union; it becomes a union when a second model is allowed. Always select with `... on XxxRecord` fragments (valid in both cases) so the query survives that change.
+Modular content fields are represented as GraphQL **union types**. Each block model becomes a `<BlockModelApiKey>Record` type. You query specific block types using **inline fragments**.
 
 ## Fragment Querying
 
@@ -52,8 +52,6 @@ query {
 ```
 
 **Important:** You must include a fragment for every block type you want to render. Blocks without a matching fragment are returned as empty objects (only the `__typename` field is available).
-
-Block models have no root queries (no `allTextBlocks`): blocks are reachable only through the field of their record. Blocks without a published version are dropped from the array when drafts are not included (`includeDrafts` off); a Single Block field returns `null`.
 
 ## RecordInterface
 
@@ -227,8 +225,7 @@ const query = `
   }
 `;
 
-// Result: this query's shape, hand-written or generated (type-generation.md); a string query is `unknown` without it.
-const data = await executeQuery<Result>(query, {
+const data = await executeQuery(query, {
   token: process.env.DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN!,
   variables: { slug: "about" },
 });

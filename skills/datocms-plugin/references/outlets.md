@@ -63,7 +63,6 @@ ctx.toggleField(path, show)
 ctx.disableField(path, disable)
 ctx.scrollToField(path, locale?)
 ctx.saveCurrentItem(showToast?)
-ctx.openItemFormSidebar(sidebarId, { parameters? })  // Open one of this plugin's itemFormSidebars; parameters merge into its ctx.parameters (3.0.0-next)
 ctx.formValuesToItem(formValues, skipUnchanged?)
 ctx.itemToFormValues(item)
 ```
@@ -102,8 +101,7 @@ connect({
 ```tsx
 // src/entrypoints/DraftBanner.tsx
 import type { RenderItemFormOutletCtx } from 'datocms-plugin-sdk';
-import Callout from 'datocms-react-ui/Callout';
-import Canvas from 'datocms-react-ui/Canvas';
+import { Canvas } from 'datocms-react-ui';
 
 type Props = {
   ctx: RenderItemFormOutletCtx;
@@ -116,10 +114,18 @@ export default function DraftBanner({ ctx }: Props) {
 
   return (
     <Canvas ctx={ctx}>
-      <Callout tone="warning">
+      <div
+        style={{
+          padding: '12px 16px',
+          backgroundColor: 'var(--color--warning-soft--surface)',
+          borderRadius: '4px',
+          fontSize: 'var(--font-size-s)',
+          color: 'var(--color--warning-soft--ink)',
+        }}
+      >
         This record is still a draft. It will not appear on the live site until
         published.
-      </Callout>
+      </div>
     </Canvas>
   );
 }
@@ -206,8 +212,7 @@ connect({
 ```tsx
 // src/entrypoints/CollectionBanner.tsx
 import type { RenderItemCollectionOutletCtx } from 'datocms-plugin-sdk';
-import Button from 'datocms-react-ui/Button';
-import Canvas from 'datocms-react-ui/Canvas';
+import { Canvas, Button } from 'datocms-react-ui';
 
 type Props = {
   ctx: RenderItemCollectionOutletCtx;
@@ -221,14 +226,17 @@ export default function CollectionBanner({ ctx }: Props) {
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
-          gap: 'var(--spacing-m)',
-          padding: 'var(--spacing-m) var(--spacing-l)',
+          padding: '12px 16px',
           backgroundColor: 'var(--color--surface-muted)',
-          borderRadius: 'var(--radius-s)',
+          borderRadius: '4px',
         }}
       >
-        <span>Viewing {ctx.itemType.attributes.name} records</span>
-        <Button label="Custom action" onClick={() => ctx.notice('Action triggered!')} />
+        <span style={{ fontSize: 'var(--font-size-s)' }}>
+          Viewing {ctx.itemType.attributes.name} records
+        </span>
+        <Button buttonSize="xxs" onClick={() => ctx.notice('Action triggered!')}>
+          Custom Action
+        </Button>
       </div>
     </Canvas>
   );
@@ -237,7 +245,7 @@ export default function CollectionBanner({ ctx }: Props) {
 
 ## Key Notes
 
-- Outlets use `SelfResizingPluginFrameCtx` — they auto-resize to fit content. Padding, spacing and what to render: [outlets](../../datocms-plugin-design/references/surfaces/outlets.md)
+- Outlets use `SelfResizingPluginFrameCtx` — they auto-resize to fit content
 - Item form outlets have full access to item form properties and methods (same as field extensions and sidebar panels)
 - Item collection outlets do NOT have item form methods — they only have the model (`ctx.itemType`) and base context
 - Use `initialHeight: 0` for outlets that may render nothing (e.g., conditionally shown banners) to avoid blank space

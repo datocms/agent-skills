@@ -1,8 +1,0 @@
-# synced_from_name: datocms-usage
-# synced_from_description_sha256: 0d3964a082bd434729e140028b3912b19ccf24afc9b94d3817cbde1431cc1850
-interface:
-  display_name: "DatoCMS Usage"
-  short_description: "Explain, forecast and cut DatoCMS usage"
-  default_prompt: "Use $datocms-usage to find where this project's DatoCMS API calls, bandwidth and video streaming come from, estimate them and propose savings with their trade-offs."
-policy:
-  allow_implicit_invocation: true

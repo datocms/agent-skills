@@ -13,9 +13,9 @@
 
 ## Critical Filter Behaviors
 
-**`neq` / `notIn` / `notMatches` return nulls:** On every field type that has them, negation operators also return records where the field is `null` (`neq: null` is the exception: it means "has a value"). For example, `neq: "x"` returns records with a different value **and** records with no value. Add `exists: true` (or `isPresent: true` for string/text fields) if you need to exclude nulls.
+**`neq` / `notIn` / `notMatches` return nulls:** Across all field types, negation operators also return records where the field is `null`. For example, `neq: "x"` returns records with a different value **and** records with no value. Add `exists: true` (or `isPresent: true` for string/text fields) if you need to exclude nulls.
 
-**Empty arrays in `in` / `notIn`:** `{ in: [] }` returns an **empty result** (nothing matches). `{ notIn: [] }` returns **all records** (nothing is excluded). On gallery and multiple-links fields `allIn: []` and `anyIn: []` are ignored too: all records. Be careful when building filters dynamically — an empty array can produce unexpected results.
+**Empty arrays in `in` / `notIn`:** `{ in: [] }` returns an **empty result** (nothing matches). `{ notIn: [] }` returns **all records** (nothing is excluded). Be careful when building filters dynamically — an empty array can produce unexpected results.
 
 ## Filter Syntax
 
@@ -116,8 +116,8 @@ filter: {
 | `neq` | `String` | Not equal |
 | `in` | `[String]` | One of specified values |
 | `notIn` | `[String]` | None of specified values |
-| `matches` | `{ pattern: String, caseSensitive: Boolean, regexp: Boolean }` | Regex match |
-| `notMatches` | `{ pattern: String, caseSensitive: Boolean, regexp: Boolean }` | Regex exclusion |
+| `matches` | `{ pattern: String, caseSensitive: Boolean }` | Regex match |
+| `notMatches` | `{ pattern: String, caseSensitive: Boolean }` | Regex exclusion |
 | `isBlank` | `BooleanType` | `true` = null or empty string; `false` = has content |
 | `isPresent` | `BooleanType` | `true` = neither null nor empty |
 | `exists` | `BooleanType` | **Deprecated** — use `isBlank` / `isPresent` instead |
@@ -135,8 +135,8 @@ filter: {
 
 | Operator | Value Type | Description |
 | - | - | - |
-| `matches` | `{ pattern: String, caseSensitive: Boolean, regexp: Boolean }` | Regex match |
-| `notMatches` | `{ pattern: String, caseSensitive: Boolean, regexp: Boolean }` | Regex exclusion |
+| `matches` | `{ pattern: String, caseSensitive: Boolean }` | Regex match |
+| `notMatches` | `{ pattern: String, caseSensitive: Boolean }` | Regex exclusion |
 | `isBlank` | `BooleanType` | Null or empty |
 | `isPresent` | `BooleanType` | Has content |
 | `exists` | `BooleanType` | **Deprecated** |
@@ -147,8 +147,8 @@ Format: Date `"YYYY-MM-DD"`; DateTime `"YYYY-MM-DDTHH:MM:SS+HH:MM"` (ISO 8601 wi
 
 | Operator | Value Type | Description |
 | - | - | - |
-| `eq` | `Date` / `DateTime` | Exact match (`DateTime`: within that minute) |
-| `neq` | `Date` / `DateTime` | Not equal (`DateTime`: outside that minute) |
+| `eq` | `Date` / `DateTime` | Exact match |
+| `neq` | `Date` / `DateTime` | Not equal |
 | `lt` | `Date` / `DateTime` | Before |
 | `lte` | `Date` / `DateTime` | Before or on |
 | `gt` | `Date` / `DateTime` | After |
@@ -204,8 +204,8 @@ filter: {
 
 | Operator | Value Type | Description |
 | - | - | - |
-| `matches` | `{ pattern: String, caseSensitive: Boolean, regexp: Boolean }` | Regex match on text content |
-| `notMatches` | `{ pattern: String, caseSensitive: Boolean, regexp: Boolean }` | Regex exclusion |
+| `matches` | `{ pattern: String, caseSensitive: Boolean }` | Regex match on text content |
+| `notMatches` | `{ pattern: String, caseSensitive: Boolean }` | Regex exclusion |
 | `isBlank` | `BooleanType` | `true` = null or single empty paragraph |
 | `isPresent` | `BooleanType` | Has content |
 | `exists` | `BooleanType` | **Deprecated** |
@@ -214,7 +214,7 @@ filter: {
 
 ## `matches` / `notMatches` Details
 
-The `pattern` value is a **regular expression** by default (`regexp: true`). With `regexp: false` it is a plain substring match:
+The `pattern` value is a **regular expression**:
 
 ```graphql
 filter: {
@@ -224,7 +224,7 @@ filter: {
 }
 ```
 
-`caseSensitive` defaults to `false` and `regexp` to `true` if omitted.
+`caseSensitive` defaults to `false` if omitted.
 
 ## Meta Field Filters
 
@@ -246,8 +246,6 @@ Available on all models:
 
 ### Locale Filter
 
-Only present on models with at least one localized field that are not `all_locales_required`.
-
 | Meta Field | Available Operators |
 | - | - |
 | `_locales` | `allIn`, `anyIn`, `notIn` |
@@ -260,7 +258,7 @@ filter: {
 
 ## Deep Filtering
 
-Deep filtering allows filtering records based on the content of their Modular Content, Single Block or Structured Text blocks (Structured Text: inline blocks too). It must be **explicitly enabled per field** in the DatoCMS admin, on a field of a model (not of a block). A Single Block field filters like Modular Content.
+Deep filtering allows filtering records based on the content of their Modular Content or Structured Text blocks. It must be **explicitly enabled per field** in the DatoCMS admin.
 
 **Complexity warning:** Deep filtering adds **1,000,000 per block model type** to query complexity. Use sparingly.
 
@@ -394,7 +392,7 @@ query {
 
 | Field | Operators | Values |
 | - | - | - |
-| `type` | `eq`, `neq`, `in`, `notIn` | `image`, `audio`, `video`, `richtext`, `presentation`, `spreadsheet`, `pdfdocument`, `archive` (unquoted enums) |
+| `type` | `eq`, `neq`, `in`, `notIn` | `image`, `video` (unquoted enums) |
 | `resolution` | `eq`, `neq`, `in`, `notIn` | `icon`, `small`, `medium`, `large` |
 | `orientation` | `eq`, `neq` | `landscape`, `portrait`, `square` |
 
@@ -409,7 +407,7 @@ Not all upload string fields support the same operators:
 | `author`, `copyright`, `notes` | `matches`, `notMatches`, `exists` |
 | `basename`, `filename` | `matches`, `notMatches` |
 
-Operator value types: `matches`/`notMatches` take `{ pattern: String, caseSensitive: Boolean, regexp: Boolean }`, `eq`/`neq` take `String`, `in`/`notIn` take `[String]`, `exists` takes `BooleanType`.
+Operator value types: `matches`/`notMatches` take `{ pattern: String, caseSensitive: Boolean }`, `eq`/`neq` take `String`, `in`/`notIn` take `[String]`, `exists` takes `BooleanType`.
 
 #### Numeric Fields: `height`, `width` (pixels), `size` (bytes)
 
@@ -431,8 +429,6 @@ Operator value types: `matches`/`notMatches` take `{ pattern: String, caseSensit
 | `anyIn` | `[String]` | Contains at least one specified value |
 | `notIn` | `[String]` | Contains NONE of specified values |
 | `eq` | `[String]` | Exact array match |
-
-`colors` takes the `ColorBucketType` enum in place of `String`, unquoted (`colors: { contains: red }`; a quoted `"red"` is rejected): `red`, `orange`, `pink`, `cyan`, `purple`, `blue`, `yellow`, `green`, `brown`, `grey`, `white`, `black`.
 
 #### DateTime Fields: `_createdAt`, `_updatedAt`
 

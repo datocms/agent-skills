@@ -2,8 +2,6 @@
 
 Exact code patterns for draft mode with DatoCMS. Follow `## Core` first, then optional sections for selected features.
 
-Check `next.config` for `cacheComponents: true` (Next 16+) before using the route-segment and `fetch` caching snippets below. With it, exporting `dynamic`, `revalidate` or `fetchCache` errors (drop `dynamic = 'force-dynamic'`; uncached data is already request-time), and `fetch` `cache: 'force-cache'` + `next.tags` becomes a `'use cache'` function with `cacheLife(...)` and `cacheTag(...)`. `'use cache'` is in-memory per deployment, so durable tag-based reuse needs `'use cache: remote'` or a cache handler. Invalidate with `revalidateTag(tag, 'max')` from a Route Handler.
-
 ## Contents
 
 - Core
@@ -254,7 +252,7 @@ type ExecuteQueryOptions<Variables> = {
 };
 ```
 
-`force-cache` holds published responses until `cacheTag` is revalidated; Core alone never does (Vercel Data Cache survives deploys). New wrapper: add bearer-`CACHE_INVALIDATION_WEBHOOK_SECRET` POST route (`src/app/api/revalidate/route.ts`, as in Cache Tags) calling `revalidateTag(cacheTag, { expire: 0 })` on Next 16+, `revalidateTag(cacheTag)` on Next ≤15 (check installed `next`), hit by a DatoCMS webhook (`cda_cache_tags` → `invalidate`, `Authorization: Bearer` header) — Cache Tags handler minus DB lookup. Patching: keep existing cache policy. `includeDrafts` picks draft/published token. Published-only variant (no draft mode yet): drop `includeDrafts` and the draft token, always `DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN`; keep `force-cache` + `tags` only with the invalidation route.
+`force-cache` holds published responses until `cacheTag` is revalidated; Core alone never does (Vercel Data Cache survives deploys). New wrapper: add bearer-`SECRET_API_TOKEN` POST route (e.g. `src/app/api/invalidate-cache/route.ts`) calling `revalidateTag(cacheTag, { expire: 0 })` on Next 16+, `revalidateTag(cacheTag)` on Next ≤15 (check installed `next`), hit by a DatoCMS webhook (`cda_cache_tags` → `invalidate`, `Authorization: Bearer` header) — Cache Tags handler minus DB lookup. Patching: keep existing cache policy. `includeDrafts` picks draft/published token. Published-only variant (no draft mode yet): drop `includeDrafts` and the draft token, always `DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN`; keep `force-cache` + `tags` only with the invalidation route.
 
 ### Core Environment Variables
 
@@ -301,10 +299,9 @@ type WebPreviewsResponse = {
  */
 export async function POST(request: NextRequest): Promise<NextResponse> {
   try {
-    // The plugin sends the secret as a request header (Custom Headers: `Authorization: Bearer <secret>`)
-    const token = request.headers.get('authorization')?.replace(/^Bearer /, '');
+    const token = request.nextUrl.searchParams.get('token');
 
-    if (!token || token !== process.env.SECRET_API_TOKEN) {
+    if (!process.env.SECRET_API_TOKEN || token !== process.env.SECRET_API_TOKEN) {
       return invalidRequestResponse('Invalid token', 401);
     }
 
