@@ -21,15 +21,15 @@ const markdownUnder = (dir) => readdirSync(dir, { recursive: true })
 const isAllowedSpecifier = (path) => path === fixture.styles || entries.has(path)
   || /^(internal|ui-public|react-ui|ui)\//.test(path) || path.endsWith('*') || path.startsWith('dist/');
 
-test('the pinned entry list has the 127 public entries of the package', () => {
-  assert.equal(fixture.entries.length, 127);
+test('the pinned entry list has the 129 public entries of the package', () => {
+  assert.equal(fixture.entries.length, 129);
   assert.ok(entries.has('Canvas') && entries.has('hooks/useMediaQuery') && entries.has('Table/cells/TimeCell'));
 });
 
 test('SKILL.md page index lists every mirrored page once, and nothing else', () => {
   const index = parseSkillIndex(skill);
   const pages = localPages(DOCS_DIR);
-  assert.equal(pages.length, 72, 'mirror should hold 72 pages');
+  assert.equal(pages.length, 74, 'mirror should hold 74 pages');
   const { missing, extra } = compareSets(pages, index);
   assert.deepEqual(missing, [], `pages missing from the index: ${missing.join(', ')}`);
   assert.deepEqual(extra, [], `index entries with no mirrored page: ${extra.join(', ')}`);
@@ -48,7 +48,7 @@ test('each mirrored page is stored split at its props tables, and the parts join
     withProps += 1;
     assert.ok(readFileSync(join(DOCS_DIR, `${path}.props.md`), 'utf8').startsWith('## Props\n'), `${path}.props.md does not start with "## Props"`);
   }
-  assert.equal(withProps, 66, 'pages with props tables');
+  assert.equal(withProps, 68, 'pages with props tables');
 });
 
 test('every datocms-react-ui import path resolves to a public entry', () => {
@@ -105,7 +105,7 @@ test('every datocms-react-ui import in the datocms-plugin skill resolves to a pu
 });
 
 test('no code example in any skill imports from the datocms-react-ui root', () => {
-  // datocms-react-ui 4 has no root entry: `from 'datocms-react-ui'` fails to resolve.
+  // datocms-react-ui 3.1 has no root entry: `from 'datocms-react-ui'` fails to resolve.
   const rootImport = /(?:from\s+|import\s*\(\s*|require\(\s*)['"]datocms-react-ui['"]/;
   for (const file of markdownUnder(SKILLS_ROOT)) {
     if (file.startsWith(DOCS_DIR)) continue;

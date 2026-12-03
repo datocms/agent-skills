@@ -11,6 +11,7 @@
 | `hint` (variant) | `Message` | No | | A short help under the input. A string is plain text. For markup, give `{ html }`: this HTML is not sanitized, so give only HTML that you trust. A screen reader reads it as the description of the input. |
 | `docs` (variant) | `{ label: Message; to: string }` | No | | A link to the docs, under the hint. `label` is the text of the link and `to` is the URL. |
 | `error` (variant) | `Message` | No | | The error of the value. The field shows it under the input, and the input gets `aria-invalid` and the error as its description. Without it, the value is valid. |
+| `status` (variant) | `FieldWrapperStatus` | No | | A note about a valid value, in the place of the hint (the link to the docs stays). It has the icon and the color of its tone, and a screen reader reads it when it changes. It does not make the value invalid. An error hides it. |
 | `container` (variant) | `{ id?: string; className?: string; trailing?: ReactNode; }` | No | | The attributes of the container of the field, for the layout of the page: an `id` to scroll to, a class, and content after the hint. |
 | `children` (variant) | `ReactNode` | No | | The input. It must call `useFieldInput`: all the inputs of the package do. |
 
@@ -36,6 +37,29 @@ export type FieldWrapperLabelExtras = {
   renderDropdown?: () => ReactNode;
   /** Renders extra content in the label. See `Label`. */
   renderInfo?: () => ReactNode;
+};
+```
+
+`FieldWrapperStatus` — A note about the value that is not an error: the value is valid and the form saves it, but the user must know something about it.
+
+```ts
+export type FieldWrapperStatus = {
+  /** `warning`: the value works, but it has a problem */
+  tone: 'warning';
+  /** The text of the note */
+  message: Message;
+  /**
+   * A fix for the problem, as a neutral `Pill` at the end of the line. `lead` is a
+   * short text before the chip (for example "Try"). `swatch` is a CSS color
+   * that shows in the pill before the label (for example the color that the
+   * fix gives).
+   */
+  action?: {
+    lead?: Message;
+    label: Message;
+    swatch?: string;
+    onClick: () => void;
+  };
 };
 ```
 

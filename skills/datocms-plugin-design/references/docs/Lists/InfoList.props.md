@@ -33,6 +33,15 @@
 | - | - | - | - | - |
 | `label` | `Message` | Yes | | The value, for example the collection of an asset |
 
+### InfoList.Value.Button
+
+| Prop | Type | Required | Default | Description |
+| - | - | - | - | - |
+| `label` | `Message` | Yes | | The value, for example the name of a plan |
+| `icon` | `SvgIcon` | Yes | | The icon after the value. It says what the click does. |
+| `tooltip` | `TextMessage` | Yes | | What the click does, for example "Details of the plan". It shows in a tooltip on hover and on keyboard focus. |
+| `onClick` | `(event: MouseEvent<HTMLButtonElement>) => unknown` | Yes | | |
+
 ### InfoList.User
 
 | Prop | Type | Required | Default | Description |
@@ -52,10 +61,10 @@ export type InfoListUserData = AvatarIdentity;
 
 | Prop | Type | Required | Default | Description |
 | - | - | - | - | - |
-| `imageUrl` (variant) | `string \| null` | No | | The URL of the image. When it is missing or when it does not load, the avatar shows the initials of the name. |
-| `gravatar` (variant) | `true` | No | | Shows the Gravatar image of the email, with two image pixels for each CSS pixel. When the email has no Gravatar image or when there is no email, the avatar shows the initials of the name. |
-| `name` | `string \| null \| undefined` | Yes | | The name of the person, for example "Jane Doe". It gives the initials. |
-| `email` | `string \| null` | No | | Picks the color of the initials. Falls back to the name when missing. |
+| `imageUrl` (variant) | `string \| null` | No | | The URL of the image. When it is missing or when it does not load, the avatar shows a face. |
+| `gravatar` (variant) | `true` | No | | Shows the Gravatar image of the email, with two image pixels for each CSS pixel. When the email has no Gravatar image or when there is no email, the avatar shows a face. |
+| `name` | `string \| null \| undefined` | Yes | | The name of the person, for example "Jane Doe". The screen readers read it when the avatar is `labelled`. |
+| `email` | `string \| null` | No | | Picks the face and its color, thus they do not change when the name changes. Falls back to the name when missing. |
 
 ### InfoList.User.Trigger
 

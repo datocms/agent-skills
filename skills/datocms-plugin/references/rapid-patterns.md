@@ -44,7 +44,7 @@ See `upload-sidebars.md` and `modals.md`.
 
 ## Restraint in plugin UI
 
-Start with existing `datocms-react-ui` 4 components and the target plugin's current layout; component choice and look: [datocms-plugin-design](../../datocms-plugin-design/SKILL.md).
+Start with existing `datocms-react-ui` 3.1 components and the target plugin's current layout; component choice and look: [datocms-plugin-design](../../datocms-plugin-design/SKILL.md).
 
 - Add local components only for thin composition.
 - Introduce heavier custom UI only for tool-like interactions such as visual pickers, canvas tools, media grids, or drag/drop.

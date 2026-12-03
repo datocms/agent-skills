@@ -5,7 +5,7 @@ description: >-
   project whose package.json (read it first) lists `datocms-plugin-sdk`, even
   when the request never mentions DatoCMS or is a small tweak: a config screen,
   field editor or addon, sidebar or sidebar panel, custom page, modal,
-  inspector, outlet or asset source. Built with datocms-react-ui 4 by the rules
+  inspector, outlet or asset source. Built with datocms-react-ui 3.1 by the rules
   of react-ui.datocms.com. Use for a new surface (with `datocms-plugin`),
   restyling to look native, UI review, choosing components (Canvas, Page, Pane,
   Toolbar, FieldWrapper, Table, Dropdown, BlankSlate, Modal), colour tokens,
@@ -16,7 +16,7 @@ description: >-
 
 # DatoCMS plugin design
 
-datocms-react-ui 4 ships the dashboard's own components. Each component's rules, examples and props live in its docs page (all 72 bundled verbatim, props tables in a file of their own); this file holds setup, cross-cutting rules, frame facts no page states, and the page index. Open only the pages you need.
+datocms-react-ui 3.1 ships the dashboard's own components. Each component's rules, examples and props live in its docs page (all 74 bundled verbatim, props tables in a file of their own); this file holds setup, cross-cutting rules, frame facts no page states, and the page index. Open only the pages you need.
 
 | File | Read when |
 | - | - |
@@ -24,14 +24,14 @@ datocms-react-ui 4 ships the dashboard's own components. Each component's rules,
 | `references/docs/` + index path + `.props.md` | A prop's name, type, default or variant group that the page's examples do not show |
 | `references/surfaces/` + recipe name below + `.md` | Building a surface: host chrome, TSX skeleton, mistakes. Only the one being built |
 | `references/surfaces.md` | Frame mechanics: auto-resizer, `initialHeight`, padding, layers, third-party widgets |
-| `references/upgrade-from-2.md` | Code imports the `datocms-react-ui` root, uses `TextField`/`ButtonLink`/`--accent-color`, or pins 3.x |
+| `references/upgrade-from-2.md` | Code imports the `datocms-react-ui` root, uses `TextField`/`ButtonLink`/`--accent-color`, or pins `4.0.0-next.*` or a 3.x prerelease below 3.1.0-next.12 |
 | `references/review-checklist.md` | UI written; run before calling it done |
 
 SDK wiring (hooks, `connect`, ctx data, scaffolding): `../datocms-plugin/SKILL.md`.
 
 ## Setup contract
 
-- **Version.** A bare install gets 2.x (`latest`, different API); `next` is the parallel 3.x line. If `npm view datocms-react-ui version` is below 4, install the exact prerelease: `npm install datocms-react-ui@4.0.0-next.8` (npm prints a deprecation notice pointing to 3.x: expected, keep the pin); from 4 on, `latest` is fine. An existing 2.x/3.x pin = upgrade (`references/upgrade-from-2.md`).
+- **Version.** A bare install gets 2.x (`latest`, different API). If `npm view datocms-react-ui version` is below 3.1.0, install the prerelease exactly: `npm install --save-exact datocms-react-ui@next` (3.1.0-next.12 or later); from 3.1.0 on, `^3.1.0`. Never `4.0.0-next.*`: mis-numbered 3.1 prereleases, deprecated. An existing 2.x, `4.0.0-next.*` or older 3.x prerelease pin = upgrade (`references/upgrade-from-2.md`).
 - **Peers:** `react`, `react-dom` `^18 || ^19`; `datocms-plugin-sdk` `^2.2.7 || ^3.0.0-next.0` (no `overrides` needed).
 - **CSS:** `import 'datocms-react-ui/styles.css';` once, in the entry file; the only stylesheet.
 - **Imports:** one path per entry, no root import (`from 'datocms-react-ui'` fails): `import Button from 'datocms-react-ui/Button'`, `import { Page } from 'datocms-react-ui/Page'` (also named-only: `Dropdown`, `Table`, `Tabs`, `ListDetail`, `Actions`, `Chevron`, `DateSettings`, `EditorToolbar`, `Message`, `SidebarTree`, `UsageMeter`, `ValidityTriangles`, `dnd`, `hooks/*`, `utils/*`). Copy the import line from the page. Never import `react-ui/*`, `internal/*`, `ui-public/*`: private build paths.
@@ -46,7 +46,7 @@ SDK wiring (hooks, `connect`, ctx data, scaffolding): `../datocms-plugin/SKILL.m
 - **Sizes: `:root` variables only** (`Foundations/CssVariables`): `--spacing-s…xxxl`, `--font-size-xs|m|l|xl|xxl|xxxl`, `--font-weight-regular|strong`, `--radius-xs|s|m|full`, `--base-font-family`. 2.x names (`--spacing-xs`, `--font-size-s`, `--border-color`, `--accent-color`) are gone and resolve to nothing. Read component variables (`--SidebarPanel-inset`); set one only where its page says so.
 - **Size comes from the place** (`Actions/Button`): `small` by default, `milli` in a toolbar, `micro` in `Page.Group` actions; no `size`/`expand` to enlarge or stretch a button, config screens included. Icon-only: `iconOnly` with `icon`, `tone="ghost" size="micro"`, named by `label` (without `iconOnly` the label shows next to the icon). Never size icons.
 - **One primary per place** (Save); others `soft`, row actions `ghost`. Destructive: last, after `Dropdown.Separator`, `alert`/`ghost-alert`, confirmed via `ctx.openConfirm`.
-- **Every input in a `FieldWrapper`** (`Forms/FieldWrapper`): label, hint, error, ids/ARIA. Inputs are controlled: `onChange` gets the value, not an event; text is `string | null`; `SelectInput` value is the option's `value` string. `SwitchInput` names itself (`label`), its `FieldWrapper` takes none. Radios for 2–5 options, `SelectInput` beyond.
+- **Every input in a `FieldWrapper`** (`Forms/FieldWrapper`): label, hint, error, ids/ARIA; a valid value the user must notice (hard-to-read color) → `status`, not `error`. Inputs are controlled: `onChange` gets the value, not an event; text is `string | null`; `SelectInput` value is the option's `value` string. `SwitchInput` names itself (`label`), its `FieldWrapper` takes none. Radios for 2–5 options, `SelectInput` beyond.
 - **Landmarks and headings** (`Layout/Landmarks`): `Main`, `Nav`, `Aside`, `Search`, `Heading`, never raw `<main>`, `<h1>`–`<h6>`, `<section>`; levels explicit, never skipped; headings only inside `Main` or a dialog.
 - **The host draws notices and dialogs:** `ctx.notice`, `ctx.alert`, `ctx.customToast`, `ctx.openConfirm`, `ctx.openModal`; an in-frame toast or `Modal` covers only the frame. Never `await` `ctx.notice`/`ctx.alert`: the promise settles only when the toast closes (the Canvas page's example awaits it).
 - **States:** spinner only before first load; empty section → `BlankSlate`; empty field or list in a form → `EmptySlot`; failed → `BlankSlate` `error`; no filter results ≠ empty; disabled says why (`disabled={{ reason }}`); hide what does not apply.
@@ -127,10 +127,12 @@ Path, entries, when. File: `references/docs/` + path + `.md` (rules, do/don't, e
 - `Forms/Form` Label, FieldHint — input contract, field spacing, side-by-side fields.
 - `Forms/FieldWrapper` FieldWrapper — label, error, hint of one input; custom inputs.
 - `Forms/ChoiceInputs` SwitchInput, SwitchList, RadioGroupInput — toggles, few options.
+- `Forms/ColorInput` ColorInput — color value, `{ red, green, blue, alpha }` like a color field.
 - `Forms/DateInputs` DateInput, DateTimeInput, DateTimeRangeInput — dates and ranges.
 - `Forms/FilterBuilder` FilterBuilder — field/operator/value conditions.
 - `Forms/InputGroup` InputGroup — text before or after an input.
 - `Forms/ListInputs` TableList, KeyValueList — rows of values, key/value pairs.
+- `Forms/RangeInput` RangeInput — slider for a number between `min` and `max`.
 - `Forms/SelectInput` SelectInput — pick from 5+ options; multiple, creatable, async.
 - `Forms/TextInputs` StringInput, TextareaInput, NumberInput, PasswordInput, DebouncedTextInput, AutosizeInput — text and numbers.
 
@@ -155,7 +157,7 @@ Path, entries, when. File: `references/docs/` + path + `.md` (rules, do/don't, e
 **Content**
 
 - `Content/ApiKey` ApiKey — API key next to a name.
-- `Content/Avatar` Avatar, InitialsAvatar, IconAvatar — picture of a person or thing.
+- `Content/Avatar` Avatar, InitialsAvatar, IconAvatar — picture of a person (`Avatar` with `name`, `email`) or thing.
 - `Content/CodeSnippet` CodeSnippet — code with copy button.
 - `Content/CopyableValues` CopyableId, CopyableValue, CopyButton, IdText — copy an ID or value.
 - `Content/EnvironmentPill` EnvironmentPill — primary or sandbox.

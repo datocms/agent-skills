@@ -4,10 +4,10 @@
 
 | Prop | Type | Required | Default | Description |
 | - | - | - | - | - |
-| `imageUrl` (variant) | `string \| null` | No | | The URL of the image. When it is missing or when it does not load, the avatar shows the initials of the name. |
-| `gravatar` (variant) | `true` | No | | Shows the Gravatar image of the email, with two image pixels for each CSS pixel. When the email has no Gravatar image or when there is no email, the avatar shows the initials of the name. |
-| `name` | `string \| null \| undefined` | Yes | | The name of the person, for example "Jane Doe". It gives the initials. |
-| `email` | `string \| null` | No | | Picks the color of the initials. Falls back to the name when missing. |
+| `imageUrl` (variant) | `string \| null` | No | | The URL of the image. When it is missing or when it does not load, the avatar shows a face. |
+| `gravatar` (variant) | `true` | No | | Shows the Gravatar image of the email, with two image pixels for each CSS pixel. When the email has no Gravatar image or when there is no email, the avatar shows a face. |
+| `name` | `string \| null \| undefined` | Yes | | The name of the person, for example "Jane Doe". The screen readers read it when the avatar is `labelled`. |
+| `email` | `string \| null` | No | | Picks the face and its color, thus they do not change when the name changes. Falls back to the name when missing. |
 | `size` | `AvatarSize` | No | `"regular"` | |
 | `active` | `boolean` | No | `false` | Shows a highlight around the avatar, for example for the user that edits |
 | `labelled` | `boolean` | No | `false` | Gives the name to the screen readers. Use it only when no text near the avatar has the name, for example in a stack of avatars. Without it, the screen readers do not read the avatar. |
@@ -24,8 +24,8 @@ export type AvatarSize = 'small' | 'regular' | 'large' | 'xlarge';
 
 | Prop | Type | Required | Default | Description |
 | - | - | - | - | - |
-| `name` | `string \| null \| undefined` | Yes | | The name that gives the initials, for example "Jane Doe" shows "JD" |
-| `size` | `number` | Yes | | Rendered size in pixels: smaller avatars need relatively larger text. |
+| `name` | `string \| null \| undefined` | Yes | | The name that gives the initials, for example "Jane Doe" shows "JD". It also gives the hue and the pattern under the initials. |
+| `size` | `number` | Yes | | The side in pixels. Give the size that the avatar has on the page: the pattern has cells of whole pixels. Smaller avatars get relatively larger text. |
 | `surface` | `InitialsAvatarSurface` | No | `a hue from the name` | |
 | `labelled` | `boolean` | No | `false` | Gives the name to the screen readers. Use it only when no text near the avatar has the name, for example in a stack of avatars. Without it, the screen readers do not read the avatar. |
 
@@ -35,8 +35,6 @@ export type AvatarSize = 'small' | 'regular' | 'large' | 'xlarge';
 
 ```ts
 export type InitialsAvatarSurface =
-  /** One of eight hues, picked from the seed (for example an email) */
-  | { seed: string }
   /**
    * A "#rrggbb" color from the data (for example, the dominant color of the
    * cover of a plugin). The ink is white or dark: the one with more contrast

@@ -76,7 +76,7 @@ For complex configuration screens, use `react-final-form` when you need validati
 }
 ```
 
-`datocms-react-ui` 4 has no `Form` component: the form is a plain `<form>`, and each field is a `FieldWrapper` around a controlled input. Alias `react-final-form`'s `Form` (`Form as FinalForm`) so it does not read like a UI component. Full shell, layout rules and mistakes: [config screen in datocms-plugin-design](../../datocms-plugin-design/references/surfaces/config-screen.md).
+`datocms-react-ui` 3.1 has no `Form` component: the form is a plain `<form>`, and each field is a `FieldWrapper` around a controlled input. Alias `react-final-form`'s `Form` (`Form as FinalForm`) so it does not read like a UI component. Full shell, layout rules and mistakes: [config screen in datocms-plugin-design](../../datocms-plugin-design/references/surfaces/config-screen.md).
 
 ### Complete Config Screen Example
 

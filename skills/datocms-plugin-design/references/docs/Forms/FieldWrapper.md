@@ -13,7 +13,10 @@ the error as its description, `aria-invalid` when there is an error, and
 the field, so you give them to no one. The input keeps its own props:
 `value`, `onChange`, `onBlur`, `disabled`, `placeholder`.
 
-The error shows when the title is empty. Clear the input to see it.
+## Label, hint, status and error
+
+The error shows when the title is empty. Clear the input to see it. The
+slug has a status: the value is valid, but the URL gets capital letters.
 
 ```tsx
 import FieldWrapper from 'datocms-react-ui/FieldWrapper';
@@ -23,10 +26,21 @@ import React, { useState } from 'react';
 
 const MAX_LENGTH = 160;
 
-export default function LabelHintError() {
+// The slug that the URL gets: lowercase letters, digits and dashes
+function toSlug(text: string) {
+  return text
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
+export default function LabelHintStatusError() {
   const [title, setTitle] = useState<string | null>('Summer sale');
   const [description, setDescription] = useState<string | null>('');
+  const [slug, setSlug] = useState<string | null>('Summer Sale');
   const length = description?.length ?? 0;
+  const cleanSlug = toSlug(slug ?? '');
 
   return (
     <>
@@ -53,6 +67,26 @@ export default function LabelHintError() {
           onChange={setDescription}
         />
       </FieldWrapper>
+      <FieldWrapper
+        label="Slug"
+        hint="The last part of the URL of the page"
+        error={slug ? undefined : 'Enter a slug'}
+        status={
+          slug && slug !== cleanSlug
+            ? {
+                tone: 'warning',
+                message: 'The URL gets capital letters or spaces.',
+                action: {
+                  lead: 'Try',
+                  label: cleanSlug,
+                  onClick: () => setSlug(cleanSlug),
+                },
+              }
+            : undefined
+        }
+      >
+        <StringInput value={slug} onChange={setSlug} />
+      </FieldWrapper>
     </>
   );
 }
@@ -66,6 +100,15 @@ export default function LabelHintError() {
   field shows it under the input, and a screen reader reads it when it
   shows. Give the error as a prop, because an error that you draw yourself
   does not reach the input.
+- `status` is a note about a value that is valid: the form saves it, but
+  the user must know something about it (for example, a color that is hard
+  to read). It shows in the place of the hint, with the icon and the color
+  of its `tone`, and the link of `docs` stays under it. The input gets it as
+  its description, but not `aria-invalid`. An error hides it.
+- `status.action` is a fix: a [`Pill`](https://react-ui.datocms.com/Content/Pill.md) at the end of the line, after a short
+  `lead` ("Try"). `swatch` shows a color in the pill. Give an action only
+  when it gives a value that the input does not show: a value that you
+  calculate, not an option of the input.
 - `required` adds an asterisk and `aria-required`. `labelExtras.optional`
   adds "(optional)" when most of the fields are required. A field cannot be
   `required` and optional.
@@ -79,6 +122,14 @@ export default function LabelHintError() {
 **Don’t:** Do not draw the error under the field yourself: the input does not get the invalid state, and a screen reader does not read it.
 
 `</FieldWrapper>{error && <p>{error}</p>}`
+
+**Do:** Give a status when the value is valid but has a problem. Its action gives a value that the user cannot see in the input.
+
+`status={{ tone: 'warning', message, action: { lead: 'Try', label: cleanSlug, onClick } }}`
+
+**Don’t:** Do not give an action that picks an option of the input: the input is just above the status, and the user picks the option there.
+
+`action: { label: 'Use the default preset', onClick: () => setPreset('default') }`
 
 ## Switches
 

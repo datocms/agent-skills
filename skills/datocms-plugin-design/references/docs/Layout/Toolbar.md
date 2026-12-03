@@ -403,17 +403,31 @@ page is [`Pane.FormHeader`](https://react-ui.datocms.com/Layout/Pane.md).
 
 ## Filter
 
-The filter of a list hides behind the magnifier: `Toolbar.FilterToggle`, on
-the right end, before the button. `useFilterToolbar` keeps the state: the
+The filter of a list hides behind the magnifier (`Toolbar.FilterToggle`, on
+the right end, before the button), unless the filter is the primary task of
+the list: see below. `useFilterToolbar` keeps the state: the
 filter shows when the user opens it or when it has a value.
 
 The close of a filtered list clears the filter, and the next open puts it
 back. Return a function from `onClear` that restores the filter. The hook
 keeps it only while the list is mounted.
 
-Give `onOpen` of `useFilterToolbar` to the toggle. Then `F` and `/` open the
+Give `onOpen` of `useFilterToolbar` to the toggle. Then `F` opens the
 filter while the pointer or the focus is in the [`Pane`](https://react-ui.datocms.com/Layout/Pane.md) (in all the split, for
 the side list of a split), and the tooltip shows the keys.
+
+A list where the filter is the primary task (the records table of a model,
+the Media Area) always shows its filter on a screen that is tall and wide,
+with no toggle. Call `useFilterAction` with `onOpen` of `useFilterToolbar`,
+in a component inside the [`Pane`](https://react-ui.datocms.com/Layout/Pane.md): it registers `F` without the toggle, and
+the key moves the focus to the first field of the filter. Do not give
+`onClose` to the toolbar of the filter: Escape must not close a filter that
+always shows. Without `onClose`, Escape in a text field of the toolbar only
+takes the focus out of the field. On a narrow or short screen the filter takes too much space:
+keep the toggle there, start with the filter closed (`defaultOpen: false`),
+and give `useFilterAction` `undefined`, because the toggle registers the key
+itself. The size of the screen can change while the list shows: show the
+filter when the toggle is not there, whatever `open` says.
 
 A search or a filter form in a toolbar is a [`Toolbar.Search`](https://react-ui.datocms.com/Layout/Landmarks.md), or a
 `Toolbar.FilterInput` for the text filter of a list. The filter takes its

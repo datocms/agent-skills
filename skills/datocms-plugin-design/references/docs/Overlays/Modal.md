@@ -236,6 +236,13 @@ export default function Widths() {
 }
 ```
 
+## Backdrop
+
+The backdrop blurs and dims the page, so the user looks at the dialog. Give
+`backdrop="dim"` to a dialog that acts on the page under it, like the command
+palette: the page stays sharp and only a little darker, so the user still
+reads it. A form keeps the blur.
+
 ## FullscreenModal
 
 A `FullscreenModal` covers almost all the screen. It has no header: the

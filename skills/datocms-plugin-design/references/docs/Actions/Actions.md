@@ -433,7 +433,7 @@ that stays in the page while it closes (an animation) gives
 
 ## The command palette
 
-A command palette lists the actions that work now and runs them. Four props
+A command palette lists the actions that work now and runs them. Five props
 of an action change how the palette shows it.
 
 | Prop | Effect |
@@ -441,6 +441,7 @@ of an action change how the palette shows it.
 | `icon` | The icon of the row. An action with no icon shows the `icon` of its group. Give an icon to the group, and to an action whose menu row has an icon of its own. |
 | `parent` | The group of the page or of the action in the navigation of DatoCMS, for example "Usage" for "By project". The row of the palette and of the list of the shortcuts shows it muted before the name, and the search finds the action with it. Give it when the name is not clear without its menu group. |
 | `keywords` | More words that find the action in the search. |
+| `target` | The entity that the action changes, for example the open record: an `id` and a `label`. The palette lists the actions of the most specific target first, with the label as their heading. Give the same `id` to all the actions of the entity. |
 | `palette` | `'listed'` (the default): the action shows in the list and in the search. `'searchOnly'`: the action shows only when the search finds it. Use it for a long list, for example the settings pages. `'hidden'`: the action does not show. Use it for a key that only makes sense as a key, for example Escape that closes a pane. |
 
 `useReadPaletteActions()` gives a function that reads the active actions,

@@ -1,12 +1,13 @@
 # Avatar
 
-The picture of a person or of a thing: an image, or the initials of a name or
-an icon on a rounded square.
+The picture of a person or of a thing: an image, or a drawing on a rounded
+square: a face of pixels for a person, the initials of a name or an icon for
+a thing.
 
 | Use | For |
 | - | - |
-| `Avatar` | A person. It shows the image and falls back to the initials. |
-| `InitialsAvatar` | An entity that has no image: an organization, a project, a plugin. |
+| `Avatar` | A person. It shows the image and falls back to a face of pixels. |
+| `InitialsAvatar` | An entity that has no image: an organization, a project, a plugin. Not a person. |
 | `IconAvatar` | An entity that has an icon and no image: an environment, a kind of field. |
 | [`FieldTypeAvatar`](https://react-ui.datocms.com/Content/FieldTypes.md) | The type of a field, with the icon and the colors of its group. |
 
@@ -19,8 +20,13 @@ the email and the image URL, and give them to the avatar.
 
 ## Person
 
-The email gives the color of the initials, so a person has the same color
-everywhere. Without the email, the name gives it.
+Without an image, the avatar shows a face of pixels, in one of eight hues.
+The large and the xlarge avatars have a faint mosaic under the face. The
+smaller avatars do not: many small faces in a table must stay calm. The face
+does not grow above 40px. The email picks the face and the hue, so a person has the
+same face everywhere, also after a change of name. Without the email, the
+name picks them. The face has no initials: two people with the same initials
+get two different faces.
 
 ```tsx
 import Avatar from 'datocms-react-ui/Avatar';
@@ -31,13 +37,20 @@ const PEOPLE = [
   { name: 'Julia Chen', email: 'julia@example.com' },
   { name: 'Ana Ortega', email: 'ana@example.com' },
   { name: 'Tom Baker', email: 'tom@example.com' },
+  { name: 'Priya Raman', email: 'priya@example.com' },
+  { name: 'Jonas Lindqvist', email: 'jonas@example.com' },
 ];
 
 export default function People() {
   return (
     <div style={{ display: 'flex', gap: 'var(--spacing-s)' }}>
       {PEOPLE.map((person) => (
-        <Avatar key={person.email} name={person.name} email={person.email} />
+        <Avatar
+          key={person.email}
+          name={person.name}
+          email={person.email}
+          size="large"
+        />
       ))}
     </div>
   );
@@ -82,11 +95,11 @@ export default function Sizes() {
 Give `imageUrl` for the image, or `gravatar` for the Gravatar image of the
 email (with two image pixels for each CSS pixel). Give one of the two, not
 both. When the image does not load, or when the email has no Gravatar image,
-the avatar shows the initials.
+the avatar shows the face.
 
-A name without a letter or a digit (an empty name, an emoji) gives no
-initials. The avatar then shows a person on a neutral surface. `active`
-shows a highlight, for example for the user that edits a record.
+Without an email and without a name, nothing tells one person from another:
+the avatar shows a person on a neutral surface. `active` shows a highlight,
+for example for the user that edits a record.
 
 ```tsx
 import Avatar from 'datocms-react-ui/Avatar';
@@ -127,17 +140,22 @@ export default function ImageAndActive() {
 
 ## Initials
 
-`InitialsAvatar` shows the initials of a name: the first letter of the first
-two words. `surface` gives the color of the square:
+`InitialsAvatar` shows the initials of the name of a thing: the first letter
+of the first two words. For a person, use `Avatar`. Under the initials, the
+name draws a faint pattern of pixels, on every surface, so two things with
+the same initials look different. `surface` gives the color of the square:
 
 - Without `surface`, the name picks one of eight hues.
-- `{ seed }` picks the hue from another value (`Avatar` gives the email, so a
-  person has the same color everywhere).
 - `{ color }` uses a color from the data, for example the dominant color of
   the cover of a plugin. The ink is white or dark, the one with more contrast.
 - `"muted"` gives a neutral surface.
 
-A name without a letter or a digit gives an empty square of the same color.
+A name without a letter or a digit gives the pattern without text. A square
+smaller than 24px has no pattern: the cells are too small to read.
+
+The pattern has cells of whole pixels, so its edges stay sharp. Give as
+`size` the side that the avatar has on the page: the drawing does not
+stretch to a larger box.
 
 The eight hues are the soft recipe of the field group chips: a pale surface
 and a saturated ink in light mode, a deep surface and a light ink in dark

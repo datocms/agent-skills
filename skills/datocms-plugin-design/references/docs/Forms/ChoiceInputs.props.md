@@ -12,6 +12,8 @@
 | Prop | Type | Required | Default | Description |
 | - | - | - | - | - |
 | `label` | `Message` | Yes | | The text next to the switch. It is the name of the switch, and a click on it flips the switch. An element shows as it is: it must be a `Label` that points to the `id` of the switch. Do not give a `label` to a `FieldWrapper` around the switch. |
+| `labelExtras` | `{ renderInfo?: () => ReactNode; }` | No | | The parts of the label that are not its text |
+| `tooltip` | `TextMessage \| null` | No | | A tooltip for the switch, for example the reason why it is disabled. In a `SwitchList`, it shows on the whole row. It is also a part of the description of the switch for a screen reader. |
 | `forcedOn` | `{ reason: Message; }` | No | | Another setting forces the value to true, for example a permission that a role gets from another role. An off switch then shows as on and faded, and the reason shows under it (in a `SwitchList`, before the switch). The screen reader reads the reason too. |
 | `aria-labelledby` | `string` | No | | The `id` of the text of the label. |
 | `aria-invalid` | `boolean` | No | | Set when the value has an error. A `FieldWrapper` gives it. |

@@ -76,7 +76,7 @@ dist/
   },
   "dependencies": {
     "datocms-plugin-sdk": "^2.5.0",
-    "datocms-react-ui": "4.0.0-next.8",
+    "datocms-react-ui": "3.1.0-next.12",
     "react": "^19.2.7",
     "react-dom": "^19.2.7"
   },
@@ -90,7 +90,7 @@ dist/
 }
 ```
 
-`datocms-react-ui` follows the exact-version rule: a bare `npm install datocms-react-ui` gets the 2.x line, a different API. If `npm view datocms-react-ui version` is below 4, pin the exact prerelease `4.0.0-next.8`; from 4 on, use `^4`. Its peers are React `^18 || ^19` and `datocms-plugin-sdk` `^2.2.7 || ^3.0.0-next.0`, so the 2.x `overrides` block is not needed. Entries resolve only through `exports`: keep `"moduleResolution": "bundler"` in both tsconfig files.
+`datocms-react-ui` follows the exact-version rule: a bare `npm install datocms-react-ui` gets the 2.x line, a different API. If `npm view datocms-react-ui version` is below 3.1.0, pin the exact prerelease from `npm install --save-exact datocms-react-ui@next` (3.1.0-next.12 or later; never `4.0.0-next.*`, mis-numbered and deprecated); from 3.1.0 on, use `^3.1.0`. Its peers are React `^18 || ^19` and `datocms-plugin-sdk` `^2.2.7 || ^3.0.0-next.0`, so the 2.x `overrides` block is not needed. Entries resolve only through `exports`: keep `"moduleResolution": "bundler"` in both tsconfig files.
 
 ### Optional Dependencies
 

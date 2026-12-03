@@ -8,7 +8,7 @@
 | `style` | `'short' \| 'full'` | No | | "short" is a lower bar (40px), for a second toolbar under the main one. "full" makes the first part fill the width. |
 | `borderBottom` | `boolean` | No | | A line below the toolbar, for a toolbar on top of a dialog or of tabs |
 | `fields` | `boolean` | No | | The toolbar holds fields (a filter form): its buttons have the height of the fields ("field" size), so their edges align |
-| `onClose` | `() => void` | No | | Closes the toolbar of a filter ("onClose" of useFilterToolbar). Escape in a text field of the toolbar calls it. |
+| `onClose` | `() => void` | No | | Closes the toolbar of a filter ("onClose" of useFilterToolbar). Escape in a text field of the toolbar calls it. Without it, Escape in a text field of a toolbar with `fields` only takes the focus out of the field. |
 | `className` | `string` | No | | Only for the placement of the toolbar (for example "Modal__header") |
 
 ### Toolbar.Title
@@ -46,6 +46,7 @@
 | - | - | - | - | - |
 | `children` | `ReactNode` | Yes | | The text that says what the page is for: two short sentences, plain text |
 | `docsUrl` | `string` | No | | The page of the documentation about the subject. A "Learn more" link to it comes after the text. |
+| `ariaLabel` | `TextMessage` | No | | The name of the "?" button, when the help is not about a page. The default is "About this page". |
 
 ### Toolbar.Subtitle
 
@@ -164,7 +165,7 @@ type ExtraAction = {
 | - | - | - | - | - |
 | `pressed` | `boolean` | Yes | | The filter is open ("open" of useFilterToolbar) |
 | `onClick` | `() => void` | Yes | | Opens or closes the filter ("onToggle" of useFilterToolbar) |
-| `onOpen` | `() => void` | No | | Opens the filter ("onOpen" of useFilterToolbar). `F` and `/` run it while the pointer or the focus is in the Pane, and the tooltip shows the keys. |
+| `onOpen` | `() => void` | No | | Opens the filter ("onOpen" of useFilterToolbar). `F` runs it while the pointer or the focus is in the Pane, and the tooltip shows the key. |
 
 ### Toolbar.FilterInput
 

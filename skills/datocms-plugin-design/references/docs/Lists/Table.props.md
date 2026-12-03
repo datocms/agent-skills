@@ -71,6 +71,7 @@ export type SortDirection = 'asc' | 'desc';
 | `truncate` | `boolean` | No | | The cell shows its content on one line, and a long text stops at the width of the column with an ellipsis. It overrides the `truncate` prop of the table (true by default). Set it to false for a cell with a layout of its own (images, lists, more lines). |
 | `minWidth` | `number` | No | | The smallest width of the column in pixels, with the padding of the cell. When the visible columns do not fit at their smallest width, the table hides the columns with the lowest `priority` (see fitTableLayout). |
 | `priority` | `number` | No | | On a narrow table, the columns with a lower priority go first (the default is 0). The first visible column always stays. |
+| `hidden` | `boolean` | No | | The table does not show the column, but the layout keeps its place and its width. Use it for a column that shows only in some conditions (a wide viewport, an open pane), so that the choices of the user stay. |
 | `renderCell` | `(row: R) => ReactNode` | No | | The content of the cell of this column for a row. A row with its own children does not use it. |
 
 ### Table.Header
@@ -226,13 +227,13 @@ The props of `Table.Row` without the drag and drop parts, and:
 | - | - | - | - | - |
 | `children` | `ReactNode` | No | | Cells instead of the cells of the columns. Use \<Table.Cell>. |
 | `row` | `R` | No | | The value that the `renderCell` of the columns get |
-| `dragging` | `boolean` | No | | The row shows the look of a row that the user drags |
-| `actions` | `readonly Action[]` | No | | The actions of the row (see `Actions`): their keys work while the pointer or the focus is in the row, and a menu in the row runs them. |
 | `selection` | `RowSelection` | No | | The state of the checkbox of the row, in a table with `checkboxes`. Without `to` and `onOpen`, a click on the row also calls `onSelect`. |
+| `dragging` | `boolean` | No | | The row shows the look of a row that the user drags |
 | `fetching` | `boolean` | No | | The row shows a loading line at its bottom |
 | `muted` | `boolean` | No | `false` | The text of the row is subtle and its images fade, but the user can still open it. Use it for an element that is off (for example a deactivated user), with a Pill that says it. |
 | `wrapperProps` | ``React.HTMLAttributes<HTMLDivElement> & Record<`data-${string}`, string>`` | No | | |
 | `rowRef` | `Ref<HTMLDivElement>` | No | | The element of the row, without the handle |
+| `actions` | `readonly Action[]` | No | | The actions of the row (see `Actions`): their keys work while the pointer or the focus is in the row, and a menu in the row runs them. |
 | `rowClassName` | `string` | No | | |
 | `firstCell` | `TableFirstCell` | No | | In a tree: the indentation of the row and the toggle of its child rows. In a `tree` table, the first cell keeps the space of the toggle also without it. |
 | `trailing` | `ReactNode` | No | | The controls of the row (for example an `Open` button and a menu), in the column at the end of the row (see `trailingWidth` of \<Table>). They show when the pointer is over the row or the focus is in it, and always on a device with no hover. A click in them never opens the row. |

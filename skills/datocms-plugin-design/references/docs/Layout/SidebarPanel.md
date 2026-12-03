@@ -117,6 +117,50 @@ Put `SidebarPanel.Blank` in the content when the panel has nothing to show.
 Put `SidebarPanel.Action` in the content for a small action of the panel, for
 example "New schedule". Its text is in line with the content.
 
+## Help
+
+A panel whose title does not say enough gets `help`: two short sentences
+that say what the panel is for, and `docsUrl` for a "Learn more" link. A "?"
+button shows after the title, and a click on it opens the text. It is the
+“?” of [`Toolbar.Help`](https://react-ui.datocms.com/Layout/Toolbar.md), so a page and a panel explain themselves in the same
+way.
+
+Do not write the sentence as a paragraph at the top of the content, and do
+not put it in a [`Callout`](https://react-ui.datocms.com/Feedback/Callout.md): a callout is for a message about the current
+data.
+
+```tsx
+import SidebarPanel from 'datocms-react-ui/SidebarPanel';
+import SwitchInput from 'datocms-react-ui/SwitchInput';
+import SwitchList from 'datocms-react-ui/SwitchList';
+import React, { useState } from 'react';
+
+export default function Help() {
+  const [starter, setStarter] = useState<boolean | null>(true);
+
+  return (
+    <div style={{ width: 320 }}>
+      <SidebarPanel
+        title="Private plans"
+        help={{
+          text: 'The plans that are not public. Turn on the plans that this client can choose.',
+          docsUrl: 'https://www.datocms.com/docs',
+        }}
+      >
+        <SwitchList>
+          <SwitchInput
+            label="Client Starter"
+            value={starter}
+            onChange={setStarter}
+          />
+        </SwitchList>
+      </SidebarPanel>
+      <SidebarPanel title="Details">No help here.</SidebarPanel>
+    </div>
+  );
+}
+```
+
 ## Content with its own inset
 
 Give `flush` when the content has its own inset, for example a [`NavList`](https://react-ui.datocms.com/Navigation/NavList.md). The

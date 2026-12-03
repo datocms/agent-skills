@@ -277,6 +277,11 @@ On a small viewport, the table shows only the columns that fit at their
 first, and the first column always stays. The stored layout does not
 change.
 
+To hide a column on a condition of your own (a viewport width, an open
+pane), set `hidden` on the column. Do not take it out of `columns`: with
+`hidden`, the layout keeps the place and the width of the column, and the
+column comes back as the user left it.
+
 ## Rows that open
 
 With `onOpen`, a click on the row, Enter or Space opens it, for example in

@@ -362,8 +362,11 @@ navigation of [`Canvas`](https://react-ui.datocms.com/Plugin/Canvas.md)). Withou
   email), and an image (an avatar).
 - The `children` are [`SidebarPanel`](https://react-ui.datocms.com/Layout/SidebarPanel.md)s with an [`InfoList`](https://react-ui.datocms.com/Lists/InfoList.md): one row for each
   fact. A value that the user changes is a row with a [`TextualTrigger`](https://react-ui.datocms.com/Actions/DropdownTriggers.md) menu
-  (the role of a member). The panel is narrow, so do not put a form or a
-  [`SettingsList`](https://react-ui.datocms.com/Lists/SettingsList.md) in it.
+  (the role of a member). A set of things that the user turns on and off
+  one at a time (the special plans of a client) is a [`SwitchList`](https://react-ui.datocms.com/Forms/ChoiceInputs.md) of bare
+  rows in its own [`SidebarPanel`](https://react-ui.datocms.com/Layout/SidebarPanel.md). A row that opens more details has a ghost
+  info button at its end, next to the value or the switch. The panel is narrow, so do not put a form
+  or a [`SettingsList`](https://react-ui.datocms.com/Lists/SettingsList.md) in it.
 - `actions` are the options of the “⋮”: only the actions that the user can
   do, with the destructive one last, red, after a separator.
 - `toolbarAction` is the main action, a primary `milli` button at the end
@@ -392,6 +395,11 @@ another.
   the columns on the right, so put the columns that the user reads to
   choose a row on the left. There is no blank slate, because no space
   waits for the panel.
+
+Use `over` also when a click on a row does not open the panel, because
+the row has a more frequent action (the projects of the dashboard: a click
+enters the project, and a button of the row opens the panel). The blank
+slate of `beside` tells the user to click a row.
 
 The members example at the top of this page uses `beside`: its table has
 three short columns.

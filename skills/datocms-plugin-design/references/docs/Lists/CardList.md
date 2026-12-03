@@ -257,7 +257,9 @@ In a list that the user only reads (the limits of a plan), the actions are
 the only way to go further. `actionsVisibility="always"` shows them on all
 the items. The row under the pointer gets the hover surface, so the eye
 follows a row to its value at the end. Do not override the opacity of the
-actions in your CSS.
+actions in your CSS. An item in a [`HoverCard`](https://react-ui.datocms.com/Overlays/Tooltip.md) keeps the hover surface while
+its card is open, thus the row of the card shows also when the pointer is in
+the card.
 
 ```tsx
 import CardList from 'datocms-react-ui/CardList';

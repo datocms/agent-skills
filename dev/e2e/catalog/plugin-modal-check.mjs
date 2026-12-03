@@ -187,7 +187,7 @@ export async function checkPlugin(workspace, output) {
       "latest host values are used and an empty confirmed title is not mistaken for cancellation",
     );
     await page.evaluate(() => window.update({ isSubmitting: true }));
-    // datocms-react-ui 4: `disabled` is native; `disabled={{ reason }}` keeps the button focusable with aria-disabled.
+    // datocms-react-ui 3.1: `disabled` is native; `disabled={{ reason }}` keeps the button focusable with aria-disabled.
     await page.waitForFunction(() => {
       const button = document.querySelector("#sidebar").contentDocument.querySelector("button");
       return button?.disabled === true || button?.getAttribute("aria-disabled") === "true";

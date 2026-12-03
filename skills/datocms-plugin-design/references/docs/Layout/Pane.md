@@ -239,12 +239,12 @@ presets. Give `filter` to `Pane.Header` and `presets` to
   filter narrows inside the active preset.
 - `filteredItems` are the items to show. When `hasNoResults` is true, show
   `Pane.FilterBlankSlate` instead of the list.
-- `F` or `/` opens the filter and moves the focus to it, while the pointer
-  or the focus is in the pane, so two lists on one page do not share the
-  keys. When the pane is the side list of a [`SplitPane`](https://react-ui.datocms.com/Layout/SplitPane.md) or of a
-  [`ListDetail.Split`](https://react-ui.datocms.com/Patterns/ListAndDetail.md), the keys work in all the split: over the detail, the
-  form or the blank slate, the keys filter the list. A nested split or pane
-  keeps its own keys.
+- `F` opens the filter and moves the focus to it, while the pointer or the
+  focus is in the pane, so two lists on one page do not share the key. `/`
+  is not a key of the filter: it is the search of the app. When the pane is the side list of a [`SplitPane`](https://react-ui.datocms.com/Layout/SplitPane.md) or of a
+  [`ListDetail.Split`](https://react-ui.datocms.com/Patterns/ListAndDetail.md), the key works in all the split: over the detail, the
+  form or the blank slate, the key filters the list. A nested split or pane
+  keeps its own key.
 
 For other keys of a list (the selection, for example), give
 `usePaneRegion()` to `useRegisterActions` in a part of the pane: the keys

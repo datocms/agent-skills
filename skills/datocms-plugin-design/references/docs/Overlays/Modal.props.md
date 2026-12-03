@@ -11,6 +11,7 @@
 | `freeContent` | `boolean` | No | `false` | Gives the content of the dialog no wrapper. Use it with `Modal.Body` and `Modal.Footer`: they are the children, for example in a form. |
 | `closeButton` | `boolean` | No | `true` | `false`: the dialog has no cross. Escape and a click out of the panel close it. For a dialog whose field keeps the focus, for example the command palette. |
 | `width` | `ModalWidth \| number` | No | `"s"` | The maximum width: "s" (600px), "m" (700px), "l" (900px) or "xl" (1010px). A number of pixels is only for a plugin that gives the width of its dialog. |
+| `backdrop` | `ModalBackdrop` | No | `"blur"` | How the backdrop covers the page. `"blur"` blurs and dims the page. `"dim"` only dims it a little, so the user still reads the page. Use it for a dialog that acts on the page under it, for example the command palette. |
 
 ### Modal.Body and Modal.Footer
 

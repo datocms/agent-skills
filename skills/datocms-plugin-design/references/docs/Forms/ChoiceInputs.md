@@ -22,6 +22,20 @@ other input. The field gives the space between the fields, and draws the
 `hint`, the `error` and the reason of `forcedOn` under the label of the
 switch.
 
+For a control that goes with the setting, for example a button that opens
+its details, give `labelExtras={{ renderInfo }}`. The control goes at the
+end of the label, before the switch in a `SwitchList`. A click on it does
+not flip the switch, and the switch takes its name only from the text. Do
+not put the control in the `hint`: a screen reader reads the hint as the
+description of the switch.
+
+A disabled switch that must say why gets a `tooltip` with the reason, for
+example a permission that the user does not have. In a `SwitchList`, the
+tooltip shows on the whole row. A disabled switch takes no focus, so the
+text is also in the description of the switch for a screen reader. Use
+`readOnly` only for a value that the user reads in a form that is all
+read-only: a read-only switch keeps the colors of a normal switch.
+
 ```tsx
 import FieldWrapper from 'datocms-react-ui/FieldWrapper';
 import SwitchInput from 'datocms-react-ui/SwitchInput';
@@ -82,7 +96,9 @@ Put a list of related switches, for example the permissions of a role, in a
 `SwitchList`. Each `SwitchInput` in it is an inset row: the label on the
 left, the switch on the right, and a box that shows on hover. The switches
 are in one column, where the eye finds them, and a click anywhere in the row
-changes the switch. Put one list in a [`Page.Group`](https://react-ui.datocms.com/Layout/Page.md) for each topic.
+changes the switch. Put one list in a [`Page.Group`](https://react-ui.datocms.com/Layout/Page.md) for each topic. In a
+detail panel, put it in a [`SidebarPanel`](https://react-ui.datocms.com/Layout/SidebarPanel.md), with no hints: the panel is
+narrow.
 
 In a row, the reason of `forcedOn` is on the left of the switch. When the
 label and the reason do not fit on one line of the row, the reason goes under

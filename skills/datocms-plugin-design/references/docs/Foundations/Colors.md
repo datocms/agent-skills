@@ -1,7 +1,7 @@
 # Color tokens
 
 Components use only the **semantic tokens** of this page. Never use the
-primitive ramps (`--wash-*`, `--pigment-*`, `--red-*`...) or a hex value in a
+primitive ramps (`--red-*`, `--green-*`...) or a hex value in a
 component. Each token has a light and a dark value: use the toggle in the sidebar
 to see the dark values. This page is the only source of the grammar and of
 the meaning of each token. The samples at the end of the page show each
@@ -155,10 +155,12 @@ blur by hand with a color token.
 | `primary` | `surface`, `surface-hover`, `surface-active`, `surface-muted`, `surface-secondary`, `ink`, `border` | A solid brand surface: a primary button, a badge, the navigation bar. `surface-secondary` is a quieter solid brand surface with the same white ink |
 | `primary-soft` | `surface`, `surface-hover`, `surface-active`, `ink`, `border` | A soft brand panel: a pale brand surface with a saturated brand ink |
 | `primary-inverse` | `surface`, `surface-hover`, `surface-active`, `ink` | A control on a solid brand surface (the main action of a floating bar). It is white with a dark ink in both color schemes: it is the inverse of `primary`, not of the color scheme |
-| `selected` | `surface`, `surface-hover`, `surface-active`, `ink`, `border` | A selected row, an active item, a selected text (`::selection`). `surface-active` is a ghost button on a selected row, on hover |
+| `selected` | `surface`, `surface-hover`, `surface-active`, `ink`, `border` | A selected row, an active item. `surface-active` is a ghost button on a selected row, on hover |
+| `text-selection` | `surface` | A selected text (`::selection`). It shows clearly on the page and on a field, with the ink of the text |
 | `disabled-field` | `surface`, `ink`, `ink-placeholder`, `fill` | A disabled field: a text input, a select, an editor, a group of options, a link card or an asset card. `fill` is the fill of a checked checkbox, radio or switch |
 | `danger` | `surface`, `ink` | A destructive action button: a solid red surface with a white ink |
 | `focus` | `border`, `outline` | A focus ring |
+| `control-on` | `surface`, `surface-hover`, `ink` | A control that is on: a checked checkbox, a selected radio, a switch that is on, the filled part of a range. The surface has 3:1 on the page in both color schemes; the ink is the check mark or the dot on it |
 | `danger-soft` | `surface`, `ink`, `border`, `outline` | A soft red panel: a validation error, a destructive notice |
 | `warning-soft` | `surface`, `ink`, `border`, `outline` | A soft amber panel: a warning. In dark mode it is yellow, because a dark amber is brown |
 | `success-soft` | `surface`, `ink`, `border`, `outline` | A soft green panel: a success confirmation |
@@ -205,14 +207,8 @@ they do not follow the brand.
 
 ## Tokens
 
-- **Standalone**: `--color--border`, `--color--border-hover`, `--color--border-raised`, `--color--border-control`, `--color--border-control-hover`, `--color--fill-danger`, `--color--fill-success`, `--color--fill-warning`, `--color--ink`, `--color--ink-danger`, `--color--ink-disabled`, `--color--ink-hover`, `--color--ink-link`, `--color--ink-muted`, `--color--ink-placeholder`, `--color--ink-primary`, `--color--ink-subtle`, `--color--ink-success`, `--color--ink-warning`, `--color--surface`, `--color--surface-hover`, `--color--surface-muted`, `--color--surface-raised-active`, `--color--surface-raised-hover`, `--color--surface-raised`
-- **Context: primary**: `--color--primary--surface`, `--color--primary--surface-hover`, `--color--primary--surface-active`, `--color--primary--surface-muted`, `--color--primary--surface-secondary`, `--color--primary--ink`, `--color--primary--border`
-- **Context: primary-soft**: `--color--primary-soft--surface`, `--color--primary-soft--surface-hover`, `--color--primary-soft--surface-active`, `--color--primary-soft--ink`, `--color--primary-soft--border`
-- **Context: primary-inverse**: `--color--primary-inverse--surface`, `--color--primary-inverse--surface-hover`, `--color--primary-inverse--surface-active`, `--color--primary-inverse--ink`
-- **Context: selected**: `--color--selected--surface`, `--color--selected--surface-hover`, `--color--selected--surface-active`, `--color--selected--ink`, `--color--selected--border`
-- **Context: disabled-field**: `--color--disabled-field--surface`, `--color--disabled-field--ink`, `--color--disabled-field--ink-placeholder`, `--color--disabled-field--fill`
+- **Standalone**: `--color--fill-danger`, `--color--fill-success`, `--color--fill-warning`, `--color--ink-danger`, `--color--ink-success`, `--color--ink-warning`, `--color--ink-link`, `--color--ink-primary`, `--color--border`, `--color--border-hover`, `--color--border-raised`, `--color--border-control`, `--color--border-control-hover`, `--color--ink`, `--color--ink-disabled`, `--color--ink-hover`, `--color--ink-muted`, `--color--ink-placeholder`, `--color--ink-subtle`, `--color--surface`, `--color--surface-hover`, `--color--surface-muted`, `--color--surface-raised-active`, `--color--surface-raised-hover`, `--color--surface-raised`
 - **Context: danger**: `--color--danger--surface`, `--color--danger--ink`
-- **Context: focus**: `--color--focus--border`, `--color--focus--outline`
 - **Context: danger-soft**: `--color--danger-soft--ink`, `--color--danger-soft--border`, `--color--danger-soft--outline`, `--color--danger-soft--surface`
 - **Context: warning-soft**: `--color--warning-soft--ink`, `--color--warning-soft--border`, `--color--warning-soft--outline`, `--color--warning-soft--surface`
 - **Context: success-soft**: `--color--success-soft--ink`, `--color--success-soft--border`, `--color--success-soft--outline`, `--color--success-soft--surface`
@@ -220,15 +216,12 @@ they do not follow the brand.
 - **Context: diff-added**: `--color--diff-added--ink-subtle`, `--color--diff-added--ink`, `--color--diff-added--outline`, `--color--diff-added--surface`
 - **Context: diff-changed**: `--color--diff-changed--outline`, `--color--diff-changed--surface`
 - **Context: diff-removed**: `--color--diff-removed--ink-subtle`, `--color--diff-removed--ink`, `--color--diff-removed--outline`, `--color--diff-removed--surface`
-- **Context: status-draft**: `--color--status-draft--ink`
 - **Context: status-outdated**: `--color--status-outdated--ink`
 - **Context: status-published**: `--color--status-published--ink`, `--color--status-published--fill`, `--color--status-published--outline`
 - **Context: backdrop**: `--color--backdrop--surface`, `--color--backdrop--ink`
 - **Context: overlay**: `--color--overlay--surface`, `--color--overlay--surface-hover`, `--color--overlay--surface-active`, `--color--overlay--ink`
 - **Context: progress**: `--color--progress--track`, `--color--progress--fill`, `--color--progress--fill-hover`
-- **Context: tooltip**: `--color--tooltip--surface`, `--color--tooltip--surface-hover`, `--color--tooltip--ink`, `--color--tooltip--ink-subtle`
 - **Context: code**: `--color--code--surface`, `--color--code--ink`
-- **Context: scrollbar**: `--color--scrollbar--fill`
 - **Context: field-group-text**: `--color--field-group-text--ink`, `--color--field-group-text--surface`
 - **Context: field-group-rich-text**: `--color--field-group-rich-text--ink`, `--color--field-group-rich-text--surface`
 - **Context: field-group-media**: `--color--field-group-media--ink`, `--color--field-group-media--surface`
@@ -241,3 +234,14 @@ they do not follow the brand.
 - **Context: field-group-reference**: `--color--field-group-reference--ink`, `--color--field-group-reference--surface`
 - **Context: field-group-json**: `--color--field-group-json--ink`, `--color--field-group-json--surface`
 - **Shadows**: `--shadow--floating`, `--shadow--lifted`, `--shadow--ambient`, `--shadow--resting`
+- **Context: primary**: `--color--primary--surface`, `--color--primary--surface-hover`, `--color--primary--surface-active`, `--color--primary--surface-secondary`, `--color--primary--ink`, `--color--primary--surface-muted`, `--color--primary--border`
+- **Context: primary-soft**: `--color--primary-soft--surface`, `--color--primary-soft--surface-hover`, `--color--primary-soft--surface-active`, `--color--primary-soft--ink`, `--color--primary-soft--border`
+- **Context: selected**: `--color--selected--surface`, `--color--selected--surface-hover`, `--color--selected--surface-active`, `--color--selected--ink`, `--color--selected--border`
+- **Context: text-selection**: `--color--text-selection--surface`
+- **Context: focus**: `--color--focus--border`, `--color--focus--outline`
+- **Context: control-on**: `--color--control-on--surface`, `--color--control-on--surface-hover`, `--color--control-on--ink`
+- **Context: primary-inverse**: `--color--primary-inverse--surface`, `--color--primary-inverse--surface-hover`, `--color--primary-inverse--surface-active`, `--color--primary-inverse--ink`
+- **Context: disabled-field**: `--color--disabled-field--surface`, `--color--disabled-field--ink`, `--color--disabled-field--ink-placeholder`, `--color--disabled-field--fill`
+- **Context: status-draft**: `--color--status-draft--ink`
+- **Context: tooltip**: `--color--tooltip--surface`, `--color--tooltip--surface-hover`, `--color--tooltip--ink`, `--color--tooltip--ink-subtle`
+- **Context: scrollbar**: `--color--scrollbar--fill`

@@ -105,11 +105,13 @@ value that the user can change is not wider than the others.
 | - | - |
 | `InfoList.Value` | A value that the user cannot change, for example the file name of an asset. |
 | `InfoList.Value.Trigger` | The trigger of a [`Dropdown`](https://react-ui.datocms.com/Actions/Dropdown.md): the value with a chevron. Give it as `triggerComponent`. |
+| [`InfoList.Value.Button`](https://react-ui.datocms.com/Actions/Button.md) | A value that a click opens, for example the details of a plan: the value with an icon after it. Its `tooltip` says what the click does. |
 
 ```tsx
 import { Dropdown } from 'datocms-react-ui/Dropdown';
 import InfoList from 'datocms-react-ui/InfoList';
 import React, { useState } from 'react';
+import { InfoIcon } from '@/icons';
 
 const COLLECTIONS = ['Press kit', 'Products', 'Team'];
 
@@ -139,6 +141,14 @@ export default function Value() {
               ))}
             </Dropdown.Menu>
           </Dropdown>
+        </InfoList.Row>
+        <InfoList.Row title="Plan">
+          <InfoList.Value.Button
+            label="Professional"
+            icon={InfoIcon}
+            tooltip="Details of the plan"
+            onClick={() => {}}
+          />
         </InfoList.Row>
       </InfoList>
     </div>

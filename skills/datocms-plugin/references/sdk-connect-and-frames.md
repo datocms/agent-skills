@@ -108,7 +108,7 @@ Create the root once. Each render hook re-renders into that root. This is correc
 
 ## `<Canvas>`
 
-Wrap every rendered plugin surface in `<Canvas ctx={ctx}>` and import `datocms-react-ui/styles.css` once in the entry file. `datocms-react-ui` 4 has one import path per entry and no root import.
+Wrap every rendered plugin surface in `<Canvas ctx={ctx}>` and import `datocms-react-ui/styles.css` once in the entry file. `datocms-react-ui` 3.1 has one import path per entry and no root import.
 
 ```tsx
 import type { RenderConfigScreenCtx } from 'datocms-plugin-sdk';

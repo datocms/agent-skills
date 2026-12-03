@@ -4,7 +4,7 @@ Run over the finished UI. Each item is checkable by reading the code; the page i
 
 ## Setup
 
-- [ ] `package.json` pins `datocms-react-ui` 4 (`4.0.0-next.8` while `latest` is below 4); no `overrides` block for it. \[`Plugin/Canvas`]
+- [ ] `package.json` pins `datocms-react-ui` 3.1 (exact `3.1.0-next.12` or later prerelease while `latest` is below 3.1.0, never `4.0.0-next.*`); no `overrides` block for it. \[`Plugin/Canvas`]
 - [ ] `import 'datocms-react-ui/styles.css'` exactly once, in the entry file. \[`Plugin/Canvas`]
 - [ ] No `from 'datocms-react-ui'` root import; no `datocms-react-ui/ui-public/`, `/internal/`, `/react-ui/` paths. \[`Plugin/Canvas`]
 - [ ] `tsconfig.json` `moduleResolution` is `bundler`, `node16` or `nodenext`.
