@@ -1,6 +1,6 @@
 # Upgrade to datocms-react-ui 3.1
 
-From 2.x (last 2.5.1). Official guide: <https://www.datocms.com/docs/plugin-sdk/upgrading-to-v3>. This mapping comes from the 2.5.1 source and the 3.1.0 `.d.ts`. 2.x code does not port prop by prop: rebuild each screen from the pages in `docs/`, using the tables below to find them.
+For a plugin still on `datocms-react-ui` 2.x (last release 2.5.1). 3.1 is a new library, not 2.x with new names: renaming imports and props is not enough, each screen has to be rewritten with the 3.1 components. The sections below list what replaces each 2.x export, prop and CSS variable; the Exports table also names the page in `docs/` that documents each replacement. Official guide: [From 2.x to 3](https://www.datocms.com/docs/plugin-sdk/upgrading-to-v3).
 
 ## Steps from 2.x
 
