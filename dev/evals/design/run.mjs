@@ -61,7 +61,7 @@ The panel must look native to DatoCMS, in light and dark mode, and fit the narro
     id: 'custom-page',
     file: 'NotesPage.tsx',
     main: main(
-      `mainNavigationTabs() {\n    return [{ label: 'Team notes', icon: 'note-sticky', pointsTo: { pageId: 'notes' } }];\n  },\n  renderPage(_pageId, ctx) {\n    render(<NotesPage ctx={ctx} />);\n  },`,
+      `mainNavigationTabs() {\n    return [{ label: 'Team notes', icon: 'sticky-note', pointsTo: { pageId: 'notes' } }];\n  },\n  renderPage(_pageId, ctx) {\n    render(<NotesPage ctx={ctx} />);\n  },`,
       'NotesPage',
     ),
     prompt: `Build a full custom page in \`src/NotesPage.tsx\` (default export, props \`{ ctx: RenderPageCtx }\`). \`src/main.tsx\` already registers and renders it.

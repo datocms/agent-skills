@@ -59,19 +59,23 @@ export default function Fields() {
 ## Groups
 
 DatoCMS puts the field types in groups, and each group has an icon and a
-pair of colors. `fieldTypeGroups` gives the groups and their types, in the
-order of the "Add new field" menu. The helpers of
-`datocms-react-ui/utils/fieldTypes` give the parts of a field type:
+pair of colors. `fieldTypeGroups` gives the groups and their types. The "Add
+new field" menu has fewer sections: the small groups (Boolean, Location,
+Color and JSON) go together in "Other". `fieldTypeMenuGroups` gives these
+sections. The helpers of `datocms-react-ui/utils/fieldTypes` give the parts
+of a field type:
 
 | Helper | Gives |
 | - | - |
-| `fieldTypeGroups` | The groups, each with its `name` and its `types`, in the order of the "Add new field" menu. |
+| `fieldTypeGroups` | The groups, each with its `name` and its `types`. A group gives the icon and the colors of its types. |
+| `fieldTypeMenuGroups` | The sections of the "Add new field" menu, each with its `name` and its `types`, in the order of the menu. |
 | `fieldGroupOf` | The group of a field type, or `undefined` for a type that it does not know. |
 | `fieldTypeMessage` | The name of a field type, as a text for a prop that takes a `Message` or a `TextMessage`. |
-| `fieldGroupMessage` | The name of a group, as a text for a prop that takes a `Message` or a `TextMessage`. |
+| `fieldGroupMessage` | The name of a group or of a section of the menu, as a text for a prop that takes a `Message` or a `TextMessage`. |
 | `fieldTypeSurface` | The `surface` of an [`IconAvatar`](https://react-ui.datocms.com/Content/Avatar.md) in the colors of the group of a field type. |
 
-The module also exports the `FieldType` and `FieldGroupName` types.
+The module also exports the `FieldType`, `FieldGroupName` and
+`FieldMenuGroupName` types.
 
 ```tsx
 import { Dropdown } from 'datocms-react-ui/Dropdown';
@@ -80,7 +84,7 @@ import FieldTypeAvatar from 'datocms-react-ui/FieldTypeAvatar';
 import FieldTypeName from 'datocms-react-ui/FieldTypeName';
 import {
   fieldGroupMessage,
-  fieldTypeGroups,
+  fieldTypeMenuGroups,
   fieldTypeMessage,
 } from 'datocms-react-ui/utils/fieldTypes';
 import React, { useState } from 'react';
@@ -94,7 +98,7 @@ export default function TypeMenu() {
       label={fieldTypeMessage(fieldType)}
     >
       <Dropdown.Menu minWidth={260}>
-        {fieldTypeGroups.map((group) => (
+        {fieldTypeMenuGroups.map((group) => (
           <Dropdown.Group key={group.name} name={fieldGroupMessage(group.name)}>
             {group.types.map((type) => (
               <Dropdown.Option

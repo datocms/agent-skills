@@ -83,7 +83,7 @@ executeFieldDropdownAction(
 
 The execute context also has item form methods (`setFieldValue`, `toggleField`, `disableField`, `scrollToField`, `saveCurrentItem`, etc.).
 
-In 3.0.0-next, actions from `itemFormDropdownActions`, `itemsDropdownActions`, `uploadsDropdownActions` and `schemaItemTypeDropdownActions` also appear in the CMS command palette, and `connect()` forwards key presses the plugin does not handle to the CMS (⌘K, `G` chords); call `preventDefault()` on `keydown` to keep a key for the plugin.
+On `datocms-plugin-sdk` 3.0.0+, actions from `itemFormDropdownActions`, `itemsDropdownActions`, `uploadsDropdownActions` and `schemaItemTypeDropdownActions` also appear in the CMS command palette, and `connect()` forwards key presses the plugin does not handle to the CMS (⌘K, `G` chords); call `preventDefault()` on `keydown` to keep a key for the plugin.
 
 ### Example: Field Action
 

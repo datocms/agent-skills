@@ -1,6 +1,6 @@
 {
   "package": "datocms-react-ui",
-  "version": "3.1.0-next.12",
+  "version": "3.1.0",
   "source": "dist/**/*.d.ts served by exports[\"./*\"], minus internal/*, ui-public/* (exports null) and react-ui/* (compiled Canvas internals)",
   "styles": "styles.css",
   "entries": [
@@ -117,6 +117,7 @@
     "UserRow",
     "ValidityTriangles",
     "dnd",
+    "hooks/useActiveDescendant",
     "hooks/useAsyncSelectOptions",
     "hooks/useClickOutside",
     "hooks/useCopyToClipboard",
@@ -132,6 +133,7 @@
     "hooks/useSmartRowClick",
     "utils/fieldTypes",
     "utils/format",
-    "utils/formatDate"
+    "utils/formatDate",
+    "utils/searchRank"
   ]
 }

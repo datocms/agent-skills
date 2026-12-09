@@ -153,6 +153,12 @@ export default function HoverCardExample() {
 }
 ```
 
+In a list that keeps the focus in another element (a menu with a search
+field), the arrow keys highlight an item but do not focus it. Give the
+`HoverCard` of the item `highlighted` while the item is highlighted. The
+card opens after the same delay as on hover, and it closes when the
+highlight moves. The `preview` of a [`Dropdown.Option`](https://react-ui.datocms.com/Actions/Dropdown.md) does this for you.
+
 A [`Button`](https://react-ui.datocms.com/Actions/Button.md) with `disabled={{ reason, interactive: true }}` shows the reason
 in a `HoverCard`, because the reason has a link.
 
@@ -200,5 +206,6 @@ export default function HoverCardDisabled() {
 Make the trigger the element that takes the focus. A screen reader reads the
 tooltip as the description of the element that has the focus, and the tooltip
 also opens when that element takes the keyboard focus. This is a
-recommendation, not a rule.
+recommendation, not a rule. While a hover card is open, it is the description
+of its trigger too.
 

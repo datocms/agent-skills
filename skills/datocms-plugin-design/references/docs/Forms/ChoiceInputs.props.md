@@ -24,9 +24,9 @@
 
 | Prop | Type | Required | Default | Description |
 | - | - | - | - | - |
+| `aria-labelledby` | `string` | No | | The `id` of the text of the label of the field |
 | `aria-describedby` | `string` | No | | The `id` of the error and of the hint of the field |
 | `aria-invalid` | `React.AriaAttributes['aria-invalid']` | No | | Set when the value has an error |
-| `aria-labelledby` | `string` | No | | The `id` of the text of the label of the field |
 | `aria-required` | `React.AriaAttributes['aria-required']` | No | | Set when the field is required |
 | `options` | `readonly RadioGroupOption<T>[]` | Yes | | The options of the group. To let the user pick no value, add an option for it. |
 | `small` | `boolean` | No | | A group with a smaller gap and smaller text |

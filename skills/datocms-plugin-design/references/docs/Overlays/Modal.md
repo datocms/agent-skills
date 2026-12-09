@@ -108,10 +108,12 @@ export default function Content() {
 ## Opening and closing
 
 The dialog opens when you render it, and closes when `onClose` removes it.
-Escape and the cross call `onClose`. A dialog with `closeButton={false}` has
-no cross: Escape and a click outside the panel close it. Use it only for a
-dialog whose field keeps the focus and whose rows are the content, like the
-command palette. A form keeps the cross or the Cancel button.
+Escape, the cross and a click outside the panel call `onClose`. The click
+must also start outside the panel: a text selection that ends outside does
+not close the dialog. A dialog with `closeButton={false}` has no cross. Use
+it only for a dialog whose field keeps the focus and whose rows are the
+content, like the command palette. A form keeps the cross or the Cancel
+button.
 
 The last dialog that opens is on top and gets the keys, even when it is not
 inside the other dialogs in the React tree: a dialog that you open from

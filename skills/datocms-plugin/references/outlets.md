@@ -63,7 +63,7 @@ ctx.toggleField(path, show)
 ctx.disableField(path, disable)
 ctx.scrollToField(path, locale?)
 ctx.saveCurrentItem(showToast?)
-ctx.openItemFormSidebar(sidebarId, { parameters? })  // Open one of this plugin's itemFormSidebars; parameters merge into its ctx.parameters (3.0.0-next)
+ctx.openItemFormSidebar(sidebarId, { parameters? })  // Open one of this plugin's itemFormSidebars; parameters merge into its ctx.parameters (3.0.0+)
 ctx.formValuesToItem(formValues, skipUnchanged?)
 ctx.itemToFormValues(item)
 ```

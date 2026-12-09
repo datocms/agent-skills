@@ -11,7 +11,7 @@ description: >-
   Toolbar, FieldWrapper, Table, Dropdown, BlankSlate, Modal), colour tokens,
   dark mode, frame height, a title, border or close button shown twice,
   list-and-detail and form screens, keyboard actions, upgrading from
-  datocms-react-ui 2.x or 3.x. Plugin work with no UI: `datocms-plugin`.
+  datocms-react-ui 2.x. Plugin work with no UI: `datocms-plugin`.
 ---
 
 # DatoCMS plugin design
@@ -24,15 +24,15 @@ datocms-react-ui 3.1 ships the dashboard's own components. Each component's rule
 | `references/docs/` + index path + `.props.md` | A prop's name, type, default or variant group that the page's examples do not show |
 | `references/surfaces/` + recipe name below + `.md` | Building a surface: host chrome, TSX skeleton, mistakes. Only the one being built |
 | `references/surfaces.md` | Frame mechanics: auto-resizer, `initialHeight`, padding, layers, third-party widgets |
-| `references/upgrade-from-2.md` | Code imports the `datocms-react-ui` root, uses `TextField`/`ButtonLink`/`--accent-color`, or pins `4.0.0-next.*` or a 3.x prerelease below 3.1.0-next.12 |
+| `references/upgrade-from-2.md` | Code imports the `datocms-react-ui` root, uses `TextField`/`ButtonLink`/`--accent-color`, or pins `datocms-react-ui` 2.x |
 | `references/review-checklist.md` | UI written; run before calling it done |
 
 SDK wiring (hooks, `connect`, ctx data, scaffolding): `../datocms-plugin/SKILL.md`.
 
 ## Setup contract
 
-- **Version.** A bare install gets 2.x (`latest`, different API). If `npm view datocms-react-ui version` is below 3.1.0, install the prerelease exactly: `npm install --save-exact datocms-react-ui@next` (3.1.0-next.12 or later); from 3.1.0 on, `^3.1.0`. Never `4.0.0-next.*`: mis-numbered 3.1 prereleases, deprecated. An existing 2.x, `4.0.0-next.*` or older 3.x prerelease pin = upgrade (`references/upgrade-from-2.md`).
-- **Peers:** `react`, `react-dom` `^18 || ^19`; `datocms-plugin-sdk` `^2.2.7 || ^3.0.0-next.0` (no `overrides` needed).
+- **Version.** `datocms-react-ui` `^3.1.0` (`npm install datocms-react-ui`). 2.x is a different API: an existing 2.x pin = upgrade (`references/upgrade-from-2.md`).
+- **Peers:** `react`, `react-dom` `^18 || ^19`; `datocms-plugin-sdk` `^3.0.0` (`^2.2.7` also accepted).
 - **CSS:** `import 'datocms-react-ui/styles.css';` once, in the entry file; the only stylesheet.
 - **Imports:** one path per entry, no root import (`from 'datocms-react-ui'` fails): `import Button from 'datocms-react-ui/Button'`, `import { Page } from 'datocms-react-ui/Page'` (also named-only: `Dropdown`, `Table`, `Tabs`, `ListDetail`, `Actions`, `Chevron`, `DateSettings`, `EditorToolbar`, `Message`, `SidebarTree`, `UsageMeter`, `ValidityTriangles`, `dnd`, `hooks/*`, `utils/*`). Copy the import line from the page. Never import `react-ui/*`, `internal/*`, `ui-public/*`: private build paths.
 - **TypeScript:** `"moduleResolution": "bundler"` (or `node16`/`nodenext`): entries resolve only through `exports`.

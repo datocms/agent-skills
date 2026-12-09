@@ -33,7 +33,7 @@ The skills load on their own, based on what you ask. They link to each other, so
 **Extending the DatoCMS dashboard**
 
 - **Plugin development**: create or change DatoCMS plugins. SDK hooks, Vite and React, API calls from the browser, permissions, package metadata.
-- **Plugin design**: plugin UI that looks native to the dashboard, built with `datocms-react-ui` 4. Components, layouts, color tokens, dark mode, upgrades from 2.x. Every page of react-ui.datocms.com is bundled.
+- **Plugin design**: plugin UI that looks native to the dashboard, built with `datocms-react-ui` 3.1. Components, layouts, color tokens, dark mode, upgrades from 2.x. Every page of react-ui.datocms.com is bundled.
 
 Skill names, and which skill handles each setup topic: [`docs/skill-catalog.md`](docs/skill-catalog.md).
 

@@ -7,7 +7,7 @@ The root [README](../README.md#whats-covered) is the short version. This page ke
 | Skill | Repo path | Scope |
 | - | - | - |
 | `datocms-plugin` | `skills/datocms-plugin` | Create, patch, or extend DatoCMS plugin projects: SDK hooks, ctx, scaffolding, permissions, package metadata, testing and releasing |
-| `datocms-plugin-design` | `skills/datocms-plugin-design` | Plugin UI that looks native to the dashboard with `datocms-react-ui` 4: components, surface shells, color tokens, dark mode, upgrades from react-ui 2.x; bundles the react-ui.datocms.com pages |
+| `datocms-plugin-design` | `skills/datocms-plugin-design` | Plugin UI that looks native to the dashboard with `datocms-react-ui` 3.1: components, surface shells, color tokens, dark mode, upgrades from react-ui 2.x; bundles the react-ui.datocms.com pages |
 | `datocms-structured-text` | `skills/datocms-structured-text` | DAST structure, construction, validation, preservation during edits, Markdown/HTML conversion, and format export; CMA writes, queries, renderer wiring, and Slate editor integration stay with their existing skills |
 | `datocms-cma` | `skills/datocms-cma` | Content management scripts, records, schema, environments, and webhooks |
 | `datocms-cli` | `skills/datocms-cli` | CLI workflows, migrations, environments, and imports |

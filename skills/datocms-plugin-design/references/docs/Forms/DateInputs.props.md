@@ -6,9 +6,9 @@ The contract of an input is at the top of this page.
 
 | Prop | Type | Required | Default | Description |
 | - | - | - | - | - |
+| `aria-labelledby` | `string` | No | | The `id` of the text of the label of the field |
 | `aria-describedby` | `string` | No | | The `id` of the error and of the hint of the field |
 | `aria-invalid` | `React.AriaAttributes['aria-invalid']` | No | | Set when the value has an error |
-| `aria-labelledby` | `string` | No | | The `id` of the text of the label of the field |
 | `aria-required` | `React.AriaAttributes['aria-required']` | No | | Set when the field is required |
 | `variant` | `'default' \| 'filter'` | No | `'default'` | The look of the input. "default" is a field with a border and a calendar button. "filter" has no border, no buttons and a small text, for the value of a filter: the calendar opens when the user clicks the date. |
 | `clearable` (variant) | `boolean` | No | `true` | Shows a button that clears the value, when the input has a value. |
@@ -23,9 +23,9 @@ It has the props of `DateInput`, and `seconds` and `timezoneSelect`.
 
 | Prop | Type | Required | Default | Description |
 | - | - | - | - | - |
+| `aria-labelledby` | `string` | No | | The `id` of the text of the label of the field |
 | `aria-describedby` | `string` | No | | The `id` of the error and of the hint of the field |
 | `aria-invalid` | `React.AriaAttributes['aria-invalid']` | No | | Set when the value has an error |
-| `aria-labelledby` | `string` | No | | The `id` of the text of the label of the field |
 | `aria-required` | `React.AriaAttributes['aria-required']` | No | | Set when the field is required |
 | `variant` | `'default' \| 'filter'` | No | `'default'` | The look of the input. "default" is a field with a border and a calendar button. "filter" has no border, no buttons and a small text, for the value of a filter: the calendar opens when the user clicks the date. |
 | `clearable` (variant) | `boolean` | No | `true` | Shows a button that clears the value, when the input has a value. |
@@ -42,9 +42,9 @@ The contract of an input is at the top of this page.
 
 | Prop | Type | Required | Default | Description |
 | - | - | - | - | - |
+| `aria-labelledby` | `string` | No | | The `id` of the text of the label of the field |
 | `aria-describedby` | `string` | No | | The `id` of the error and of the hint of the field |
 | `aria-invalid` | `React.AriaAttributes['aria-invalid']` | No | | Set when the value has an error |
-| `aria-labelledby` | `string` | No | | The `id` of the text of the label of the field |
 | `aria-required` | `React.AriaAttributes['aria-required']` | No | | Set when the field is required |
 | `variant` | `'default' \| 'filter'` | No | `'default'` | The look of the trigger. "default" has the look of a field. "filter" has no border and a small text, for the value of a filter. |
 | `clearable` (variant) | `boolean` | No | `true` | Shows a button that sets the value back to the default preset (see `presets`), or to an empty range when there are no presets. |

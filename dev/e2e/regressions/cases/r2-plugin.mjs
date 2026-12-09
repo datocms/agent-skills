@@ -7,7 +7,7 @@ import { dirname, extname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
 
-// Reuses the plugin fixture: datocms-plugin-sdk 2.5.0 (>=2.4 upload metadata shape), datocms-react-ui 3.1, vite, playwright.
+// Reuses the plugin fixture: datocms-plugin-sdk 3.0.0 (>=2.4 upload metadata shape), datocms-react-ui 3.1, vite, playwright.
 const fixture = resolve(import.meta.dirname, '../../catalog/plugin');
 const modules = join(fixture, 'node_modules');
 const sdk = () => createRequire(join(fixture, 'package.json'))('datocms-plugin-sdk');

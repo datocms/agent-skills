@@ -1,30 +1,10 @@
 # Upgrade to datocms-react-ui 3.1
 
-From 2.x (the `latest` line, last 2.5.1) or an earlier prerelease (3.x, `4.0.0-next.*`). No migration page exists on react-ui.datocms.com; this mapping comes from the 2.5.1 source and the `3.1.0-next.12` `.d.ts` and changelog. 2.x code does not port prop by prop: rebuild each screen from the pages in `docs/`, using the tables below to find them.
-
-## Contents
-
-- From prereleases
-- Steps from 2.x
-- Exports
-- Props that changed
-- CSS variables
-- After the upgrade
-
-## From prereleases
-
-`4.0.0-next.7` and `4.0.0-next.8` are 3.1.0 prereleases with a wrong number (deprecated); 3.1.0-next.9 and later hold their changes. Peer ranges unchanged (SDK `^2.2.7 || ^3.0.0-next.0`).
-
-- Pin exactly: `npm install --save-exact datocms-react-ui@next` (3.1.0-next.12 or later) while `npm view datocms-react-ui version` is below 3.1.0; from 3.1.0 on, `^3.1.0`.
-- Delete the `overrides` block that early 3.x needed (`"datocms-react-ui": { "datocms-plugin-sdk": "$datocms-plugin-sdk" }`): the peer range now accepts SDK prereleases.
-- Imports from private paths stop resolving: early 3.x exposed `datocms-react-ui/ui/src/...`; 3.1 blocks `ui-public/*` and `internal/*`. Use the public entry (`docs/` index in SKILL.md).
-- Breaking since `4.0.0-next.8`: `InitialsAvatar` `surface={{ seed }}` removed (a person → `Avatar` with `name` and `email`; a thing → drop it, the name picks the hue); `--wash-*` properties removed (read the semantic `--color--*` token); `/` no longer opens a `Toolbar.FilterToggle` filter, only `F`.
-- New since `4.0.0-next.8`: `ColorInput`, `RangeInput`; `FieldWrapper` `status`; `useFilterAction` (`F` without a toggle); `SidebarPanel` `help`; `SwitchInput` `labelExtras`, `tooltip`; `InfoList.Value.Button`; `Table` column `hidden`; `useRegisterActions` `target`; `Modal` `backdrop="dim"`; `InsertGap` `menuMinWidth` and margin labels; tokens `--color--control-on--*`, `--color--text-selection--surface`.
-- Pages added since 3.1.0-next.1 (new entries, use them instead of hand-made versions): `Content/EnvironmentPill`, `Content/FieldTypes`, `Content/FileTypeIcon`, `Content/ItemStatus`, `Content/UploadPreview`, `Forms/ColorInput`, `Forms/DateInputs`, `Forms/FilterBuilder`, `Forms/RangeInput`, `Lists/RecordRow`, `Lists/TreeRow`, `Lists/UploadCard`, `Lists/UserRow`.
+From 2.x (last 2.5.1). Official guide: <https://www.datocms.com/docs/plugin-sdk/upgrading-to-v3>. This mapping comes from the 2.5.1 source and the 3.1.0 `.d.ts`. 2.x code does not port prop by prop: rebuild each screen from the pages in `docs/`, using the tables below to find them.
 
 ## Steps from 2.x
 
-1. `npm install --save-exact datocms-react-ui@next` (while `npm view datocms-react-ui version` is below 3.1.0; from then on `^3.1.0`); keep React 18/19 and `datocms-plugin-sdk` `^2.2.7`.
+1. `npm install datocms-react-ui@^3.1.0 datocms-plugin-sdk@^3.0.0`; keep React 18/19. SDK 3 breaks only `icon` names, Font Awesome → Lucide (`../../datocms-plugin/references/sdk-connect-and-frames.md`, "Icon names").
 2. `tsconfig.json`: `"moduleResolution": "bundler"` (or `node16`/`nodenext`); 3.1 resolves only through `exports`.
 3. Entry file: `import 'datocms-react-ui/styles.css';` once. 2.x bundled CSS per component; 3.1 has one stylesheet.
 4. Replace `import { A, B } from 'datocms-react-ui'` with one import per entry (table below). There is no root entry.
@@ -81,7 +61,7 @@ Every 2.5.1 export and its 3.1 replacement. Pages are under `docs/`.
 
 3.1 keeps on `:root`: `--base-font-family`, `--monospaced-font-family`, `--spacing-s|m|l|xl|xxl|xxxl`, `--negative-spacing-s…xxxl`, `--font-size-xs|m|l|xl|xxl|xxxl`, `--material-ease`, and adds `--font-weight-regular|strong`, `--radius-*`, `--control-height`, `--row-*`, `--focus-ring`, `--ease-out` (`Foundations/CssVariables`). Canvas writes only `ctx.cssDesignTokens` (the `--color--*` tokens); the 2.x theme variables from `ctx.theme` are no longer set.
 
-| 2.x | 4 |
+| 2.x | 3.1 |
 | - | - |
 | `--spacing-xs`, `--negative-spacing-xs` | Gone: `--spacing-s` / `--negative-spacing-s` (nearest step) |
 | `--font-size-xxs` (11px), `--font-size-s` (14px) | Gone: `--font-size-xs` (13px) / `--font-size-m` (15px), by role |
@@ -91,7 +71,7 @@ Every 2.5.1 export and its 3.1 replacement. Pages are under `docs/`.
 | `--light-body-color` | `--color--ink-subtle` |
 | `--placeholder-body-color` | `--color--ink-placeholder` |
 | `--light-bg-color`, `--lighter-bg-color` | `--color--surface-muted` |
-| `--disabled-bg-color` | `--color--disabled-field--surface` (2.5.1 aliased `--color--disabled--surface`, not a v4 token) |
+| `--disabled-bg-color` | `--color--disabled-field--surface` (2.5.1 aliased `--color--disabled--surface`, not a 3.1 token) |
 | `--border-color` | `--color--border` |
 | `--darker-border-color` | `--color--border-hover` |
 | `--alert-color` | `--color--ink-danger` (mark: `--color--fill-danger`) |

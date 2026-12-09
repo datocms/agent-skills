@@ -21,8 +21,8 @@ const markdownUnder = (dir) => readdirSync(dir, { recursive: true })
 const isAllowedSpecifier = (path) => path === fixture.styles || entries.has(path)
   || /^(internal|ui-public|react-ui|ui)\//.test(path) || path.endsWith('*') || path.startsWith('dist/');
 
-test('the pinned entry list has the 129 public entries of the package', () => {
-  assert.equal(fixture.entries.length, 129);
+test('the pinned entry list has the 131 public entries of the package', () => {
+  assert.equal(fixture.entries.length, 131);
   assert.ok(entries.has('Canvas') && entries.has('hooks/useMediaQuery') && entries.has('Table/cells/TimeCell'));
 });
 

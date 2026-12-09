@@ -41,6 +41,7 @@ go to the trigger.
 | `keywords` | `string[]` | No | | More words that the search field of the menu finds, in addition to the text of the option. For example, "markdown" finds a text field. |
 | `submenu` | `OptionSubmenu` | No | | Shows a chevron after the label, and a screen reader says if the submenu is open. Dropdown.Submenu gives it. |
 | `actions` | `React.ReactNode` | No | | Icon buttons at the end of the option (Dropdown.OptionAction). With actions, only the label is the target of the click. |
+| `preview` | `ReactNode` | No | | The preview card of the option, with more about it: for example an `EntitySummary` with a description. The card opens on the right of the menu (on the left when there is no space) after a short delay, while the pointer or the arrow keys highlight the option. It closes when the highlight moves. A screen reader reads the card as the description of the option. A disabled option, a sortable option and a menu on a small screen show no card. |
 
 ### Variants
 

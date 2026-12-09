@@ -19,6 +19,7 @@
 | `content` | `ReactNode` | Yes | | The content of the card: a preview, an image, a table, links. HoverCard draws the surface. Put text in a `HoverCard.Body` to get the inset. With no value, there is no card. |
 | `placement` | `Placement` | No | `"top"` | The side of the trigger where the card opens. It moves to the other side when there is no space. |
 | `offset` | `OffsetOptions` | No | `{ mainAxis: 16 }` | The space between the trigger and the card, in pixels. |
+| `highlighted` | `boolean` | No | | The trigger is highlighted in a list that keeps the focus in another element, for example the option of a menu that the arrow keys highlight. While it is true, the card opens after the same delay as on hover. When it becomes false, the card closes, unless the pointer is on the trigger: then the card closes as on hover, so the pointer can move into it. The hover and the focus of the trigger also open the card. |
 
 ### HoverCard.Body
 

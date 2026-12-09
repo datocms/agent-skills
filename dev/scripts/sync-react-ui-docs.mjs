@@ -3,7 +3,7 @@
 //
 //   node dev/scripts/sync-react-ui-docs.mjs            fetch, write changes, update SOURCE.md
 //   node dev/scripts/sync-react-ui-docs.mjs --check    fetch and compare only (no writes)
-//   node dev/scripts/sync-react-ui-docs.mjs --version 4.0.0   also set the package version in SOURCE.md
+//   node dev/scripts/sync-react-ui-docs.mjs --version 3.1.0   also set the package version in SOURCE.md
 //
 // Pages are stored byte for byte, in two files: `<Page>.md` holds the page up to its "## Props"
 // heading (rules, examples) and `<Page>.props.md` the rest (the props tables), so that reading a

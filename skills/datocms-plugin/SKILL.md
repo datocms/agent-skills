@@ -92,7 +92,7 @@ Plugin code: patch in place; scaffold only when requested or absent. A project's
 
 - Keep exactly one top-level `connect()` call.
 - Inspect existing `connect()` before adding hooks.
-- `datocms-react-ui` 3.1 only: if `npm view datocms-react-ui version` is below 3.1.0, `npm install --save-exact datocms-react-ui@next` (a bare install gets 2.x; never `4.0.0-next.*`); one import per entry (`datocms-react-ui/Button`), never the root.
+- `datocms-react-ui` 3.1 only (`^3.1.0`; a 2.x pin = upgrade, `../datocms-plugin-design/references/upgrade-from-2.md`), with `datocms-plugin-sdk` `^3.0.0`; one import per entry (`datocms-react-ui/Button`), never the root.
 - Import `datocms-react-ui/styles.css` once in the plugin entry file; keep `src/vite-env.d.ts` (`/// <reference types="vite/client" />`) or TS rejects it.
 - Wrap every rendered surface in `<Canvas ctx={ctx}>` (no `noAutoResizer` unless the plugin sets its own height).
 - Use `switch` for ID-dispatched render hooks.

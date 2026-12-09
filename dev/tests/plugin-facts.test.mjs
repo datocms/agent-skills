@@ -58,21 +58,21 @@ test('current-plugin-patterns points at the public plugins repo without version 
 
 // The UI facts moved to datocms-plugin-design (datocms-react-ui 3.1); its bundled Colors page is the token list.
 const design = (name) => readFileSync(resolve(repoRoot, 'skills/datocms-plugin-design/references', name), 'utf8');
-const v4Tokens = new Set(design('docs/Foundations/Colors.md').match(/--color--[\w-]+/g));
+const colorTokens = new Set(design('docs/Foundations/Colors.md').match(/--color--[\w-]+/g));
 
-test('in-frame dimming uses the v4 overlay token, not a hardcoded color', () => {
+test('in-frame dimming uses the overlay token, not a hardcoded color', () => {
   const layers = design('surfaces.md').split('\n').find((line) => line.startsWith('- **Dimming and layers:**'));
   assert.ok(layers, 'surfaces.md has no "Dimming and layers" rule');
   assert.doesNotMatch(layers, /#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(/);
-  // Spinner.Overlay's veil paints --color--overlay--surface (styles.css of 3.1.0-next.12, .SpinnerOverlay--veil).
+  // Spinner.Overlay's veil paints --color--overlay--surface (styles.css of 3.1.0, .SpinnerOverlay--veil).
   assert.match(layers, /Spinner\.Overlay[^\n]*`--color--overlay--surface`/);
-  assert.ok(v4Tokens.has('--color--overlay--surface'));
+  assert.ok(colorTokens.has('--color--overlay--surface'));
 });
 
-test('disabled-copy token named by the design checklist exists in the v4 color tokens', () => {
+test('disabled-copy token named by the design checklist exists in the color tokens', () => {
   const token = design('review-checklist.md').match(/disabled text is `(--color--[\w-]+)`/)[1];
   assert.equal(token, '--color--ink-disabled');
-  assert.ok(v4Tokens.has(token), `${token} is not a datocms-react-ui 3.1 token`);
+  assert.ok(colorTokens.has(token), `${token} is not a datocms-react-ui 3.1 token`);
 });
 
 test('development-copy rollback verifies the restored fields as its own step, before removing the copy', () => {

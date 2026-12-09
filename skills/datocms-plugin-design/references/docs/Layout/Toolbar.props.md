@@ -240,8 +240,8 @@ type ExtraAction = {
 
 | Prop | Type | Required | Default | Description |
 | - | - | - | - | - |
-| `disabled` | `boolean` | No | `false` | The buttons do not respond, for example while the next page loads |
 | `onChange` | `(newPage: number) => void` | Yes | | Runs when the user picks a page. The first page is 0. |
+| `disabled` | `boolean` | No | `false` | The buttons do not respond, for example while the next page loads |
 | `perPage` | `number` | Yes | | The number of items in one page, for example 25 |
 | `currentPage` | `number` | Yes | | The page that shows. The first page is 0. |
 | `maxNarrowPagesToBeShown` | `number` | No | | The most page numbers that show in a narrow toolbar (see Toolbar.Pagination). The other page numbers show only in a wide toolbar. |

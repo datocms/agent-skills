@@ -170,9 +170,13 @@ export default function ChoiceMenu() {
 A menu with more than 5 options shows a search field. `contextualSearch`
 changes it: `false` hides it, `true` always shows it, and `{ placeholder }`
 always shows it with another text. Give `keywords` when the user can search
-for words that are not in the label, for example the code of a locale. A long
-menu puts its options in `Dropdown.Group`s. Their titles stick at the top
-while the options scroll.
+for words that are not in the label, for example the code of a locale. While
+the user types, the best match is highlighted, so Enter picks it: a label
+that starts with the text comes first, then a label with a word that starts
+with it, then a label that contains it, then a keyword.
+
+A long menu puts its options in `Dropdown.Group`s. Their titles stick at the
+top while the options scroll.
 
 Type “ja” to find Japanese by its code.
 
@@ -224,6 +228,73 @@ export default function SearchAndGroups() {
               </Dropdown.Option>
             ))}
           </Dropdown.Group>
+        ))}
+      </Dropdown.Menu>
+    </Dropdown>
+  );
+}
+```
+
+## Previews
+
+`preview` gives an option a preview card with more about it, for example
+an [`EntitySummary`](https://react-ui.datocms.com/Lists/EntityRow.md) with a description: the "Add new field" menu of a model
+describes each field type. The card opens on the right of the menu, or on
+the left when there is no space, while the pointer or the arrow keys
+highlight the option. Keep the label short and put the explanation in the
+card. A touch device has no hover, so the label alone must be enough to pick
+the option.
+
+Hover over an option, or open the menu with the keyboard and press the
+arrow keys.
+
+```tsx
+import { Dropdown } from 'datocms-react-ui/Dropdown';
+import ButtonTrigger from 'datocms-react-ui/Dropdown/triggers/ButtonTrigger';
+import EntitySummary from 'datocms-react-ui/EntitySummary';
+import React from 'react';
+import { AddIcon, GridIcon, ImageIcon, ParagraphIcon } from '@/icons';
+
+const BLOCKS = [
+  {
+    name: 'Hero',
+    Icon: ImageIcon,
+    description:
+      'A large image with a title and a button, at the top of a page.',
+  },
+  {
+    name: 'Text',
+    Icon: ParagraphIcon,
+    description: 'Paragraphs of formatted text, with headings and links.',
+  },
+  {
+    name: 'Gallery',
+    Icon: GridIcon,
+    description: 'A grid of images that opens each image in a lightbox.',
+  },
+];
+
+const noop = () => {};
+
+export default function Preview() {
+  return (
+    <Dropdown triggerComponent={ButtonTrigger} icon={AddIcon} label="Add block">
+      <Dropdown.Menu minWidth={220}>
+        {BLOCKS.map(({ name, Icon, description }) => (
+          <Dropdown.Option
+            key={name}
+            icon={<Icon />}
+            onPick={noop}
+            preview={
+              <EntitySummary
+                icon={<Icon />}
+                title={name}
+                description={description}
+              />
+            }
+          >
+            {name}
+          </Dropdown.Option>
         ))}
       </Dropdown.Menu>
     </Dropdown>
@@ -523,7 +594,14 @@ A panel with its own behavior that looks like a menu (the slash panel of a
 text editor) renders the parts of `datocms-react-ui/Dropdown`: `MenuContainer`,
 `MenuPanel`, `MenuSearch`, `MenuGroup`, `MenuItem` and `MenuEmpty`.
 `Dropdown.Menu` and `Dropdown.Option` render the same parts, and so does the
-menu of [`SelectInput`](https://react-ui.datocms.com/Forms/SelectInput.md). Do not write the classes of the panel, of the groups
+menu of [`SelectInput`](https://react-ui.datocms.com/Forms/SelectInput.md). `MenuItem` takes the `preview` card and the
+`searchRank` of `Dropdown.Option`. Give it `highlighted` with the input that
+highlighted it, `keyboard` or `pointer` (see
+[useActiveDescendant](https://react-ui.datocms.com/Foundations/Hooks.md#useactivedescendant)): the card
+opens on hover, and also for `keyboard`, because the item does not get the
+focus. In a listbox, give it `staticLabel`: its
+label is then a text and not a button, because an option cannot hold a
+control. Do not write the classes of the panel, of the groups
 or of the options outside `datocms-react-ui/Dropdown`. A picker with a trigger
 is a real `Dropdown`: a child of the menu reads the search term with
 `useMenuSearchTerm`.
@@ -607,10 +685,16 @@ export default function Sortable() {
 ## Accessibility
 
 The menu closes with Escape, Tab and a click outside it. The arrow keys move
-the highlight, and Enter picks the option. A menu that a key opens has its
+the highlight, and Enter picks the option. The focus stays on the menu or in
+its search field, and the menu moves the highlight with
+[useActiveDescendant](https://react-ui.datocms.com/Foundations/Hooks.md#useactivedescendant): use the hook
+for a list of your own that works in the same way. A menu that a key opens has its
 first option highlighted. After a pick with Enter, the focus goes back to the
 trigger. When an option removes the trigger (the row of the menu), the focus
 goes to the nearest element around the trigger that is still there.
+
+The preview card is the description of its option, so a screen reader reads
+it with the highlighted option.
 
 ## CSS variables
 

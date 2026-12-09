@@ -13,8 +13,8 @@ The other props are the props of a [`MediaCard`](https://react-ui.datocms.com/Li
 | `selection` | `MediaCardSelection & { checkbox: 'hover' \| 'always'; } \| MediaCardSelection & { checkbox?: never }` | No | | |
 | `dragging` | `boolean` | No | | The card is the one that the user drags: it fades. |
 | `actions` | `MediaCardAction[]` | No | | The buttons on the media. They show when the pointer is on the card. A touch screen shows them in the ⋮ menu. A disabled action is removed. |
-| `to` (variant) | `string` | No | | The page that the card opens. The media is a link, so the user can open the page in a new tab. |
 | `compact` | `boolean` | No | | A small card, for example in a gallery with many items. The actions on the media are in a column. |
+| `to` (variant) | `string` | No | | The page that the card opens. The media is a link, so the user can open the page in a new tab. |
 | `upload` | `string \| UploadPreviewUpload \| null` | Yes | | The asset as `ctx` gives it, or its ID. An ID loads through the provider of the host: `Canvas` mounts it. `null` is an asset that does not exist: the preview shows a blank file icon. |
 | `preferredLocale` | `string` | No | | The locale of the default metadata of the asset, for the caption, for example the locale of the field. When it has no value, the caption uses the main locale of the project, which the provider of the host gives. |
 | `fieldValue` | `UploadFieldValue` | No | | The value of the field that holds the asset. Its title and alternate text come before the default metadata of the asset, and its `poster_time` gives the frame of a video. |
@@ -36,8 +36,8 @@ The other props are the props of a [`MediaCard`](https://react-ui.datocms.com/Li
 | `selection` | `MediaCardSelection & { checkbox: 'hover' \| 'always'; } \| MediaCardSelection & { checkbox?: never }` | No | | |
 | `dragging` | `boolean` | No | | The card is the one that the user drags: it fades. |
 | `actions` | `MediaCardAction[]` | No | | The buttons on the media. They show when the pointer is on the card. A touch screen shows them in the ⋮ menu. A disabled action is removed. |
-| `to` (variant) | `string` | No | | The page that the card opens. The media is a link, so the user can open the page in a new tab. |
 | `compact` | `boolean` | No | | A small card, for example in a gallery with many items. The actions on the media are in a column. |
+| `to` (variant) | `string` | No | | The page that the card opens. The media is a link, so the user can open the page in a new tab. |
 | `children` | `ReactNode` | Yes | | The preview of the asset, an `UploadPreview` |
 | `caption` | `MediaCardCaption` | No | | The text below the preview. Use `uploadCaption` to get it from the metadata of the asset. |
 | `progress` | `UploadCardProgress` | No | | The asset uploads. The caption shows in the subtle ink. Without a caption, the caption shows the percent or the analysis. |

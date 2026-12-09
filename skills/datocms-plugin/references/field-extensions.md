@@ -214,7 +214,7 @@ ctx.toggleField(path, show)        // Show/hide a field
 ctx.disableField(path, disable)    // Enable/disable a field
 ctx.scrollToField(path, locale?)   // Scroll to a field
 ctx.saveCurrentItem(showToast?)    // Trigger form save
-ctx.openItemFormSidebar(sidebarId, { parameters? })  // Open one of this plugin's itemFormSidebars; parameters merge into its ctx.parameters (3.0.0-next)
+ctx.openItemFormSidebar(sidebarId, { parameters? })  // Open one of this plugin's itemFormSidebars; parameters merge into its ctx.parameters (3.0.0+)
 ctx.formValuesToItem(formValues, skipUnchanged?) // Convert form state to API Item
 ctx.itemToFormValues(item)         // Convert API Item to form state
 ```

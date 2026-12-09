@@ -1,5 +1,5 @@
 # synced_from_name: datocms-plugin-design
-# synced_from_description_sha256: 3f26b79695c753521c4c0979147d9cd457b50f2030e7858a694f85d83af22161
+# synced_from_description_sha256: 87f5aead81f208827243b02ec952586b9bfd132327d7c25b6ca2b584c6ab22a5
 interface:
   display_name: "DatoCMS Plugin Design"
   short_description: "Native-looking plugin UI with datocms-react-ui 3.1"

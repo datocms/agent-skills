@@ -270,7 +270,7 @@ if (result === 'delete') {
 }
 ```
 
-For an action that cannot be undone, add `explicitConfirmation: { label, confirmString }` (the user must type `confirmString` before the choices turn on) and/or `acknowledgement: 'label'` (a switch the user must turn on first). Both are optional and exist in 3.0.0-next (2.6.0-next.0); an older CMS ignores them and shows the plain panel.
+For an action that cannot be undone, add `explicitConfirmation: { label, confirmString }` (the user must type `confirmString` before the choices turn on) and/or `acknowledgement: 'label'` (a switch the user must turn on first). Both are optional, `datocms-plugin-sdk` 3.0.0+; an older CMS ignores them and shows the plain panel.
 
 ## Key Notes
 

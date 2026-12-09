@@ -29,9 +29,9 @@ ctx.isEnvironmentPrimary;
 ctx.owner; // Account | Organization
 ctx.account; // deprecated, Account | undefined; use ctx.owner
 ctx.ui.locale;
-ctx.ui.dateFormat; // date-fns pattern, e.g. 'dd/MM/yyyy' (3.0.0-next; not in 2.5.0 types)
-ctx.ui.timezone; // IANA name, e.g. 'Europe/Rome' (3.0.0-next)
-ctx.ui.twentyFourHour; // boolean (3.0.0-next)
+ctx.ui.dateFormat; // date-fns pattern, e.g. 'dd/MM/yyyy' (3.0.0+)
+ctx.ui.timezone; // IANA name, e.g. 'Europe/Rome' (3.0.0+)
+ctx.ui.twentyFourHour; // boolean (3.0.0+)
 ctx.cdaEndpointUrl;
 ctx.cmaBaseUrl;
 ctx.cssDesignTokens;
@@ -48,9 +48,9 @@ ctx.loadItemTypeFieldsets(itemTypeId);
 ctx.loadFieldsUsingPlugin();
 ctx.loadUsers();
 ctx.loadSsoUsers();
-ctx.loadItems(itemIds); // 3.0.0-next: Array<Item | null>, same order as input
-ctx.loadUploads(uploadIds); // 3.0.0-next: Array<Upload | null>
-ctx.loadItemPresentationInfo(itemsOrIds, options); // 3.0.0-next: Array<ResolvedItemPresentationInfo | null>
+ctx.loadItems(itemIds); // 3.0.0+: Array<Item | null>, same order as input
+ctx.loadUploads(uploadIds); // 3.0.0+: Array<Upload | null>
+ctx.loadItemPresentationInfo(itemsOrIds, options); // 3.0.0+: Array<ResolvedItemPresentationInfo | null>
 ctx.updatePluginParameters(params);
 ctx.updateFieldAppearance(fieldId, changes);
 ctx.alert(message); // do not await: settles when the user closes the toast
@@ -67,7 +67,7 @@ ctx.openConfirm(options);
 ctx.navigateTo(path);
 ```
 
-`loadItems`, `loadUploads` and `loadItemPresentationInfo` first ship in `datocms-plugin-sdk` 3.0.0-next.4 and return `null` for a missing or unreadable entry; an older host lacks them, so check `typeof ctx.loadItems === 'function'` first. In item-form contexts, `ctx.openItemFormSidebar(sidebarId, { parameters })` opens one of the plugin's `itemFormSidebars`; `parameters` are merged into that sidebar's `ctx.parameters` (3.0.0-next; 2.6.0-next.2).
+`loadItems`, `loadUploads` and `loadItemPresentationInfo` first ship in `datocms-plugin-sdk` 3.0.0 and return `null` for a missing or unreadable entry; an older host lacks them, so check `typeof ctx.loadItems === 'function'` first. In item-form contexts, `ctx.openItemFormSidebar(sidebarId, { parameters })` opens one of the plugin's `itemFormSidebars`; `parameters` are merged into that sidebar's `ctx.parameters` (3.0.0+).
 
 ## Entity repositories
 

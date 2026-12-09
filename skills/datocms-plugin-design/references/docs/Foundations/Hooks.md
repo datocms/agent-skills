@@ -9,6 +9,211 @@ import { useDebouncedValue } from 'datocms-react-ui/hooks/useDebouncedValue';
 
 The hooks need no [`Canvas`](https://react-ui.datocms.com/Plugin/Canvas.md): they work in any React component.
 
+## useActiveDescendant
+
+Moves a highlight through a list of options while the focus stays in
+another element: a search field, a menu, a text editor. This is the
+active descendant pattern of WAI-ARIA: the element with the focus points to
+the highlighted option with `aria-activedescendant`. [`Dropdown`](https://react-ui.datocms.com/Actions/Dropdown.md) uses it for
+its menus.
+
+Each option is an element with an `id`, inside the element of `listRef`.
+By default an option is an element with `role="option"`: give
+`optionSelector` for another selector. Then:
+
+- Put `highlightedId` in the `aria-activedescendant` attribute of the
+  element that has the focus.
+- Send the `onKeyDown` events of that element to `handleKeyDown`. It moves
+  the highlight with Arrow Down and Arrow Up, and calls `onPick` on Enter.
+  It returns true when it handles the key, so you can stop the propagation.
+- On a pointer move, call `setHighlighted({ id, source: 'pointer' })`, so
+  the pointer and the keys move one highlight.
+- Render the highlight of each option from `highlighted`. Its `source` says
+  which input moved it: open a preview of the option only for `keyboard`.
+
+The arrow keys skip an option with `aria-disabled="true"`, and they wrap
+around. A keyboard move scrolls the option into view.
+
+### Search
+
+Give the search term in `searchTerm`, and render only the options that
+match. When the term changes, the option with the best rank gets the
+highlight. Write the rank of each option in its `SEARCH_RANK_ATTRIBUTE`,
+with `searchRank` (`datocms-react-ui/utils/searchRank`):
+
+```tsx
+const rank = searchRank(term, option.label, option.keywords);
+// SearchRank.None: the option does not match. Do not render it.
+<div role="option" id={id} {...{ [SEARCH_RANK_ATTRIBUTE]: rank }} />
+```
+
+The ranks go from `SearchRank.Start` (the label starts with the term) to
+`SearchRank.WordStart`, `SearchRank.Contains`, `SearchRank.Keyword` and
+`SearchRank.Fuzzy`. The case is not important. Among equal ranks, the first
+option in the list gets the highlight. A list that sorts its options by rank
+needs no attribute.
+
+### When the options change
+
+The hook reads the options from the document only when the highlight moves
+and when `searchTerm` changes. It does not watch the list:
+
+- When the options change without a new term (results that load from a
+  server), call `highlightFirst` yourself.
+- A list that mounts after your component (in a [`Modal`](https://react-ui.datocms.com/Overlays/Modal.md), for example) has
+  no highlight. Call `highlightFirst` when it mounts.
+- When an option leaves the list, `highlightedId` can still point to it
+  until the next move.
+
+### useRovingKeyDown or useActiveDescendant
+
+[useRovingKeyDown](#userovingkeydown) moves the focus from item to item:
+use it for a group of controls, such as tabs or a radio group.
+useActiveDescendant keeps the focus where the user types, and moves only a
+highlight: use it for a menu, a combobox or a list of suggestions in an
+editor.
+
+```tsx
+function useActiveDescendant(config: {
+  listRef: RefObject<HTMLElement | null>;
+  optionSelector?: string;
+  searchTerm?: string;
+  onPick?: (id: string, event: KeyboardEvent<Element>) => void;
+}): {
+  highlighted: { id: string; source: 'keyboard' | 'pointer' } | null;
+  setHighlighted: (
+    option: { id: string; source: 'keyboard' | 'pointer' } | null,
+  ) => void;
+  highlightedId: string | undefined;
+  highlightFirst: () => void;
+  highlightNext: () => void;
+  highlightPrevious: () => void;
+  pickHighlighted: (event: KeyboardEvent<Element>) => void;
+  handleKeyDown: (event: KeyboardEvent<Element>) => boolean;
+};
+
+function searchRank(
+  term: string,
+  label: string,
+  keywords?: readonly string[],
+): SearchRank;
+```
+
+Type “en”: English gets the highlight before Bengali, because its name
+starts with the text. Then use the arrow keys and Enter.
+
+```tsx
+import FieldWrapper from 'datocms-react-ui/FieldWrapper';
+import {
+  SEARCH_RANK_ATTRIBUTE,
+  useActiveDescendant,
+} from 'datocms-react-ui/hooks/useActiveDescendant';
+import StringInput from 'datocms-react-ui/StringInput';
+import { SearchRank, searchRank } from 'datocms-react-ui/utils/searchRank';
+import React, { useRef, useState } from 'react';
+
+const LANGUAGES = [
+  { code: 'bn', label: 'Bengali' },
+  { code: 'en', label: 'English' },
+  { code: 'fr', label: 'French' },
+  { code: 'de', label: 'German' },
+  { code: 'it', label: 'Italian' },
+  { code: 'ja', label: 'Japanese' },
+  { code: 'pt-BR', label: 'Portuguese (Brazil)' },
+];
+
+// The id of an option must be unique in the page
+const optionId = (code: string) => `language-option-${code}`;
+
+export default function ActiveDescendant() {
+  const [term, setTerm] = useState<string | null>('');
+  const [picked, setPicked] = useState<string | null>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+
+  const pick = (id: string) =>
+    setPicked(
+      LANGUAGES.find((language) => optionId(language.code) === id)?.label ??
+        null,
+    );
+
+  const { highlighted, setHighlighted, highlightedId, handleKeyDown } =
+    useActiveDescendant({
+      listRef,
+      searchTerm: term ?? '',
+      onPick: pick,
+    });
+
+  const matches = LANGUAGES.map((language) => ({
+    language,
+    rank: searchRank(term ?? '', language.label, [language.code]),
+  })).filter(({ rank }) => rank !== SearchRank.None);
+
+  return (
+    <div style={{ display: 'grid', gap: 'var(--spacing-m)', maxWidth: 400 }}>
+      <FieldWrapper label="Language">
+        <StringInput
+          value={term}
+          onChange={setTerm}
+          role="combobox"
+          aria-controls="languages"
+          aria-expanded={matches.length > 0}
+          aria-autocomplete="list"
+          aria-activedescendant={highlightedId}
+          autoComplete="off"
+          onKeyDown={handleKeyDown}
+        />
+      </FieldWrapper>
+      <div
+        id="languages"
+        role="listbox"
+        aria-label="Languages"
+        ref={listRef}
+        style={{
+          border: '1px solid var(--color--border)',
+          borderRadius: 'var(--radius-s)',
+          padding: 'var(--spacing-s)',
+        }}
+      >
+        {matches.map(({ language, rank }) => {
+          const id = optionId(language.code);
+          const isHighlighted = highlighted?.id === id;
+
+          return (
+            <div
+              key={language.code}
+              id={id}
+              role="option"
+              aria-selected={isHighlighted}
+              {...{ [SEARCH_RANK_ATTRIBUTE]: rank }}
+              // The focus stays in the field
+              tabIndex={-1}
+              onMouseDown={(event) => event.preventDefault()}
+              onMouseMove={() => {
+                if (!isHighlighted) setHighlighted({ id, source: 'pointer' });
+              }}
+              onClick={() => pick(id)}
+              style={{
+                padding: 'var(--spacing-s)',
+                borderRadius: 'var(--radius-s)',
+                cursor: 'pointer',
+                background: isHighlighted
+                  ? 'var(--color--surface-raised-hover)'
+                  : undefined,
+              }}
+            >
+              {language.label}
+            </div>
+          );
+        })}
+      </div>
+      <p>
+        Picked: <strong>{picked ?? 'nothing yet'}</strong>
+      </p>
+    </div>
+  );
+}
+```
+
 ## useAsyncSelectOptions
 
 Loads the options of a [`SelectInput`](https://react-ui.datocms.com/Forms/SelectInput.md) from a server, as the user types: for
@@ -502,7 +707,9 @@ Only the left and right arrows move the focus, unless `vertical` is true.
 Then the up and down arrows move it too. The selected item has
 `tabIndex={0}`, the others `tabIndex={-1}`, so Tab goes to the selected
 item and then out of the group. For a standard control, use
-[`SegmentedControl`](https://react-ui.datocms.com/Navigation/SegmentedControl.md), [`RadioGroupInput`](https://react-ui.datocms.com/Forms/ChoiceInputs.md) or [`Tabs`](https://react-ui.datocms.com/Navigation/Tabs.md).
+[`SegmentedControl`](https://react-ui.datocms.com/Navigation/SegmentedControl.md), [`RadioGroupInput`](https://react-ui.datocms.com/Forms/ChoiceInputs.md) or [`Tabs`](https://react-ui.datocms.com/Navigation/Tabs.md). To keep the focus in a
+field and move only a highlight, use
+[useActiveDescendant](#useactivedescendant).
 
 ```tsx
 function useRovingKeyDown(
