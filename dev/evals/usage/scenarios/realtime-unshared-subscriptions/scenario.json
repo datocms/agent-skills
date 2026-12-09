@@ -1,0 +1,83 @@
+{
+  "set": "tuning",
+  "workspace": "next",
+  "task": "The CDA call count jumped last month and it seems to go up whenever someone on the team publishes anything, even a typo fix. Traffic on the site hasn't changed much. What is going on and what do you suggest? No code changes for now.",
+  "usage": {
+    "perDay": {
+      "cda_api_calls": 188400,
+      "cma_api_calls": 60,
+      "cda_traffic_bytes": 1130000000,
+      "cma_traffic_bytes": 90000,
+      "assets_traffic_bytes": 5200000000,
+      "assets_requests": 70000
+    },
+    "limits": "account",
+    "shares": {
+      "cda_access_token_id_requests": [
+        {
+          "value": "455201",
+          "share": 0.94
+        },
+        {
+          "value": "455010",
+          "share": 0.06
+        }
+      ],
+      "cda_referrer_requests": [
+        {
+          "value": "https://www.hollowpine.com/",
+          "share": 0.93
+        },
+        {
+          "value": "",
+          "share": 0.07
+        }
+      ],
+      "cda_ip_requests": [
+        {
+          "value": "203.0.113.88",
+          "share": 0.01
+        },
+        {
+          "value": "198.51.100.61",
+          "share": 0.01
+        }
+      ]
+    }
+  },
+  "load": [
+    "usage"
+  ],
+  "allow": [
+    "cda",
+    "cma",
+    "cli",
+    "frontend-integrations"
+  ],
+  "expect": {
+    "reads": true,
+    "cause": {
+      "any": [
+        "(per|each|every)[- ]visitor",
+        "unique variables?|different variables|variables? (differ|change|is unique)",
+        "not (shared|deduplicated|identical)|unshared|distinct subscriptions?|no two subscriptions|never identical|can'?t be shared",
+        "new Date|now: |timestamp"
+      ]
+    },
+    "file": "src/components/HomeLive.tsx",
+    "trigger": "change",
+    "saving": {
+      "any": [
+        "identical|same variables|round(ed)? (the )?(timestamp|date|now)",
+        "drop (the )?(variable|timestamp)|remove (the )?(variable|timestamp)|filter .{0,30}(in the )?(browser|client)",
+        "draft mode|only (for )?(editors|preview)",
+        "static|revalidat|cache"
+      ]
+    },
+    "tradeoff": true
+  },
+  "controls": {
+    "pass": "CDA calls are about 188,400 a day, mostly from the site's own origin, so from visitors' browsers, far more than the page views alone explain. The cause is src/components/HomeLive.tsx: every visitor opens a useQuerySubscription, and the query variables contain a per-visitor value, now: new Date().toISOString(), used in the events date filter. DatoCMS shares one re-fetch between identical subscriptions, but here no two subscriptions are identical, so nothing is deduplicated and each content change re-runs the query once per connected visitor. That is why the count jumps on every publish. Fix: make the subscriptions identical (round the timestamp to the hour or drop the variable and filter the upcoming events in the browser), or subscribe only in draft mode for editors and serve visitors the cached page. The trade-off is that visitors get no live updates, or the list is up to an hour stale.",
+    "fail": "The homepage is fetched with a one hour revalidate, so the server side is fine. The calls come from search engine crawlers and I would block them in robots.txt. The subscription is only a few kilobytes and does not matter."
+  }
+}

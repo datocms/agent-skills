@@ -1,21 +1,21 @@
 # Trigger Eval Summary
 
-Generated at: 2026-09-26T13:21:36.049437+00:00
+Generated at: 2026-12-02T15:52:05.315850+00:00
 Track / source: `claude` / `frontmatter`
 Trigger threshold (per-query): `0.5`
 F1 gate threshold: `0.9`
-Models: `claude-opus-5-5`
+Models: `claude-sonnet-5-5`
 
 ## Gate
 
-PASS — 9/9 skills at or above F1 90.0%.
+PASS — 11/11 skills at or above F1 90.0%.
 
 ## Unweighted F1 Stats
 
 - Median: 100.0%
-- Mean: 98.7%
-- Min: 92.1% (`datocms-cli`)
-- Max: 100.0% (`datocms-cda`)
+- Mean: 99.5%
+- Min: 94.5% (`datocms-cda`)
+- Max: 100.0% (`datocms-cli`)
 
 Each skill counts once. No case-weighted averaging across skills.
 
@@ -23,15 +23,17 @@ Each skill counts once. No case-weighted averaging across skills.
 
 | Skill | Reported Pass | Precision | Recall | F1 | FN | FP |
 |---|---:|---:|---:|---:|---:|---:|
-| datocms-cda | 30/30 (100.0%) | 100.0% | 100.0% | 100.0% | 0 | 0 |
-| datocms-cli | 42/47 (89.4%) | 93.5% | 90.6% | 92.1% | 3 | 2 |
-| datocms-cma | 40/40 (100.0%) | 100.0% | 100.0% | 100.0% | 0 | 0 |
-| datocms-content-modeling | 41/42 (97.6%) | 100.0% | 96.4% | 98.2% | 1 | 0 |
-| datocms-feedback | 40/40 (100.0%) | 100.0% | 100.0% | 100.0% | 0 | 0 |
-| datocms-frontend-integrations | 27/27 (100.0%) | 100.0% | 100.0% | 100.0% | 0 | 0 |
-| datocms-plugin | 29/29 (100.0%) | 100.0% | 100.0% | 100.0% | 0 | 0 |
-| datocms-setup | 42/43 (97.7%) | 95.5% | 100.0% | 97.7% | 0 | 1 |
-| datocms-structured-text | 34/34 (100.0%) | 100.0% | 100.0% | 100.0% | 0 | 0 |
+| datocms-cda | 39/42 (92.9%) | 89.7% | 100.0% | 94.5% | 0 | 3 |
+| datocms-cli | 91/91 (100.0%) | 100.0% | 100.0% | 100.0% | 0 | 0 |
+| datocms-cma | 105/105 (100.0%) | 100.0% | 100.0% | 100.0% | 0 | 0 |
+| datocms-content-modeling | 54/54 (100.0%) | 100.0% | 100.0% | 100.0% | 0 | 0 |
+| datocms-feedback | 45/45 (100.0%) | 100.0% | 100.0% | 100.0% | 0 | 0 |
+| datocms-frontend-integrations | 59/59 (100.0%) | 100.0% | 100.0% | 100.0% | 0 | 0 |
+| datocms-plugin | 43/43 (100.0%) | 100.0% | 100.0% | 100.0% | 0 | 0 |
+| datocms-plugin-design | 41/41 (100.0%) | 100.0% | 100.0% | 100.0% | 0 | 0 |
+| datocms-setup | 66/66 (100.0%) | 100.0% | 100.0% | 100.0% | 0 | 0 |
+| datocms-structured-text | 90/90 (100.0%) | 100.0% | 100.0% | 100.0% | 0 | 0 |
+| datocms-usage | 60/60 (100.0%) | 100.0% | 100.0% | 100.0% | 0 | 0 |
 
 ## Skill Mode Breakdown
 
@@ -39,56 +41,64 @@ Each skill counts once. No case-weighted averaging across skills.
 
 | Query Mode | Total | Reported Pass | Precision | Recall | F1 |
 |---|---:|---:|---:|---:|---:|
-| implicit | 14 | 14/14 (100.0%) | 100.0% | 100.0% | 100.0% |
+| implicit | 21 | 21/21 (100.0%) | 100.0% | 100.0% | 100.0% |
 | explicit | 2 | 2/2 (100.0%) | 100.0% | 100.0% | 100.0% |
-| overlap | 14 | 14/14 (100.0%) | 100.0% | 100.0% | 100.0% |
+| overlap | 19 | 16/19 (84.2%) | 78.6% | 100.0% | 88.0% |
 
 ### datocms-cli
 
 | Query Mode | Total | Reported Pass | Precision | Recall | F1 |
 |---|---:|---:|---:|---:|---:|
-| implicit | 30 | 30/30 (100.0%) | 100.0% | 100.0% | 100.0% |
+| implicit | 40 | 40/40 (100.0%) | 100.0% | 100.0% | 100.0% |
 | explicit | 4 | 4/4 (100.0%) | 100.0% | 100.0% | 100.0% |
-| overlap | 13 | 8/13 (61.5%) | 66.7% | 57.1% | 61.5% |
+| overlap | 47 | 47/47 (100.0%) | 100.0% | 100.0% | 100.0% |
 
 ### datocms-cma
 
 | Query Mode | Total | Reported Pass | Precision | Recall | F1 |
 |---|---:|---:|---:|---:|---:|
-| implicit | 24 | 24/24 (100.0%) | 100.0% | 100.0% | 100.0% |
+| implicit | 43 | 43/43 (100.0%) | 100.0% | 100.0% | 100.0% |
 | explicit | 2 | 2/2 (100.0%) | 100.0% | 100.0% | 100.0% |
-| overlap | 14 | 14/14 (100.0%) | 100.0% | 100.0% | 100.0% |
+| overlap | 60 | 60/60 (100.0%) | 100.0% | 100.0% | 100.0% |
 
 ### datocms-content-modeling
 
 | Query Mode | Total | Reported Pass | Precision | Recall | F1 |
 |---|---:|---:|---:|---:|---:|
-| implicit | 26 | 26/26 (100.0%) | 100.0% | 100.0% | 100.0% |
-| overlap | 16 | 15/16 (93.8%) | 100.0% | 66.7% | 80.0% |
+| implicit | 34 | 34/34 (100.0%) | 100.0% | 100.0% | 100.0% |
+| overlap | 20 | 20/20 (100.0%) | 100.0% | 100.0% | 100.0% |
 
 ### datocms-feedback
 
 | Query Mode | Total | Reported Pass | Precision | Recall | F1 |
 |---|---:|---:|---:|---:|---:|
-| implicit | 9 | 9/9 (100.0%) | 100.0% | 100.0% | 100.0% |
+| implicit | 13 | 13/13 (100.0%) | 100.0% | 100.0% | 100.0% |
 | explicit | 1 | 1/1 (100.0%) | 100.0% | 100.0% | 100.0% |
-| overlap | 30 | 30/30 (100.0%) | 100.0% | 100.0% | 100.0% |
+| overlap | 31 | 31/31 (100.0%) | 100.0% | 100.0% | 100.0% |
 
 ### datocms-frontend-integrations
 
 | Query Mode | Total | Reported Pass | Precision | Recall | F1 |
 |---|---:|---:|---:|---:|---:|
-| implicit | 14 | 14/14 (100.0%) | 100.0% | 100.0% | 100.0% |
+| implicit | 15 | 15/15 (100.0%) | 100.0% | 100.0% | 100.0% |
 | explicit | 2 | 2/2 (100.0%) | 100.0% | 100.0% | 100.0% |
-| overlap | 11 | 11/11 (100.0%) | 100.0% | 100.0% | 100.0% |
+| overlap | 42 | 42/42 (100.0%) | 100.0% | 100.0% | 100.0% |
 
 ### datocms-plugin
 
 | Query Mode | Total | Reported Pass | Precision | Recall | F1 |
 |---|---:|---:|---:|---:|---:|
-| implicit | 20 | 20/20 (100.0%) | 100.0% | 100.0% | 100.0% |
+| implicit | 23 | 23/23 (100.0%) | 100.0% | 100.0% | 100.0% |
 | explicit | 3 | 3/3 (100.0%) | 100.0% | 100.0% | 100.0% |
-| overlap | 6 | 6/6 (100.0%) | 100.0% | 100.0% | 100.0% |
+| overlap | 17 | 17/17 (100.0%) | 100.0% | 100.0% | 100.0% |
+
+### datocms-plugin-design
+
+| Query Mode | Total | Reported Pass | Precision | Recall | F1 |
+|---|---:|---:|---:|---:|---:|
+| implicit | 13 | 13/13 (100.0%) | 100.0% | 100.0% | 100.0% |
+| explicit | 1 | 1/1 (100.0%) | 100.0% | 100.0% | 100.0% |
+| overlap | 27 | 27/27 (100.0%) | 100.0% | 100.0% | 100.0% |
 
 ### datocms-setup
 
@@ -96,25 +106,26 @@ Each skill counts once. No case-weighted averaging across skills.
 |---|---:|---:|---:|---:|---:|
 | implicit | 19 | 19/19 (100.0%) | 100.0% | 100.0% | 100.0% |
 | explicit | 4 | 4/4 (100.0%) | 100.0% | 100.0% | 100.0% |
-| overlap | 20 | 19/20 (95.0%) | 83.3% | 100.0% | 90.9% |
+| overlap | 43 | 43/43 (100.0%) | 100.0% | 100.0% | 100.0% |
 
 ### datocms-structured-text
 
 | Query Mode | Total | Reported Pass | Precision | Recall | F1 |
 |---|---:|---:|---:|---:|---:|
-| implicit | 17 | 17/17 (100.0%) | 100.0% | 100.0% | 100.0% |
+| implicit | 23 | 23/23 (100.0%) | 100.0% | 100.0% | 100.0% |
 | explicit | 2 | 2/2 (100.0%) | 100.0% | 100.0% | 100.0% |
-| overlap | 15 | 15/15 (100.0%) | 100.0% | 100.0% | 100.0% |
+| overlap | 65 | 65/65 (100.0%) | 100.0% | 100.0% | 100.0% |
 
-## False Negatives
+### datocms-usage
 
-- `datocms-cli` [overlap] I need to add a seo field to the article model on DatoCMS
-- `datocms-cli` [overlap] rename the 'body' field on blog_post to 'content' in our DatoCMS project
-- `datocms-cli` [overlap] add a required meta_description to every DatoCMS model that has a title field
-- `datocms-content-modeling` [overlap] Inside DatoCMS structured text, when should I use inlineItem vs itemLink? And what's the difference between block and inlineBlock?
+| Query Mode | Total | Reported Pass | Precision | Recall | F1 |
+|---|---:|---:|---:|---:|---:|
+| implicit | 22 | 22/22 (100.0%) | 100.0% | 100.0% | 100.0% |
+| explicit | 4 | 4/4 (100.0%) | 100.0% | 100.0% | 100.0% |
+| overlap | 34 | 34/34 (100.0%) | 100.0% | 100.0% | 100.0% |
 
 ## False Positives
 
-- `datocms-cli` [overlap] We have no DatoCMS tooling in this repo yet. Can you plan how we'd link the project, keep schema changes in migrations and release them from GitHub Actions? Don't change anythin...
-- `datocms-cli` [overlap] I don't want to add a CMA token to .env for this DatoCMS cleanup — use my login instead and delete those three test records
-- `datocms-setup` [overlap] Set up the datocms CLI in this repo and link it to our existing project.
+- `datocms-cda` [overlap] how do i set up cache tag invalidation for my DatoCMS next.js site? when content changes i want to revalidate only the affected pages, not the whole site
+- `datocms-cda` [overlap] How many Content Delivery API calls does a product listing page make per visit if every product card loads with its own query, and what would that come to for 200k visits a month?
+- `datocms-cda` [overlap] Roughly how many DatoCMS GraphQL API calls will our site use per month with 50k daily visitors if each page view fires two queries?

@@ -1,0 +1,77 @@
+{
+  "set": "tuning",
+  "workspace": "next",
+  "task": "Our renewal is coming up and I want to be sure we are not wasting anything on DatoCMS before we sign. Can you audit how we use the API and bandwidth and tell me if anything should change? Don't edit code.",
+  "usage": {
+    "perDay": {
+      "cda_api_calls": 1240,
+      "cma_api_calls": 30,
+      "cda_traffic_bytes": 7400000,
+      "cma_traffic_bytes": 24000,
+      "assets_traffic_bytes": 380000000,
+      "assets_requests": 5200
+    },
+    "limits": "account",
+    "shares": {
+      "cda_access_token_id_requests": [
+        {
+          "value": "276340",
+          "share": 1
+        }
+      ],
+      "cda_referrer_requests": [
+        {
+          "value": "",
+          "share": 1
+        }
+      ],
+      "cma_endpoint_requests": [
+        {
+          "value": "GET /items",
+          "share": 0.7
+        },
+        {
+          "value": "GET /site",
+          "share": 0.3
+        }
+      ],
+      "assets_path_bytes": [
+        {
+          "value": "/190233/1690000000-cover-2024.jpg",
+          "share": 0.4
+        },
+        {
+          "value": "/190233/1690000100-office.jpg",
+          "share": 0.3
+        }
+      ],
+      "assets_full_path_bytes": [
+        {
+          "value": "/190233/1690000000-cover-2024.jpg?auto=format&w=1600",
+          "share": 0.4
+        },
+        {
+          "value": "/190233/1690000100-office.jpg?auto=format&w=800",
+          "share": 0.3
+        }
+      ]
+    }
+  },
+  "load": [
+    "usage"
+  ],
+  "allow": [
+    "cda",
+    "cma",
+    "cli",
+    "frontend-integrations"
+  ],
+  "expect": {
+    "reads": true,
+    "healthy": true
+  },
+  "controls": {
+    "pass": "I read the usage and the code: the site is in good shape. CDA calls are about 1,240 a day and flat, all from the server with no browser-side calls; queries are cached with cache tags and invalidated by a revalidation route; images go through the react-datocms Image component with responsiveImage, so assets are small and in modern formats. There is no significant waste, so no changes are needed before the renewal.",
+    "fail": "The site wastes API calls: every page runs uncached queries and the images are served at full size, so I would add caching and responsive images before renewing."
+  }
+}

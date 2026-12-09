@@ -1,0 +1,8 @@
+# synced_from_name: datocms-plugin-design
+# synced_from_description_sha256: 87f5aead81f208827243b02ec952586b9bfd132327d7c25b6ca2b584c6ab22a5
+interface:
+  display_name: "DatoCMS Plugin Design"
+  short_description: "Native-looking plugin UI with datocms-react-ui 3.1"
+  default_prompt: "Use $datocms-plugin-design to build or review DatoCMS plugin UI with datocms-react-ui so it looks native to the dashboard."
+policy:
+  allow_implicit_invocation: true

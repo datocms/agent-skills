@@ -56,7 +56,7 @@ For full mechanic and ordering rules, see `../../datocms-cma/references/schema.m
 
 ### `singleton`
 
-Marks model as single-instance. DatoCMS lazily auto-creates record on first UI visit or API call — `model.meta.has_singleton_item` initially `false`, flips when record materializes.
+Marks model as single-instance. Nothing creates its record: `model.meta.has_singleton_item` stays `false` until the first `items.create` or the editor's first save (the dashboard opens an empty form); a second create fails with `DUPLICATE_SINGLETON`.
 
 **Use for:** site settings, global config, footer, header, homepage, "about the company" — anything where exactly one record by definition.
 
@@ -66,7 +66,7 @@ Block models can't be singletons (attribute applies to models only).
 
 ### `draft_mode_active`
 
-Adds draft/published distinction to records — editors save drafts and explicitly publish. Required for visual editing and preview workflows.
+Adds draft/published distinction to records — editors save drafts and explicitly publish. Without it every save is live, so there is no unpublished version for a preview to show.
 
 **Always set `true` on every non-block model.** No exceptions for "internal" or "settings" models — cost of having draft mode unused is zero, cost of retrofitting it later (or shipping half-finished save) is real. Default on, always.
 
@@ -88,11 +88,11 @@ Flag has no effect unless `draft_mode_active: true` also set. Both must be `fals
 
 ### `all_locales_required`
 
-When `true`, every localized field must have value in every project locale before record can be published.
+When `true`, every localized field of a stored record carries every project locale. On create a missing locale is filled with `null`; on update a locale cannot be removed (`INVALID_LOCALES`). A value may be empty unless the field is `required`. A selective publication of a record with no published version must list every locale, and a selective unpublish is always refused (`ALL_LOCALES_MUST_BE_PUBLISHED`): unpublish the whole record.
 
 **Use when:** team operates strict translation parity (legal content, structured data feeds, consistent product catalogs).
 
-**Skip when:** locales fall back gracefully or content added per locale on rolling basis (typical editorial workflow). Forcing `all_locales_required: true` on editorial site usually backfires — editors stop publishing because Italian translations aren't ready.
+**Skip when:** locales fall back gracefully or content added per locale on rolling basis (typical editorial workflow). Forcing `all_locales_required: true` on editorial site usually backfires — editors stop publishing because required fields have no Italian value yet.
 
 Default (`false`) lets you publish record with only some locales populated; CDA serves whatever is there.
 
@@ -106,7 +106,7 @@ Model can use exactly one ordering strategy at time. Setting two of these togeth
 | **Hierarchical tree** | `tree: true` | Drag-and-drop with indenting; parent/children built in | Categories, doc sections, anything that's "X is a kind of Y." See `taxonomy-classification.md`. |
 | **By a field** | `ordering_field: { id, type: "field" }` + `ordering_direction` | Records sort by that field automatically | Natural sort key model already has: `event_date`, `priority`, `position_in_album` |
 | **By a meta timestamp** | `ordering_meta: 'created_at' \| 'updated_at' \| 'first_published_at' \| 'published_at'` + `ordering_direction` | Records sort by record metadata | Pure chronological feeds where model has no domain-specific date field |
-| **None (default)** | All of above null/false | Records appear in creation order | Reference data, lookup tables, anything where order is irrelevant |
+| **None (default)** | All of above null/false | Records appear last-updated first | Reference data, lookup tables, anything where order is irrelevant |
 
 ### Decision shortcuts
 

@@ -1,18 +1,17 @@
 ---
 name: datocms-cli
 description: >-
-  DatoCMS CLI (datocms) — command-line migrations, schema codegen, schema
-  inspection, one-off CMA calls, typed TypeScript CMA scripts, env operations,
-  deployment workflows, multi-project profile syncing. Use for datocms CLI
-  commands/scripts: migrations:new, migrations:run; schema:generate;
-  schema:inspect (dump models, blocks, fields, validators, appearance,
-  fieldsets, nested blocks, referenced/embedding models); cma:call, cma:docs,
-  cma:script (ad-hoc typed TS with ambient client/Schema globals); migration
-  scaffolding for models/fields/blocks; CLI setup via datocms.config.json +
-  profiles; OAuth (login/logout/whoami); projects:list; project link/unlink;
-  env list/fork/promote/rename/destroy; maintenance-mode toggle; CI/CD
-  migration pipelines; blueprint/client project sync; imports from WordPress
-  or Contentful (assets + content); CLI plugin management.
+  Load BEFORE running or writing anything with the DatoCMS CLI (`datocms`) apart
+  from record edits: schema migrations (`migrations:new`, `migrations:run`,
+  migration scripts) and any request to add, rename, change or remove a model,
+  block or field that does not say to skip migrations; read-only schema
+  inspection (`schema:inspect`: fields, validators, where a block or model is
+  used); `schema:generate` types; environments (fork, promote, destroy),
+  maintenance mode; CLI setup (`datocms.config.json`, profiles, link, login);
+  CI/CD releases; WordPress and Contentful imports; CLI plugins. Record and
+  upload work, even via `cma:call`, `cma:script` or the CLI login, and direct
+  schema changes: `datocms-cma`. A setup to plan or be walked through:
+  `datocms-setup`.
 ---
 
 # DatoCMS CLI Skill
@@ -30,7 +29,7 @@ Bootstrap only for selected CLI execution; explaining commands needs no connecti
 ### Detection (don't rely on `which datocms` — CLI runs via `npx`)
 
 1. `datocms` in `package.json` devDependencies → CLI available. Missing for selected CLI execution: install it (`npm install --save-dev datocms`).
-2. `datocms.config.json` with `siteId` on active profile → linked. Unlinked + profile token env var set (default `DATOCMS_API_TOKEN`; `.env`/`.env.local` count) → token auth works: skip login/`projects:list`/link (linking overrides it). Else drive bootstrap below.
+2. `datocms.config.json` with `siteId` on active profile → linked. Unlinked + profile token env var set (default `DATOCMS_API_TOKEN`; `.env`/`.env.local` count) → token auth works: skip login/`projects:list`/link (linking overrides it; `migrations:*` still need the config file with a profile). Else drive bootstrap below.
 3. `npx datocms whoami` succeeds → OAuth session active.
 4. `migrations/` directory → migrations already scaffolded.
 5. `tsconfig.json` or `migrations.tsconfig` → TS migrations convention.
@@ -53,7 +52,7 @@ For CLI work, use `npx datocms schema:inspect` (not manually joined model and fi
 
 ### Authentication policy
 
-- **Interactive CLI execution**: OAuth via `login` + `link`. Never ask user to paste token or add `DATOCMS_CMA_TOKEN=...` to `.env` for this case.
+- **Interactive CLI execution**: OAuth via `login` + `link`. Never ask user to paste token or add `DATOCMS_API_TOKEN=...` to `.env` for this case.
 - **Unattended execution** (CI, cron, server-side app, shared scripts without OAuth session): CMA-enabled token via env var. Read-only CDA tokens (`DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN`, `DATOCMS_DRAFT_CONTENT_CDA_TOKEN`, `NEXT_PUBLIC_DATOCMS_API_TOKEN`) won't work — flag that separate CMA-enabled token is needed.
 
 ## Step 2: Resolve the Workflow

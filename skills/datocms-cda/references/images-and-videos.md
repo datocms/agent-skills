@@ -43,13 +43,13 @@ query {
 
 | Field | Type | Description |
 | - | - | - |
-| `src` | `String` | The fallback image URL |
-| `srcSet` | `String` | HTML5 `srcSet` attribute for multiple resolutions |
-| `webpSrcSet` | `String` | `srcSet` in WebP format for supporting browsers |
-| `sizes` | `String` | HTML5 `sizes` attribute (media query conditions) |
-| `width` | `Int!` | Image width in pixels |
-| `height` | `Int` | Image height in pixels |
-| `aspectRatio` | `Float` | Width / height ratio |
+| `src` | `String!` | The fallback image URL |
+| `srcSet` | `String!` | HTML5 `srcSet` attribute for multiple resolutions |
+| `webpSrcSet` | `String!` | `srcSet` in WebP format for supporting browsers |
+| `sizes` | `String!` | HTML5 `sizes` attribute (media query conditions) |
+| `width` | `IntType!` | Image width in pixels |
+| `height` | `IntType!` | Image height in pixels |
+| `aspectRatio` | `FloatType!` | Width / height ratio |
 | `alt` | `String` | Alternative text for accessibility |
 | `title` | `String` | Title attribute |
 | `base64` | `String` | Base64-encoded Low Quality Image Placeholder (LQIP) |
@@ -61,17 +61,17 @@ DatoCMS supports **all** imgix URL API parameters. Common ones:
 
 | Parameter | Type | Description |
 | - | - | - |
-| `w` | `Int` | Width |
-| `h` | `Int` | Height |
+| `w` | `FloatType` | Width |
+| `h` | `FloatType` | Height |
 | `fit` | `ImgixParamsFit` | Resize mode: `crop`, `clip`, `fill`, `max`, `min`, `scale` |
 | `auto` | `ImgixParamsAuto` | Automatic optimizations. Pass a single value (`auto: format`) or an array (`auto: [format, compress]`) |
 | `fm` | `ImgixParamsFm` | Output format: `jpg`, `png`, `webp`, `gif`, `avif` |
-| `q` | `Int` | Quality (1-100) |
+| `q` | `IntType` | Quality (1-100) |
 | `crop` | `ImgixParamsCrop` | Crop mode: `focalpoint`, `faces`, `entropy`, `edges`, `top`, `bottom`, `left`, `right` (no `center`: omitted = center, unless Focal Point applies) |
 | `ar` | `String` | Aspect ratio (e.g., `"16:9"`) |
-| `dpr` | `Int` | Device pixel ratio |
-| `blur` | `Int` | Gaussian blur (0-2000) |
-| `sat` | `Int` | Saturation (-100 to 100) |
+| `dpr` | `FloatType` | Device pixel ratio |
+| `blur` | `IntType` | Gaussian blur (0-2000) |
+| `sat` | `IntType` | Saturation (-100 to 100) |
 
 ```graphql
 responsiveImage(
@@ -94,10 +94,10 @@ Several placeholder strategies are available directly on file/upload fields (not
 
 | Field | Type | Description |
 | - | - | - |
-| `blurUpThumb` | `String` | Data URL of a tiny blurred thumbnail (\~20px wide) |
+| `blurUpThumb` | `String` | Data URL of a tiny blurred thumbnail. Args: `size` (default 24, px), `punch` (1), `quality` (70), `imgixParams` |
 | `blurhash` | `String` | BlurHash encoding (compact placeholder) |
 | `thumbhash` | `String` | ThumbHash encoding (higher quality than blurhash) |
-| `colors` | `[ColorField]` | Dominant colors. Each has a `hex` field. |
+| `colors` | `[ColorField!]!` | Dominant colors. Each has a `hex` field. |
 
 ```graphql
 query {
@@ -120,7 +120,7 @@ query {
 }
 ```
 
-**`base64`** (inside `responsiveImage`) and **`blurUpThumb`** (on the file field) both provide LQIP thumbnails. `base64` is computed based on the imgix transformation parameters, while `blurUpThumb` is a fixed tiny thumbnail of the original image.
+**`base64`** (inside `responsiveImage`) and **`blurUpThumb`** (on the file field) both provide LQIP thumbnails. `base64` is computed based on the imgix transformation parameters, while `blurUpThumb` is a tiny thumbnail of the original (its own `size`, `punch`, `quality` and `imgixParams` arguments) image.
 
 ## Focal Point
 
@@ -134,28 +134,28 @@ All fields available on a file/upload field:
 
 | Field | Type | Description |
 | - | - | - |
-| `id` | `UploadId` | Internal DatoCMS upload ID |
-| `url` | `String` | The asset URL (on imgix CDN for images) |
-| `format` | `String` | File extension (e.g., `"jpg"`, `"png"`, `"pdf"`) |
-| `filename` | `String` | Full original filename |
-| `basename` | `String` | Filename without extension |
-| `mimeType` | `String` | MIME type |
-| `size` | `IntType` | File size in bytes |
-| `width` | `Int` | Image width in pixels (null for non-images) |
-| `height` | `Int` | Image height in pixels (null for non-images) |
+| `id` | `UploadId!` | Internal DatoCMS upload ID |
+| `url` | `String!` | The asset URL (on imgix CDN for images) |
+| `format` | `String!` | File extension (e.g., `"jpg"`, `"png"`, `"pdf"`) |
+| `filename` | `String!` | Full original filename |
+| `basename` | `String!` | Filename without extension |
+| `mimeType` | `String!` | MIME type |
+| `size` | `IntType!` | File size in bytes |
+| `width` | `IntType` | Image width in pixels (null for non-images) |
+| `height` | `IntType` | Image height in pixels (null for non-images) |
 | `alt` | `String` | Alternative text |
 | `title` | `String` | Title |
-| `tags` | `[String]` | User-assigned tags |
-| `smartTags` | `[String]` | AI-generated tags |
-| `customData` | `CustomData` | Custom key-value metadata |
+| `tags` | `[String!]!` | User-assigned tags |
+| `smartTags` | `[String!]!` | AI-generated tags |
+| `customData` | `CustomData!` | Custom key-value metadata |
 | `author` | `String` | Author attribution |
 | `copyright` | `String` | Copyright information |
 | `notes` | `String` | Internal notes |
-| `colors` | `[ColorField]` | Dominant colors (each with `hex`) |
+| `colors` | `[ColorField!]!` | Dominant colors (each with `hex`) |
 | `blurhash` | `String` | BlurHash placeholder encoding |
 | `thumbhash` | `String` | ThumbHash placeholder encoding |
 | `blurUpThumb` | `String` | Data URL blurred thumbnail |
-| `exifInfo` | `CustomData` | EXIF metadata for images (camera, exposure, etc.) |
+| `exifInfo` | `CustomData!` | EXIF metadata for images (camera, exposure, etc.) |
 | `focalPoint` | `FocalPoint` | Contains `x` and `y` (0-1 floats) |
 | `responsiveImage(...)` | `ResponsiveImage` | Responsive image sub-selection (images only) |
 | `video` | `UploadVideoField` | Video metadata (Mux videos only) |
@@ -202,19 +202,19 @@ query {
 
 | Field | Type | Description |
 | - | - | - |
-| `muxPlaybackId` | `String` | Mux playback ID (use with Mux Player or HLS.js) |
-| `streamingUrl` | `String` | HLS streaming URL (`https://stream.mux.com/{id}.m3u8`) |
-| `mp4Url(res: ResolutionEnum)` | `String` | Direct MP4 URL. `res`: `high`, `medium`, or `low` |
-| `thumbnailUrl(format: ThumbnailFormatEnum)` | `String` | Video thumbnail. `format`: `jpg`, `png`, or `gif` |
-| `width` | `Int` | Video width in pixels |
-| `height` | `Int` | Video height in pixels |
-| `duration` | `Float` | Duration in seconds |
-| `framerate` | `Float` | Frames per second |
+| `muxPlaybackId` | `String!` | Mux playback ID (use with Mux Player or HLS.js) |
+| `streamingUrl` | `String!` | HLS streaming URL (`https://stream.mux.com/{id}.m3u8`) |
+| `mp4Url(res: VideoMp4Res, exactRes: VideoMp4Res)` | `String` | Direct MP4 URL. `res`: `high`, `medium`, or `low` |
+| `thumbnailUrl(format: MuxThumbnailFormatType, time, width, height, fitMode, rotate, flipV, flipH)` | `String!` | Video thumbnail. `format`: `jpg`, `png`, or `gif` |
+| `width` | `IntType!` | Video width in pixels |
+| `height` | `IntType!` | Video height in pixels |
+| `duration` | `Int` | Duration in seconds |
+| `framerate` | `Int` | Frames per second |
 | `thumbhash` | `String` | Base64 preview encoding for placeholder |
 
 **HLS streaming is recommended over MP4** for better adaptive bitrate and performance. Use `muxPlaybackId` with a Mux-compatible player or `streamingUrl` with HLS.js.
 
-**Limit streaming resolution:** Append `?max_resolution=1080p` to the HLS URL (e.g., `https://stream.mux.com/{ID}.m3u8?max_resolution=1080p`) to cap the maximum resolution. Accepted values: `720p`, `1080p`, `1440p`, `2160p`.
+**Limit streaming resolution:** Append `?max_resolution=1080p` to the HLS URL (e.g., `https://stream.mux.com/{ID}.m3u8?max_resolution=1080p`) to cap the maximum resolution. Accepted values: `270p`, `360p`, `480p`, `540p`, `720p`, `1080p`, `1440p`, `2160p`.
 
 **Raw video URLs return 422:** DatoCMS blocks direct access to raw video files by default ("Block Serving Raw Videos" setting). Always use HLS streaming or MP4 download URLs from the `video` field instead.
 
@@ -261,7 +261,8 @@ const query = `
   }
 `;
 
-const data = await executeQuery(query, {
+// Result: this query's shape, hand-written or generated (type-generation.md); a string query is `unknown` without it.
+const data = await executeQuery<Result>(query, {
   token: process.env.DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN!,
   variables: { slug: "hello-world" },
 });
