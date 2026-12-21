@@ -27,7 +27,9 @@ Questions disagree? #1 wins. Links need models. Blocks can't be Link targets.
 
 Platform rules, not preferences. Follow early, avoid dead-ends.
 
-- **Blocks live inside fields only.** `single_block`, `rich_text`, `structured_text`. No "list blocks" page, no `client.items.find(blockId)`.
+- **Blocks live inside fields only.** `single_block`, `rich_text`, `structured_text`. No "list blocks" page in the editor; CDA has no query for a block alone.
+- **CMA can list and read blocks directly — almost always a mistake.** `client.items.find(blockId)` and `items.list({ filter: { type: '<block_api_key>' } })` work, but blocks have no lifecycle of their own. Read the parent record (`nested: true`) and walk its blocks instead.
+- **Don't store block IDs outside DatoCMS.** A block ID belongs to one locale of one field: localizing the field or adding a locale gives the other locales new blocks with new IDs; replacing a block in an edit drops its ID. External databases, analytics or user progress keyed on block IDs break the first time this happens. Need a stable reference? = model (question #1), or a stable key field on the block.
 - **Blocks don't count toward record limit.** Blocks right for content that inflates counts (dozens of sections per page).
 - **Blocks can't be link targets.** Link `item_item_type` / `items_item_type` accept models only. Need pointing? = model.
 - **Delete parent = delete blocks.** No orphan blocks. Content outlives parent? = model.
