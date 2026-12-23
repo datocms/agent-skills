@@ -78,6 +78,8 @@ query {
 | `appleTouchIcon` | Apple touch icon tags |
 | `msApplication` | Microsoft application tile tags |
 
+When the favicon is an SVG file, `icon` returns four PNG tags (16, 32, 96, and 192 px) followed by one tag for the SVG itself, with `type="image/svg+xml"` and `sizes="any"`. Render all of them: the PNG tags are the fallback for clients that cannot use an SVG icon. `appleTouchIcon` and `msApplication` return raster images for every favicon format.
+
 ## `globalSeo`
 
 Available under `_site`. Returns global SEO settings:
