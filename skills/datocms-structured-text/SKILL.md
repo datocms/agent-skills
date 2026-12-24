@@ -77,6 +77,7 @@ if (saved.body) {
 - Field = its API key on the record (`record.body`, `record.content`…): take it from the schema. Localized: read `record.body.en`, write `{ ...record.body, en: value }`.
 - New document that also gets blocks: `const parsed = parse(text); if (!parsed) throw …; const body: NonNullable<FieldValueInRequest<typeof record, "body">> = parsed;` then `push` / `splice` the block nodes.
 - Duplicating or moving blocks, documents inside blocks, adding a locale: [editing records](../datocms-cma/references/editing-records.md) § Structured text.
+- Projects differ by which opt-in updates they have activated, and some API defaults and data formats differ until they do. Before relying on one in a project you didn't create, check [opt-in project updates](../datocms-cma/references/project-updates.md) for backward compatibility.
 
 ## Scope
 

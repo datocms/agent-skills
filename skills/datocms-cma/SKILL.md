@@ -120,6 +120,7 @@ Method documentation gives API shapes; these references give DatoCMS workflows a
 - Complete collections: `listPagedIterator()` with `for await...of`. For `items` with `nested: true`, keep `perPage` ≤ 30 (default): API rejects larger pages; iterator won't lower it. Nested records: own fields flattened (`record.title`), embedded blocks keep theirs under `block.attributes`.
 - Never rebuild a record from a partial read: read with `nested: true`, change what was asked, keep the rest (fields, locales, blocks, links, upload metadata). Structured Text: text round-trip, then typed node/block changes, then root appends, as `references/editing-records.md` orders them.
 - Simplified API by default; raw methods only for JSON:API payloads or relationship metadata. Client code of your own reads credentials from environment variables, uses least privilege and targets the sandbox explicitly; CLI globals and file-mode conventions do not carry into another runtime.
+- Projects differ by which opt-in updates they have activated, and some API defaults and data formats differ until they do. Before relying on one in a project you didn't create, check [opt-in project updates](references/project-updates.md) for backward compatibility.
 - Errors: `ApiError` and `TimeoutError` at the operation boundary. Report authentication and permission failures as they are; never route around them. After a timeout or a missing write response the outcome is unknown: read the state before any retry, and never replay the write through another route or tool.
 
 ## 6. Verify and report
