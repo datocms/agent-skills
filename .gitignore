@@ -11,3 +11,4 @@ datocms.config.json
 # Rebuilt by analyze_trigger_results.py; repeats every result row
 evals/results/trigger/_summary/*/*/summary.json
 CLAUDE.md
+zips/
