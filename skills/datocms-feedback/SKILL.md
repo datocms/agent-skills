@@ -1,15 +1,12 @@
 ---
 name: datocms-feedback
 description: >-
-  Build sanitized, prefilled datocms.com/support links about frustrating
-  DatoCMS skills or MCP experiences. Use only when users explicitly ask to
-  report, email, or summarize feedback about DatoCMS skills/MCP, or when the
-  skills/MCP workflow has clearly reached a dead end after repeated loops,
-  wrong routing, unresolved misunderstandings, or no credible next step. Do not
-  use for ordinary first failures, retryable MCP/command/API errors, validation
-  feedback, schema discovery misses, missing environment values,
-  project/plugin bugs, or setup problems where another DatoCMS skill can still
-  continue.
+  Build a sanitized, prefilled datocms.com/support link reporting a bad
+  experience with the DatoCMS skills or MCP. Only when the user asks to report,
+  email or summarize feedback about them, or the workflow is at a dead end after
+  repeated loops or wrong routing with no credible next step. Never for a first
+  or retryable failure, a missing value, a project, plugin or dashboard bug,
+  other support requests, or work another DatoCMS skill can continue.
 ---
 
 # DatoCMS Feedback
@@ -44,7 +41,7 @@ Base: `https://www.datocms.com/support`. Query params URL-encoded via `encodeURI
 - `subject=<short subject>` — one line.
 - `body=<sanitized message>` — see body rules.
 
-Append `#form` anchor — page scrolls to the form on load.
+Append `#form` anchor — required: for this topic the page shows the form only when it loads with that anchor.
 
 ## Body rules
 
@@ -55,7 +52,7 @@ Append `#form` anchor — page scrolls to the form on load.
 - Keep raw details short. Command names, call names, short safe error excerpts only when useful.
 - No secrets, tokens, auth headers, private content, user-identifying details, full request/response payloads, raw transcript dumps, long local paths.
 - No apology on DatoCMS's behalf inside the body.
-- Keep plaintext body under \~4000 chars — encoded URL must fit edge limits (Vercel \~14 KB). Trim if longer.
+- Keep plaintext body under \~4000 chars — the site answers 414 once the encoded URL passes \~8 KB, and accents, emoji or markup encode to several bytes each. Trim if longer.
 - No `Hi DatoCMS support,` / `Thanks,` salutations — the form is not an email.
 
 ## Body shape
@@ -91,8 +88,8 @@ Two steps. Do not build or reveal the URL on step 1.
 
 - macOS: `open '<url>'`
 - Linux: `xdg-open '<url>'`
-- Windows: `start '' '<url>'`
+- Windows: `start "" "<url>"` in cmd (double quotes; the empty pair is the window title), `Start-Process "<url>"` in PowerShell
 
-Single-quote the URL — shell would otherwise interpret `&` and `#`. Echo the URL on its own line as a clickable fallback.
+Quote the URL — single quotes on macOS and Linux, double on Windows: the shell would otherwise interpret `&` and `#`. Echo the URL on its own line as a clickable fallback.
 
 No "I drafted...", no recap.

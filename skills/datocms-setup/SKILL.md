@@ -1,14 +1,15 @@
 ---
 name: datocms-setup
 description: >-
-  Guided DatoCMS setup: inspects the project, asks only what it can't infer,
-  proposes a plan with prerequisites, and changes nothing until the user
-  agrees. For setting DatoCMS up in a site or repo (previews and visual
-  editing, caching, content rendering, SEO, search, CLI and migrations,
-  releases, multi-project sync, webhooks, build triggers, WordPress or
-  Contentful imports) or starting a new DatoCMS site. Use when the user wants
-  something set up end to end or wants to be walked through it; a single,
-  already-specified code change belongs to the owning DatoCMS skill.
+  Load FIRST when the user names an outcome to set up rather than a specific
+  code change, wants a setup planned or to be walked through it, is unsure what
+  they need, or is starting a new DatoCMS site. Guided: inspects the project,
+  asks only what it can't infer, proposes a plan, changes nothing until the user
+  agrees. Covers a website or repo: previews and visual editing, live updates,
+  caching and rebuild-on-publish, content rendering, SEO, search, migrations
+  workflow and releases, multi-project sync, webhooks, build triggers, WordPress
+  or Contentful moves. An already specified change (this endpoint, this
+  migration, this webhook) belongs to its owning skill.
 ---
 
 # DatoCMS Setup
@@ -20,6 +21,7 @@ Guided setup. This skill owns the conversation: goal, questions, plan, order, co
 - **Plan first: no edits in the turn that starts setup.** Inspect read-only, then reply with the plan (or the questions it needs) and stop. Instructions about what to build, however exact (files, paths, steps, "leave X as it is"), are the request, not permission to skip the plan. Only an explicit waiver of the plan in the user's words ("go ahead without confirming", "skip the plan") lets you build in the same turn: state the plan, then proceed within that scope. Otherwise build after the user replies agreeing. Live changes still need their own approval.
 - **Scope lock.** Build only the agreed plan. A new need → stop, explain, ask.
 - **Live changes.** Writes to a DatoCMS project (plugins, webhooks, build triggers, roles, tokens, search indexes, migration runs, environment fork/promote/destroy, maintenance mode, imports) or an external service (deploys, crawls) run only when the user approved that exact operation and target, in the plan or directly. Otherwise leave them as reviewable code (migration, script) or dashboard steps. Route and authentication: **datocms-cma** and **datocms-cli**; an approved live read or write without a working route (MCP connection or linked CLI) queues Connect the repo.
+- **Existing projects.** Projects differ by which opt-in updates they have activated, and some API defaults and data formats differ until they do. Before relying on one in a project you didn't create, check [opt-in project updates](../datocms-cma/references/project-updates.md) for backward compatibility.
 - **Ask, don't assume.** Every reply before building ends with the question the user must answer. Talk in outcomes; this skill's play names, reference files and step numbers stay internal (the repo's own files belong in the plan).
 
 ## Flow

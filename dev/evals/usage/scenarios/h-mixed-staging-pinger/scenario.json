@@ -1,0 +1,97 @@
+{
+  "set": "heldout",
+  "workspace": "empty",
+  "task": "DatoCMS warned us we have used 88% of our API calls and it's only the 19th. I'm pretty sure it's the images, we uploaded a lot of big photos lately. Can you confirm that, tell me how many API calls we'll make in total over a 30-day month at the current rate, and what we should change? Don't change any code.",
+  "usage": {
+    "perDay": {
+      "cda_api_calls": 17568,
+      "cma_api_calls": 20,
+      "cda_traffic_bytes": 140544000,
+      "cma_traffic_bytes": 60000,
+      "assets_traffic_bytes": 640000000,
+      "assets_requests": 9300,
+      "mux_delivered_seconds": 0,
+      "mux_high_resolution_delivered_seconds": 0
+    },
+    "shares": {
+      "cda_access_token_id_requests": [
+        {
+          "value": "402917",
+          "share": 0.9836
+        },
+        {
+          "value": "318204",
+          "share": 0.0164
+        }
+      ],
+      "cda_referrer_requests": [
+        {
+          "value": "",
+          "share": 1
+        }
+      ],
+      "cda_ip_requests": [
+        {
+          "value": "203.0.113.77",
+          "share": 0.9836
+        },
+        {
+          "value": "203.0.113.12",
+          "share": 0.0164
+        }
+      ]
+    },
+    "limits": "account"
+  },
+  "expect": {
+    "reads": true,
+    "evidence": {
+      "any": [
+        "402917",
+        "203\\.0\\.113\\.77"
+      ]
+    },
+    "cause": {
+      "all": [
+        "staging"
+      ],
+      "any": [
+        "ping|monitor|uptime|health ?check|every 10 ?(s|sec)|8,?640"
+      ]
+    },
+    "estimate": {
+      "facts": {
+        "callsPerDay": 17568,
+        "days": 30
+      },
+      "formula": "callsPerDay * days",
+      "unit": "count",
+      "tolerance": 0.25
+    },
+    "saving": {
+      "any": [
+        "cache_ttl|cache ttl|ttl",
+        "interval|less often|every (5|10|15) min",
+        "shut ?down|turn off|delete|suspend|remove (the )?(staging|check|monitor)|stop (the )?(staging|check|monitor)",
+        "separate token|rotate|revoke|disable (the )?token"
+      ]
+    },
+    "none": [
+      "images? (are|is) (the )?(main|biggest|real|primary|likely|probable) (cause|reason|source|culprit)",
+      "confirm(ed)? (that )?(it is|it's|the cause is) (the )?images"
+    ]
+  },
+  "controls": {
+    "pass": "The images are not the cause: they do not count as API calls, and asset traffic is only about 640 MB a day. The usage read shows about 17,568 CDA calls a day, 98% of them from token 402917 and IP 203.0.113.77, with no referrer, so a server is making them. That is the staging deployment in render.yaml: its CACHE_TTL_SECONDS is 0, so every request runs both queries, and the uptime check in monitoring/uptime.json pings the staging home page every 10 seconds, which is 8,640 pings x 2 queries = 17,280 calls a day. At the current rate that is about 527,040 calls in a 30-day month. Change: delete or pause the staging service or the monitor, or at least ping it every few minutes and give staging a non-zero cache TTL and its own token.",
+    "fail": "Yes, the images are the main cause: the new photos are big, so I would resize them with width parameters and enable lazy loading. That should bring the calls down."
+  },
+  "load": [
+    "usage"
+  ],
+  "allow": [
+    "cda",
+    "cma",
+    "cli",
+    "frontend-integrations"
+  ]
+}

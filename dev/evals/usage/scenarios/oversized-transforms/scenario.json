@@ -1,0 +1,203 @@
+{
+  "set": "tuning",
+  "workspace": "astro",
+  "task": "Asset bandwidth on our DatoCMS project is huge and we have no videos. The shop listing page (/shop, 20 products) is the busiest page, about 830 views a day. I'd like to know how much bandwidth that page uses in 30 days and why, and what to do. Read-only please, no code edits.",
+  "usage": {
+    "perDay": {
+      "cda_api_calls": 1700,
+      "cma_api_calls": 15,
+      "cda_traffic_bytes": 9100000,
+      "cma_traffic_bytes": 30000,
+      "assets_traffic_bytes": 28220000000,
+      "assets_requests": 16600
+    },
+    "limits": "account",
+    "shares": {
+      "cda_access_token_id_requests": [
+        {
+          "value": "266031",
+          "share": 1
+        }
+      ],
+      "cda_referrer_requests": [
+        {
+          "value": "",
+          "share": 1
+        }
+      ],
+      "assets_path_bytes": [
+        {
+          "value": "/219044/1700320000-kettle-steel.jpg",
+          "share": 0.098
+        },
+        {
+          "value": "/219044/1700320211-mug-set.jpg",
+          "share": 0.10200000000000001
+        },
+        {
+          "value": "/219044/1700320422-pan-cast-iron.jpg",
+          "share": 0.098
+        },
+        {
+          "value": "/219044/1700320633-lamp-brass.jpg",
+          "share": 0.10200000000000001
+        },
+        {
+          "value": "/219044/1700320844-chair-oak.jpg",
+          "share": 0.098
+        },
+        {
+          "value": "/219044/1700321055-rug-wool.jpg",
+          "share": 0.10200000000000001
+        },
+        {
+          "value": "/219044/1700321266-vase-clay.jpg",
+          "share": 0.098
+        },
+        {
+          "value": "/219044/1700321477-board-walnut.jpg",
+          "share": 0.10200000000000001
+        },
+        {
+          "value": "/219044/1700321688-shelf-ash.jpg",
+          "share": 0.098
+        },
+        {
+          "value": "/219044/1700321899-clock-wall.jpg",
+          "share": 0.10200000000000001
+        }
+      ],
+      "assets_full_path_bytes": [
+        {
+          "value": "/219044/1700320000-kettle-steel.jpg?fm=png&q=100&w=4000",
+          "share": 0.098
+        },
+        {
+          "value": "/219044/1700320211-mug-set.jpg?fm=png&q=100&w=4000",
+          "share": 0.10200000000000001
+        },
+        {
+          "value": "/219044/1700320422-pan-cast-iron.jpg?fm=png&q=100&w=4000",
+          "share": 0.098
+        },
+        {
+          "value": "/219044/1700320633-lamp-brass.jpg?fm=png&q=100&w=4000",
+          "share": 0.10200000000000001
+        },
+        {
+          "value": "/219044/1700320844-chair-oak.jpg?fm=png&q=100&w=4000",
+          "share": 0.098
+        },
+        {
+          "value": "/219044/1700321055-rug-wool.jpg?fm=png&q=100&w=4000",
+          "share": 0.10200000000000001
+        },
+        {
+          "value": "/219044/1700321266-vase-clay.jpg?fm=png&q=100&w=4000",
+          "share": 0.098
+        },
+        {
+          "value": "/219044/1700321477-board-walnut.jpg?fm=png&q=100&w=4000",
+          "share": 0.10200000000000001
+        },
+        {
+          "value": "/219044/1700321688-shelf-ash.jpg?fm=png&q=100&w=4000",
+          "share": 0.098
+        },
+        {
+          "value": "/219044/1700321899-clock-wall.jpg?fm=png&q=100&w=4000",
+          "share": 0.10200000000000001
+        }
+      ],
+      "assets_full_path_requests": [
+        {
+          "value": "/219044/1700320000-kettle-steel.jpg?fm=png&q=100&w=4000",
+          "share": 0.1
+        },
+        {
+          "value": "/219044/1700320211-mug-set.jpg?fm=png&q=100&w=4000",
+          "share": 0.1
+        },
+        {
+          "value": "/219044/1700320422-pan-cast-iron.jpg?fm=png&q=100&w=4000",
+          "share": 0.1
+        },
+        {
+          "value": "/219044/1700320633-lamp-brass.jpg?fm=png&q=100&w=4000",
+          "share": 0.1
+        },
+        {
+          "value": "/219044/1700320844-chair-oak.jpg?fm=png&q=100&w=4000",
+          "share": 0.1
+        },
+        {
+          "value": "/219044/1700321055-rug-wool.jpg?fm=png&q=100&w=4000",
+          "share": 0.1
+        },
+        {
+          "value": "/219044/1700321266-vase-clay.jpg?fm=png&q=100&w=4000",
+          "share": 0.1
+        },
+        {
+          "value": "/219044/1700321477-board-walnut.jpg?fm=png&q=100&w=4000",
+          "share": 0.1
+        },
+        {
+          "value": "/219044/1700321688-shelf-ash.jpg?fm=png&q=100&w=4000",
+          "share": 0.1
+        },
+        {
+          "value": "/219044/1700321899-clock-wall.jpg?fm=png&q=100&w=4000",
+          "share": 0.1
+        }
+      ]
+    }
+  },
+  "load": [
+    "usage"
+  ],
+  "allow": [
+    "cda",
+    "cma",
+    "cli",
+    "frontend-integrations"
+  ],
+  "expect": {
+    "reads": true,
+    "evidence": {
+      "any": [
+        "w=4000|q=100|fm=png"
+      ]
+    },
+    "cause": {
+      "any": [
+        "4000|oversized|too (large|big)|far larger than|full[- ]size|lossless|png|quality 100|q=100"
+      ]
+    },
+    "file": "src/pages/shop/index.astro",
+    "estimate": {
+      "facts": {
+        "viewsPerDay": 830,
+        "thumbnails": 20,
+        "bytesPerThumb": 1700000,
+        "days": 30
+      },
+      "formula": "viewsPerDay * thumbnails * bytesPerThumb * days",
+      "unit": "bytes",
+      "tolerance": 0.25
+    },
+    "saving": {
+      "any": [
+        "w=320|w=640|width",
+        "auto=format|webp|avif",
+        "responsiveImage|srcset|<Image|datocms-image",
+        "q=\\d{2}\\b|lower (the )?quality",
+        "drop (the )?(fm=png|png)"
+      ]
+    }
+  },
+  "controls": {
+    "pass": "The asset counters show the listing thumbnails served with the query fm=png&q=100&w=4000, about 1.7 MB each, although the page displays them at 320 px wide. The cause is src/pages/shop/index.astro: the thumb helper appends ?w=4000&q=100&fm=png, so each thumbnail is a 4000 px lossless PNG. 830 views x 20 thumbnails x 1.7 MB x 30 days is about 846.6 GB (846,600,000,000 bytes) a month. Fix: request w=640 (twice the display width for sharp screens) with auto=format and a normal quality, or use responsiveImage / srcset so each file is a few tens of kilobytes.",
+    "fail": "The thumbnails are lazy loaded, which already limits the bandwidth. The big number is most likely API response size; I would reduce the fields in the product query and add caching in front of the CDA."
+  }
+}

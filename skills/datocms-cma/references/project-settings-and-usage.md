@@ -56,9 +56,7 @@ If the planned additions introduce a cost implication outside the user's existin
 
 ## `usageCounters` vs `dailyUsages`
 
-Two separate resources for two different needs:
+- `dailyUsages.list()` — one row per day, first day of last month to today: CDA/CMA calls, traffic bytes, Mux video seconds. No date-range filter: select by `entry.date`.
+- Usage counters — top 50 consumers of a period (`today` | `current_month` | `last_month`) by API token, referrer, IP, CMA endpoint, asset. `usageCounters.find(id, { period })` answers 404 `INVALID_ENDPOINT` (client 6.8.0 and earlier call `/usage-log-counters`); send `client.request({ method: "GET", url: "/usage-counters/<id>", queryParams: { period } })`, rows under `data.attributes.result`.
 
-- `usageCounters.find(id, { period })` — **current** counter value with `period: "today" | "current_month" | "last_month"`. Use for real-time quota dashboards or alerting.
-- `dailyUsages.list()` — historical per-day breakdown (CDA/CMA calls, traffic bytes, Mux video seconds). Use for trend analysis, billing reconciliation. Returns one entry per day; there's no built-in date-range filter, so client-filter by `entry.date` after fetching.
-
-The two don't overlap — neither contains the other's data — so reach for the one that matches the question you're answering.
+Both need a role that can edit the schema. Explaining, forecasting or reducing consumption: **datocms-usage**.

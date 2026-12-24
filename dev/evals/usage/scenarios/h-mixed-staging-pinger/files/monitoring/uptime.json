@@ -1,0 +1,16 @@
+{
+  "checks": [
+    {
+      "name": "production home",
+      "url": "https://www.harbourline.example/",
+      "intervalSeconds": 300,
+      "expectStatus": 200
+    },
+    {
+      "name": "staging home",
+      "url": "https://harbourline-staging.onrender.com/",
+      "intervalSeconds": 10,
+      "expectStatus": 200
+    }
+  ]
+}

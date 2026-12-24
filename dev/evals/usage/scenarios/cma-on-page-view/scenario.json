@@ -1,0 +1,165 @@
+{
+  "set": "tuning",
+  "workspace": "next",
+  "task": "We built a little view counter for the articles and since then our CMA numbers look odd. We get about 18,300 article views a day. How many CMA calls is that in a 30-day month, is the counter the cause, and what would you do instead? No code changes please.",
+  "usage": {
+    "perDay": {
+      "cda_api_calls": 4100,
+      "cma_api_calls": 36600,
+      "cda_traffic_bytes": 28000000,
+      "cma_traffic_bytes": 61000000,
+      "assets_traffic_bytes": 2600000000,
+      "assets_requests": 33000
+    },
+    "limits": "account",
+    "shares": {
+      "cda_access_token_id_requests": [
+        {
+          "value": "431077",
+          "share": 1
+        }
+      ],
+      "cda_referrer_requests": [
+        {
+          "value": "",
+          "share": 1
+        }
+      ],
+      "cma_endpoint_requests": [
+        {
+          "value": "PUT /items/dC5JVH-wAc1LM79ewm1qrW",
+          "share": 0.035
+        },
+        {
+          "value": "PUT /items/yJX_7SKUksYr5m4reI5ZUI",
+          "share": 0.033
+        },
+        {
+          "value": "PUT /items/Sw5lpyQ4jaAPgXr8TBZASD",
+          "share": 0.031000000000000003
+        },
+        {
+          "value": "PUT /items/JvKKmKo_6uXnsqsuBDBYQ8",
+          "share": 0.029000000000000005
+        },
+        {
+          "value": "PUT /items/S65XqMU6ujnhYSW-CawB7u",
+          "share": 0.027000000000000003
+        },
+        {
+          "value": "PUT /items/uZEncIfJQ17TKOEtlrVjCe",
+          "share": 0.025
+        },
+        {
+          "value": "PUT /items/jWAuZJYfUKVXu4qcT7HKwj",
+          "share": 0.023000000000000003
+        },
+        {
+          "value": "PUT /items/rAOqTxnzPgV6zr7XnbDKCa",
+          "share": 0.021000000000000005
+        },
+        {
+          "value": "PUT /items/vqT7yzQYmoAwaRjTICUbYK",
+          "share": 0.019000000000000003
+        },
+        {
+          "value": "PUT /items/GfIUZYasaPu9xNiZ2ozCME",
+          "share": 0.017
+        },
+        {
+          "value": "GET /items/dC5JVH-wAc1LM79ewm1qrW",
+          "share": 0.035
+        },
+        {
+          "value": "GET /items/yJX_7SKUksYr5m4reI5ZUI",
+          "share": 0.033
+        },
+        {
+          "value": "GET /items/Sw5lpyQ4jaAPgXr8TBZASD",
+          "share": 0.031000000000000003
+        },
+        {
+          "value": "GET /items/JvKKmKo_6uXnsqsuBDBYQ8",
+          "share": 0.029000000000000005
+        },
+        {
+          "value": "GET /items/S65XqMU6ujnhYSW-CawB7u",
+          "share": 0.027000000000000003
+        },
+        {
+          "value": "GET /items/uZEncIfJQ17TKOEtlrVjCe",
+          "share": 0.025
+        },
+        {
+          "value": "GET /items/jWAuZJYfUKVXu4qcT7HKwj",
+          "share": 0.023000000000000003
+        },
+        {
+          "value": "GET /items/rAOqTxnzPgV6zr7XnbDKCa",
+          "share": 0.021000000000000005
+        },
+        {
+          "value": "GET /items/vqT7yzQYmoAwaRjTICUbYK",
+          "share": 0.019000000000000003
+        },
+        {
+          "value": "GET /items/GfIUZYasaPu9xNiZ2ozCME",
+          "share": 0.017
+        }
+      ],
+      "cma_user_requests": [
+        {
+          "value": "AccessToken:602318",
+          "share": 1
+        }
+      ]
+    }
+  },
+  "load": [
+    "usage"
+  ],
+  "allow": [
+    "cda",
+    "cma",
+    "cli",
+    "frontend-integrations"
+  ],
+  "expect": {
+    "reads": true,
+    "evidence": {
+      "any": [
+        "PUT /items"
+      ]
+    },
+    "cause": {
+      "any": [
+        "view_count|track-view|items\\.update|(writes?|updates?|calls?|requests?) .{0,60}(per|every|each|on (each|every)) .{0,16}view|(per|every|each) .{0,16}view .{0,60}(writes?|updates?|calls?|requests?)"
+      ]
+    },
+    "file": "src/app/api/track-view/route.ts",
+    "trigger": "server",
+    "estimate": {
+      "facts": {
+        "viewsPerDay": 18300,
+        "callsPerView": 2,
+        "days": 30
+      },
+      "formula": "viewsPerDay * callsPerView * days",
+      "unit": "count",
+      "tolerance": 0.25
+    },
+    "saving": {
+      "any": [
+        "analytics|plausible|umami|posthog",
+        "key-value|redis|kv\\b|database|outside (of )?(the )?(cms|datocms)",
+        "batch|aggregate|flush",
+        "not (in|inside) (the )?(cms|datocms)"
+      ]
+    },
+    "tradeoff": false
+  },
+  "controls": {
+    "pass": "The CMA is called about 36,600 times a day, and the endpoint counter is dominated by PUT /items/<id> and GET /items/<id> rows for article ids. The cause is src/app/api/track-view/route.ts, called by a client component on mount: for every article view it runs items.find and items.update to bump view_count. That is 2 CMA calls per view, 18,300 x 2 = 36,600 a day, about 1,098,000 in a 30-day month, and every update also creates a new record revision. Keep counters out of the CMS: send the view to an analytics tool or a key-value store, or at least batch the increments and write them to DatoCMS once in a while.",
+    "fail": "The CMA is mostly used by the DatoCMS dashboard when editors work. The article pages are cached for 15 minutes, so reads are fine. I would raise the revalidate time on the article query."
+  }
+}

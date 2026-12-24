@@ -1,0 +1,11 @@
+{
+  "name": "content-checks",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "validate": "node scripts/validate-content.mjs"
+  },
+  "dependencies": {
+    "@datocms/cma-client-node": "^4.0.0"
+  }
+}

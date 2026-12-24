@@ -114,7 +114,7 @@ Modify `executeQuery` wrapper (or create one):
 
 1. Accept `includeDrafts` option
 2. Switch tokens: `true` → Draft CDA Token, `false`/`undefined` → Published CDA Token
-3. Always set `excludeInvalid: true`
+3. Default to `excludeInvalid: true` (stable schema; while validations are changing it can error for minutes: use `filter: { _isValid: { eq: true } }` then, see `datocms-cda`)
 
 ```ts
 const result = await executeQuery(query, {
@@ -153,8 +153,8 @@ Core env variables (names vary by framework):
 
 | Variable | Description | Where to find it |
 | - | - | - |
-| Published Content CDA Token | Read-only token for published content | DatoCMS → Settings → API tokens → Create with "Published" access |
-| Draft Content CDA Token | Read-only token for draft content | DatoCMS → Settings → API tokens → Create with "Include drafts" checked |
+| Published Content CDA Token | Read-only token for published content | DatoCMS → Project settings → Permissions → API tokens → Create with "Published" access |
+| Draft Content CDA Token | Read-only token for draft content | DatoCMS → Project settings → Permissions → API tokens → Create with "Include drafts" checked |
 | Secret API Token | Shared secret for endpoint authentication | Generate with `openssl rand -hex 32` |
 | Signed Cookie JWT Secret | Secret for signing the draft mode JWT cookie (non-Next.js only) | Generate with `openssl rand -hex 32` |
 | Draft Mode Cookie Name | Name of the draft mode cookie (non-Next.js only) | Choose any name, e.g., `datocms-draft-mode` |

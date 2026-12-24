@@ -1,0 +1,404 @@
+[
+  {
+    "query": "we got the 80% usage email from datocms and it's only the 14th. what does it actually count and where should i look first?",
+    "should_trigger": true,
+    "query_mode": "implicit"
+  },
+  {
+    "query": "why did our datocms api calls triple last month? nothing big shipped and traffic in analytics looks flat",
+    "should_trigger": true,
+    "query_mode": "implicit"
+  },
+  {
+    "query": "Our free DatoCMS project got suspended this morning and the dashboard says we went over the monthly limits. What used it all up, and how do we stop it happening again?",
+    "should_trigger": true,
+    "query_mode": "implicit"
+  },
+  {
+    "query": "We launch the new SvelteKit site next month and expect about 400k page views. Each page makes three DatoCMS queries when it renders. Are we going to blow through our plan's API calls?",
+    "should_trigger": true,
+    "query_mode": "implicit"
+  },
+  {
+    "query": "Can you audit our Nuxt site and tell me where we waste DatoCMS API calls? Just a list of findings for now.",
+    "should_trigger": true,
+    "query_mode": "implicit"
+  },
+  {
+    "query": "which pages on our site eat the most datocms asset bandwidth? image traffic doubled this month",
+    "should_trigger": true,
+    "query_mode": "implicit"
+  },
+  {
+    "query": "video streaming time on our datocms project jumped a lot in november. which videos are responsible and what could we do to bring it down?",
+    "should_trigger": true,
+    "query_mode": "implicit"
+  },
+  {
+    "query": "how much would 1 million page views cost us in DatoCMS API calls? each page does two queries but i think a lot of them are cached",
+    "should_trigger": true,
+    "query_mode": "implicit"
+  },
+  {
+    "query": "Why is this month's DatoCMS invoice higher than usual? It shows an overage line for bandwidth and nobody on the team knows what changed.",
+    "should_trigger": true,
+    "query_mode": "implicit"
+  },
+  {
+    "query": "Our iOS app loads from DatoCMS every time a screen opens and again on every pull to refresh. With around 20k daily users, roughly how many API calls a month is that?",
+    "should_trigger": true,
+    "query_mode": "implicit"
+  },
+  {
+    "query": "which api token is responsible for most of our datocms traffic? we have five tokens and i can't tell them apart in the usage numbers",
+    "should_trigger": true,
+    "query_mode": "implicit"
+  },
+  {
+    "query": "A nightly cron job on our server syncs the DatoCMS product catalogue into our search index. Is it the reason our Content Management API calls went up this month?",
+    "should_trigger": true,
+    "query_mode": "implicit"
+  },
+  {
+    "query": "where is our DatoCMS asset bandwidth going, and what are the biggest levers to bring it down? We run an Astro site with lots of full-size photography.",
+    "should_trigger": true,
+    "query_mode": "implicit"
+  },
+  {
+    "query": "We're going from 100k to about 1M monthly visitors after a campaign. If the landing page autoplays a hero video hosted in DatoCMS, what happens to our video streaming time?",
+    "should_trigger": true,
+    "query_mode": "implicit"
+  },
+  {
+    "query": "Our DatoCMS API calls tripled and I suspect the Next.js build runs the same GraphQL queries over and over. Work out how many calls each build makes and which queries repeat the most.",
+    "should_trigger": true,
+    "query_mode": "overlap",
+    "boundary_with": [
+      "datocms-cda"
+    ]
+  },
+  {
+    "query": "We got the 80% usage warning. Going through the queries in our Next.js app, which ones account for the most calls per page view, and what does that add up to per month?",
+    "should_trigger": true,
+    "query_mode": "overlap",
+    "boundary_with": [
+      "datocms-cda"
+    ]
+  },
+  {
+    "query": "Forecast the monthly Content Delivery API calls for our Nuxt site at 300k visits, based on the queries it really sends, and tell me how many of them the CDN cache absorbs.",
+    "should_trigger": true,
+    "query_mode": "overlap",
+    "boundary_with": [
+      "datocms-cda"
+    ]
+  },
+  {
+    "query": "Look at sync-products.ts, which runs every 10 minutes against our DatoCMS project, and tell me how many Content Management API calls a month it burns and whether that explains our usage email.",
+    "should_trigger": true,
+    "query_mode": "overlap",
+    "boundary_with": [
+      "datocms-cma"
+    ]
+  },
+  {
+    "query": "Which of our DatoCMS API tokens made the most management API calls this month, and are any of our scripts responsible?",
+    "should_trigger": true,
+    "query_mode": "overlap",
+    "boundary_with": [
+      "datocms-cma"
+    ]
+  },
+  {
+    "query": "Our nightly script updates 3,000 DatoCMS records one at a time. How many CMA calls does a month of that use, and how would batching change the number?",
+    "should_trigger": true,
+    "query_mode": "overlap",
+    "boundary_with": [
+      "datocms-cma"
+    ]
+  },
+  {
+    "query": "Our SvelteKit site shows photos with plain img tags and DatoCMS asset bandwidth keeps climbing. Find out which pages drive the traffic and whether the responsive image component would make a real difference.",
+    "should_trigger": true,
+    "query_mode": "overlap",
+    "boundary_with": [
+      "datocms-frontend-integrations"
+    ]
+  },
+  {
+    "query": "The hero video on every landing page autoplays. Estimate how many DatoCMS video streaming minutes that costs us per month, and whether loading the player lazily would cut that meaningfully.",
+    "should_trigger": true,
+    "query_mode": "overlap",
+    "boundary_with": [
+      "datocms-frontend-integrations"
+    ]
+  },
+  {
+    "query": "Does the cache-tag revalidation in our Next.js site really reduce DatoCMS API calls? Read what we do and estimate monthly calls with and without it.",
+    "should_trigger": true,
+    "query_mode": "overlap",
+    "boundary_with": [
+      "datocms-frontend-integrations"
+    ]
+  },
+  {
+    "query": "Before we set up caching and rebuild-on-publish, estimate how many DatoCMS API calls a month we use today versus what that setup would save us.",
+    "should_trigger": true,
+    "query_mode": "overlap",
+    "boundary_with": [
+      "datocms-setup"
+    ]
+  },
+  {
+    "query": "We're planning the production launch of our Astro site on DatoCMS. How much API traffic and bandwidth should we expect from 500k monthly visitors, so we can pick the right plan?",
+    "should_trigger": true,
+    "query_mode": "overlap",
+    "boundary_with": [
+      "datocms-setup"
+    ]
+  },
+  {
+    "query": "We're deciding between embedding blocks in a record and linking to separate records in DatoCMS. How does each choice change the API calls and bytes per page for our traffic?",
+    "should_trigger": true,
+    "query_mode": "overlap",
+    "boundary_with": [
+      "datocms-content-modeling"
+    ]
+  },
+  {
+    "query": "use datocms-usage to work out why our API calls doubled this month",
+    "should_trigger": true,
+    "query_mode": "explicit"
+  },
+  {
+    "query": "Run datocms-usage on this repo: where are we wasting DatoCMS asset bandwidth?",
+    "should_trigger": true,
+    "query_mode": "explicit"
+  },
+  {
+    "query": "/datocms-usage we got the 80% email, what is driving it?",
+    "should_trigger": true,
+    "query_mode": "explicit"
+  },
+  {
+    "query": "Can you use the datocms-usage skill to forecast our video streaming minutes for the launch next month?",
+    "should_trigger": true,
+    "query_mode": "explicit"
+  },
+  {
+    "query": "we keep getting 429 too many requests from the datocms graphql api during next build. how do i fix it?",
+    "should_trigger": false,
+    "query_mode": "overlap",
+    "boundary_with": [
+      "datocms-cda"
+    ]
+  },
+  {
+    "query": "My DatoCMS GraphQL query fails with a complexity error once I add the nested sections blocks. How do I cut the query down so it runs?",
+    "should_trigger": false,
+    "query_mode": "overlap",
+    "boundary_with": [
+      "datocms-cda"
+    ]
+  },
+  {
+    "query": "Every request to the DatoCMS Content Delivery API shows a CDN cache miss. Why is nothing served from the cache?",
+    "should_trigger": false,
+    "query_mode": "overlap",
+    "boundary_with": [
+      "datocms-cda"
+    ]
+  },
+  {
+    "query": "Write a GraphQL query for DatoCMS that returns only the slugs of all posts, paginating 100 at a time.",
+    "should_trigger": false,
+    "query_mode": "overlap",
+    "boundary_with": [
+      "datocms-cda"
+    ]
+  },
+  {
+    "query": "My import script hits 429s on the DatoCMS management API after about 40 records. Add retry and backoff so it finishes.",
+    "should_trigger": false,
+    "query_mode": "overlap",
+    "boundary_with": [
+      "datocms-cma"
+    ]
+  },
+  {
+    "query": "Rotate the API token of our marketing site in DatoCMS and create a read-only one to replace it.",
+    "should_trigger": false,
+    "query_mode": "overlap",
+    "boundary_with": [
+      "datocms-cma"
+    ]
+  },
+  {
+    "query": "Create a DatoCMS webhook that pings our build hook whenever a post is published.",
+    "should_trigger": false,
+    "query_mode": "overlap",
+    "boundary_with": [
+      "datocms-cma"
+    ]
+  },
+  {
+    "query": "Bulk update the alt text of about 800 uploads in our DatoCMS media library from a CSV.",
+    "should_trigger": false,
+    "query_mode": "overlap",
+    "boundary_with": [
+      "datocms-cma"
+    ]
+  },
+  {
+    "query": "Add cache tags to our Next.js executeQuery and a route DatoCMS can call to revalidate them.",
+    "should_trigger": false,
+    "query_mode": "overlap",
+    "boundary_with": [
+      "datocms-frontend-integrations"
+    ]
+  },
+  {
+    "query": "swap the plain img in the homepage hero for the responsive Image component from react-datocms, with blur-up",
+    "should_trigger": false,
+    "query_mode": "overlap",
+    "boundary_with": [
+      "datocms-frontend-integrations"
+    ]
+  },
+  {
+    "query": "Add a video player for the DatoCMS Mux video field to our blog post page.",
+    "should_trigger": false,
+    "query_mode": "overlap",
+    "boundary_with": [
+      "datocms-frontend-integrations"
+    ]
+  },
+  {
+    "query": "Set up draft mode on my Nuxt site so editors can preview unpublished posts from DatoCMS.",
+    "should_trigger": false,
+    "query_mode": "overlap",
+    "boundary_with": [
+      "datocms-frontend-integrations"
+    ]
+  },
+  {
+    "query": "Walk me through setting up caching and rebuild-on-publish for our DatoCMS site on Vercel. Don't change anything until we agree on a plan.",
+    "should_trigger": false,
+    "query_mode": "overlap",
+    "boundary_with": [
+      "datocms-setup"
+    ]
+  },
+  {
+    "query": "We're starting a new SvelteKit site on DatoCMS. Guide me from zero to a working setup.",
+    "should_trigger": false,
+    "query_mode": "overlap",
+    "boundary_with": [
+      "datocms-setup"
+    ]
+  },
+  {
+    "query": "We want previews and click-to-edit on our site. Plan it with me first, then set it up.",
+    "should_trigger": false,
+    "query_mode": "overlap",
+    "boundary_with": [
+      "datocms-setup"
+    ]
+  },
+  {
+    "query": "I want editors to be able to trigger a site rebuild when they publish in DatoCMS. Walk me through the webhook and build trigger.",
+    "should_trigger": false,
+    "query_mode": "overlap",
+    "boundary_with": [
+      "datocms-setup"
+    ]
+  },
+  {
+    "query": "A page record in our DatoCMS project keeps hitting the record size limit. Should the sections be blocks or separate models?",
+    "should_trigger": false,
+    "query_mode": "overlap",
+    "boundary_with": [
+      "datocms-content-modeling"
+    ]
+  },
+  {
+    "query": "Model or block for testimonials in DatoCMS? They show up on many pages and editors want to reuse them.",
+    "should_trigger": false,
+    "query_mode": "overlap",
+    "boundary_with": [
+      "datocms-content-modeling"
+    ]
+  },
+  {
+    "query": "how do i fit 600 blocks into one landing page in datocms when the limit is 500 per record",
+    "should_trigger": false,
+    "query_mode": "overlap",
+    "boundary_with": [
+      "datocms-content-modeling"
+    ]
+  },
+  {
+    "query": "Fork primary into a new sandbox and run our pending migrations there.",
+    "should_trigger": false,
+    "query_mode": "overlap",
+    "boundary_with": [
+      "datocms-cli"
+    ]
+  },
+  {
+    "query": "Can we create one more sandbox environment on our DatoCMS project, or are we already at the limit?",
+    "should_trigger": false,
+    "query_mode": "overlap",
+    "boundary_with": [
+      "datocms-cli"
+    ]
+  },
+  {
+    "query": "Write a migration that adds a hero_video field to the page model in DatoCMS.",
+    "should_trigger": false,
+    "query_mode": "overlap",
+    "boundary_with": [
+      "datocms-cli"
+    ]
+  },
+  {
+    "query": "How do I download last month's invoice for our DatoCMS subscription as a PDF?",
+    "should_trigger": false,
+    "query_mode": "implicit"
+  },
+  {
+    "query": "change the credit card on our datocms account and put our VAT number on the invoices",
+    "should_trigger": false,
+    "query_mode": "implicit"
+  },
+  {
+    "query": "We want to cancel our DatoCMS subscription at the end of the billing period. Where do I do that?",
+    "should_trigger": false,
+    "query_mode": "implicit"
+  },
+  {
+    "query": "Our Vercel bill doubled last month. Which of our Next.js routes cost the most in function invocations?",
+    "should_trigger": false,
+    "query_mode": "implicit"
+  },
+  {
+    "query": "We keep hitting Contentful's API limits on the free tier. How many calls per month do we get and how do we use fewer?",
+    "should_trigger": false,
+    "query_mode": "implicit"
+  },
+  {
+    "query": "our S3 egress costs jumped this month, how do i find which buckets serve the most traffic?",
+    "should_trigger": false,
+    "query_mode": "implicit"
+  },
+  {
+    "query": "My Mux account shows 40k minutes streamed this month. What's the cheapest way to cut that?",
+    "should_trigger": false,
+    "query_mode": "implicit"
+  },
+  {
+    "query": "Our site's Lighthouse score dropped because the images are huge. How do I find the heaviest ones?",
+    "should_trigger": false,
+    "query_mode": "implicit"
+  }
+]

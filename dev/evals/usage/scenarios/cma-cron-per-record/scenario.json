@@ -1,0 +1,167 @@
+{
+  "set": "tuning",
+  "workspace": "cms",
+  "task": "The CMA call count on our DatoCMS project is far higher than I'd expect and I suspect the stock sync we run every 15 minutes (about 400 products). Can you work out how many CMA calls a 30-day month makes and what to improve? Do not change any code.",
+  "usage": {
+    "perDay": {
+      "cda_api_calls": 800,
+      "cma_api_calls": 40512,
+      "cda_traffic_bytes": 3100000,
+      "cma_traffic_bytes": 98000000,
+      "assets_traffic_bytes": 120000000,
+      "assets_requests": 2400
+    },
+    "limits": "account",
+    "shares": {
+      "cma_endpoint_requests": [
+        {
+          "value": "GET /items/mTi-rh36E-NM-DYBEr7zvE",
+          "share": 0.00237
+        },
+        {
+          "value": "GET /items/nfN5EzJBtv301vCVJqYTyU",
+          "share": 0.00237
+        },
+        {
+          "value": "GET /items/3jMdkaT1mWtlZkPFlhdScF",
+          "share": 0.00237
+        },
+        {
+          "value": "GET /items/xMH2mn7PeZorOMnASxxbXg",
+          "share": 0.00237
+        },
+        {
+          "value": "GET /items/QS1SmD4rcL0SOdxXAaG-Rk",
+          "share": 0.00237
+        },
+        {
+          "value": "GET /items/l5u_QOfZyg8xg6Yl4dVv53",
+          "share": 0.00237
+        },
+        {
+          "value": "GET /items/LPVDIq0PjSLmp66PrH0VTs",
+          "share": 0.00237
+        },
+        {
+          "value": "GET /items/H2WRnej7c_ElpKmxlD5eb0",
+          "share": 0.00237
+        },
+        {
+          "value": "GET /items/wK5UGOEwxlAa0cLOKmlTqH",
+          "share": 0.00237
+        },
+        {
+          "value": "GET /items/2G-IQFsbrCDAHfD-UJNUdg",
+          "share": 0.00237
+        },
+        {
+          "value": "GET /items/_tmKSywfFuvDHUOQoj2i3g",
+          "share": 0.00237
+        },
+        {
+          "value": "GET /items/Ipghx-ns4U6f4973jCtFmC",
+          "share": 0.00237
+        },
+        {
+          "value": "GET /items/9A21CcGhDVNbyx7X0igIkh",
+          "share": 0.00237
+        },
+        {
+          "value": "GET /items/GRAKUTh-hl677jvFJe7pBM",
+          "share": 0.00237
+        },
+        {
+          "value": "GET /items/wyuyaCNqscnOSA48GZVx4H",
+          "share": 0.00237
+        },
+        {
+          "value": "GET /items/NHrUg_Pr-9prl1pjygGR-3",
+          "share": 0.00237
+        },
+        {
+          "value": "GET /items",
+          "share": 0.00237
+        },
+        {
+          "value": "PUT /items/-qJqR-oM8hLwCCXszIlmjK",
+          "share": 0.0007
+        },
+        {
+          "value": "PUT /items/fXJqSJG1g248M9MdTlGFcK",
+          "share": 0.0007
+        },
+        {
+          "value": "PUT /items/9qrDmdMIoEm2qkIOGGACkH",
+          "share": 0.0007
+        }
+      ],
+      "cma_user_requests": [
+        {
+          "value": "AccessToken:551277",
+          "share": 0.998
+        },
+        {
+          "value": "User:88214",
+          "share": 0.002
+        }
+      ],
+      "cma_ip_requests": [
+        {
+          "value": "198.51.100.31",
+          "share": 0.6
+        },
+        {
+          "value": "198.51.100.32",
+          "share": 0.4
+        }
+      ]
+    }
+  },
+  "load": [
+    "usage"
+  ],
+  "allow": [
+    "cda",
+    "cma",
+    "cli",
+    "frontend-integrations"
+  ],
+  "expect": {
+    "reads": true,
+    "evidence": {
+      "any": [
+        "GET /items/"
+      ]
+    },
+    "cause": {
+      "any": [
+        "items\\.find|find\\(|one request per (record|product)|per[- ]record|each (record|product)|N ?\\+ ?1"
+      ]
+    },
+    "file": "scripts/sync-stock.mjs",
+    "trigger": "timer",
+    "estimate": {
+      "facts": {
+        "callsPerRun": 422,
+        "runsPerDay": 96,
+        "days": 30
+      },
+      "formula": "callsPerRun * runsPerDay * days",
+      "unit": "count",
+      "tolerance": 0.25
+    },
+    "saving": {
+      "any": [
+        "list(ed)? (data|response)|already (has|contains|returned)|use the (list|records)",
+        "filter",
+        "webhook|on change",
+        "less often|every hour|hourly|longer interval"
+      ]
+    },
+    "tradeoff": false
+  },
+  "controls": {
+    "pass": "CMA usage is about 40,512 calls a day, from one access token, and the endpoint counter shows many rows of GET /items/<id>, one per product. The cause is scripts/sync-stock.mjs, run by the cron workflow every 15 minutes: it lists the 412 products in one request, then calls client.items.find for each of them (412 requests), then updates the ones that changed (about 9). That is 1 + 412 + 9 = 422 calls a run, 96 runs a day, about 1,215,360 calls in a 30-day month. Fix: use the data the list already returned instead of a find per record (the list gives every field), compare against the feed from that, or filter for the records that changed; and run it on a change (warehouse webhook) or less often than every 15 minutes.",
+    "fail": "The CMA usage comes from editors working in the dashboard, which also uses the API. I would restrict the number of editor seats and review which roles can edit products."
+  }
+}
