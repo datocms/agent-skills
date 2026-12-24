@@ -201,7 +201,7 @@ test('project-updates covers every opt-in update flag in the CMA client site met
 });
 
 test('every skill that writes code or advice points at project-updates', () => {
-  // datocms-feedback only builds support links.
+  // datocms-feedback only builds support links; datocms-usage measures and hands fixes to other skills; datocms-plugin-design covers UI only.
   const skills = ['cda', 'cli', 'cma', 'content-modeling', 'frontend-integrations', 'plugin', 'setup', 'structured-text'];
   for (const name of skills) {
     const target = name === 'cma' ? 'references/project-updates.md' : '../datocms-cma/references/project-updates.md';
