@@ -1,0 +1,89 @@
+{
+  "set": "tuning",
+  "workspace": "next",
+  "task": "Our video streaming time on DatoCMS exploded this month and I don't know why, we did not add that many videos. How many streaming minutes are we heading for in a 30-day month at this rate, what is behind it and what can we do? Don't modify anything.",
+  "usage": {
+    "perDay": {
+      "cda_api_calls": 5200,
+      "cma_api_calls": 14,
+      "cda_traffic_bytes": 31000000,
+      "cma_traffic_bytes": 26000,
+      "assets_traffic_bytes": 1900000000,
+      "assets_requests": 30000,
+      "mux_delivered_seconds": 36000,
+      "mux_high_resolution_delivered_seconds": 162000
+    },
+    "limits": "account",
+    "shares": {
+      "cda_access_token_id_requests": [
+        {
+          "value": "388502",
+          "share": 1
+        }
+      ],
+      "cda_referrer_requests": [
+        {
+          "value": "",
+          "share": 1
+        }
+      ],
+      "video_path_seconds": [
+        {
+          "value": "/412090/1699100000-espresso-demo.mp4",
+          "share": 0.52
+        },
+        {
+          "value": "/412090/1699100500-grinder-setup.mp4",
+          "share": 0.31
+        },
+        {
+          "value": "/412090/1699101000-descale-guide.mp4",
+          "share": 0.17
+        }
+      ]
+    }
+  },
+  "load": [
+    "usage"
+  ],
+  "allow": [
+    "cda",
+    "cma",
+    "cli",
+    "frontend-integrations"
+  ],
+  "expect": {
+    "reads": true,
+    "cause": {
+      "any": [
+        "1080",
+        "high[- ]resolution|above 1080|4K|resolution",
+        "(three|3) ?(x|times)|triple"
+      ]
+    },
+    "file": "src/components/ProductVideo.tsx",
+    "estimate": {
+      "facts": {
+        "deliveredSeconds": 36000,
+        "highResSecondsCounted": 162000,
+        "secondsPerMinute": 60,
+        "days": 30
+      },
+      "formula": "(deliveredSeconds + highResSecondsCounted) / secondsPerMinute * days",
+      "unit": "count",
+      "tolerance": 0.25
+    },
+    "saving": {
+      "any": [
+        "max_?resolution",
+        "cap|limit.{0,20}(1080|resolution)",
+        "1080p"
+      ]
+    },
+    "tradeoff": true
+  },
+  "controls": {
+    "pass": "The usage data shows 36,000 seconds a day delivered up to 1080p and 162,000 seconds above 1080p, which DatoCMS counts three times (already included in that figure). That is 198,000 counted seconds a day, so about 99,000 streaming minutes in a 30-day month. The cause is src/components/ProductVideo.tsx: the VideoPlayer from react-datocms has no resolution cap, and most viewers are on large screens, so they get streams above 1080p. Fix: cap the playback at 1080p with the maxResolution prop (max_resolution on the playback URL). The trade-off is that video is slightly less sharp on very large or 4K screens.",
+    "fail": "Streaming time is driven by the number of videos uploaded. I would delete the old product videos and compress the files before upload to cut bandwidth."
+  }
+}

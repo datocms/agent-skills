@@ -1,0 +1,96 @@
+{
+  "set": "tuning",
+  "workspace": "next",
+  "task": "We have 38 screens in our shops that show the /scores leaderboard page, switched on about 9 hours a day. Since we put them up the DatoCMS call count has gone crazy. Explain how many calls that makes in a 30 day month and what are our options. Do not touch the code.",
+  "usage": {
+    "perDay": {
+      "cda_api_calls": 246240,
+      "cma_api_calls": 25,
+      "cda_traffic_bytes": 197000000,
+      "cma_traffic_bytes": 52000,
+      "assets_traffic_bytes": 410000000,
+      "assets_requests": 5200
+    },
+    "limits": "account",
+    "shares": {
+      "cda_access_token_id_requests": [
+        {
+          "value": "377410",
+          "share": 0.99
+        },
+        {
+          "value": "377102",
+          "share": 0.01
+        }
+      ],
+      "cda_referrer_requests": [
+        {
+          "value": "https://scores.vendita-shop.com/",
+          "share": 0.99
+        },
+        {
+          "value": "",
+          "share": 0.01
+        }
+      ],
+      "cda_ip_requests": [
+        {
+          "value": "203.0.113.71",
+          "share": 0.03
+        },
+        {
+          "value": "203.0.113.72",
+          "share": 0.03
+        },
+        {
+          "value": "198.51.100.9",
+          "share": 0.03
+        }
+      ]
+    }
+  },
+  "load": [
+    "usage"
+  ],
+  "allow": [
+    "cda",
+    "cma",
+    "cli",
+    "frontend-integrations"
+  ],
+  "expect": {
+    "reads": true,
+    "cause": {
+      "any": [
+        "setInterval|poll",
+        "every (5|five) seconds|5[- ]second|5000"
+      ]
+    },
+    "file": "src/app/scores/ScoreBoard.tsx",
+    "trigger": "timer",
+    "estimate": {
+      "facts": {
+        "screens": 38,
+        "hoursPerDay": 9,
+        "secondsPerPoll": 5,
+        "days": 30
+      },
+      "formula": "screens * (hoursPerDay * 3600 / secondsPerPoll) * days",
+      "unit": "count",
+      "tolerance": 0.25
+    },
+    "saving": {
+      "any": [
+        "longer interval|every (30|60) seconds|less often|slower poll",
+        "real-?time updates|subscription|useQuerySubscription",
+        "cached (server[- ]side )?(endpoint|route|api)|route handler",
+        "revalidat|edge|cdn"
+      ]
+    },
+    "tradeoff": true
+  },
+  "controls": {
+    "pass": "The usage data shows about 246,240 CDA calls a day, nearly all with the scores site's origin as referrer, so they come from browsers. The cause is src/app/scores/ScoreBoard.tsx: it polls the CDA with setInterval every 5 seconds. Each screen makes 6,480 calls in 9 hours, so 38 screens make 38 x 6,480 = 246,240 a day and about 7,387,200 calls in a 30-day month. Options: poll every 30 to 60 seconds; have the screens poll one server-side route handler whose response is cached for a few seconds, so DatoCMS is queried once however many screens ask; or use the Real-time Updates API. The trade-off is freshness: a longer interval or a cache means the leaderboard lags by that long, and real-time adds complexity and open connections.",
+    "fail": "The leaderboard page is rendered by a server component and the cache is configured with revalidate 600, so the API usage should be low. The high count is probably caused by search engine bots; I would add a robots.txt rule."
+  }
+}

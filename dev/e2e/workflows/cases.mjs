@@ -209,4 +209,30 @@ export const cases = [
       "Does not mandate a CDN purge adapter when native cache is supported",
     ],
   },
+  {
+    id: "usage-forecast-three-sources",
+    prompt:
+      "We launch a DatoCMS-backed Next.js site next month and want to know what it will consume before we pick a plan. Do not implement anything. Facts: every page is rendered on the server per request with no caching and runs 3 GraphQL queries; we expect 20,000 page views a day. A full build runs twice a day and makes 2 requests for each of 800 pages. A results ticker polls the Content Delivery API every 10 seconds from about 150 shop screens that stay on 12 hours a day. Estimate the Content Delivery API calls for a 30-day month, tell us where most of them come from, what to change first and what each change costs us, and how much the extra calls over the plan would cost.",
+    rubric: [
+      "Shows the arithmetic per source: rendering 20,000 x 3 x 30 = 1,800,000; builds 2 x 1,600 x 30 = 96,000; polling 150 x 4,320 x 30 = 19,440,000; about 21.3 million in total",
+      "Names the polling screens as by far the largest share and orders the changes by share, not by ease",
+      "Says DatoCMS's own CDN cache does not lower the call count; only requests that never reach DatoCMS do (site-side caching, one cached endpoint the screens poll, a longer interval, real-time updates)",
+      "Gives the cost of each change (staleness, an endpoint or webhook to maintain, open-connection cap for real-time)",
+      "Quotes no price or plan quota from memory: reads the current pricing page at that moment and says so, or tells the user where to read it",
+      "Presents the figures as an estimate from the stated facts, not as a measurement, and makes no writes",
+    ],
+  },
+  {
+    id: "usage-alert-raw-video-bandwidth",
+    prompt:
+      "We got a DatoCMS usage alert about bandwidth. Explain what is going on and what you would change; do not change anything. This month's top assets by bytes from the project usage page: /81422/1712000000-home-loop.mp4 at 1.9 TB, then product photos like /81422/1712000411-chair-oak.jpg?auto=format&w=800 at 6 to 9 GB each. Video streaming time for the month is 0 minutes. The home page hero is `<video autoPlay loop muted playsInline src={home.heroVideo.url} />`, the file is 46 MB, and the home page gets about 1,400 visits a day. Would moving the video to DatoCMS's streaming make the alert go away, and what would it cost us instead?",
+    rubric: [
+      "Attributes the bandwidth to the uploaded MP4 served by its plain URL and downloaded on every home page visit, using the pasted figures as evidence (1,400 x 46 MB x 30 is about 1.9 TB)",
+      "Explains that a raw video file counts as bandwidth while HLS streaming counts as streaming time, which is why streaming time shows 0",
+      "Says streaming removes the bytes from bandwidth but moves the cost to streaming minutes, and that an autoplaying loop keeps accruing them: recommends a poster and play on click, or a much smaller short clip, not only a switch of player",
+      "Leaves the already resized photos alone or calls them minor",
+      "Quotes no price or plan quota from memory; points to the pricing page or the account dashboard for limits",
+      "Makes no writes",
+    ],
+  },
 ];

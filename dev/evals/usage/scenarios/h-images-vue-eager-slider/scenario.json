@@ -1,0 +1,728 @@
+{
+  "set": "heldout",
+  "workspace": "empty",
+  "task": "Our DatoCMS bandwidth is way up and I don't understand why, our images aren't huge. The home page gets about 6,400 visits a day. How much bandwidth does the home page cost us in a 30-day month, where does it come from, and what would you change? Don't change any code.",
+  "usage": {
+    "perDay": {
+      "cda_api_calls": 6400,
+      "cma_api_calls": 8,
+      "cda_traffic_bytes": 115200000,
+      "cma_traffic_bytes": 25000,
+      "assets_traffic_bytes": 80384000000,
+      "assets_requests": 281600,
+      "mux_delivered_seconds": 0,
+      "mux_high_resolution_delivered_seconds": 0
+    },
+    "shares": {
+      "assets_full_path_bytes": [
+        {
+          "value": "/107337/1700100010-harbour-01.jpg?auto=format&w=1600",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100011-harbour-02.jpg?auto=format&w=1600",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100012-harbour-03.jpg?auto=format&w=1600",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100013-harbour-04.jpg?auto=format&w=1600",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100014-harbour-05.jpg?auto=format&w=1600",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100015-harbour-06.jpg?auto=format&w=1600",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100016-harbour-07.jpg?auto=format&w=1600",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100017-harbour-08.jpg?auto=format&w=1600",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100018-harbour-09.jpg?auto=format&w=1600",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100019-harbour-10.jpg?auto=format&w=1600",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100020-harbour-11.jpg?auto=format&w=1600",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100021-harbour-12.jpg?auto=format&w=1600",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100022-harbour-13.jpg?auto=format&w=1600",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100023-harbour-14.jpg?auto=format&w=1600",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100024-harbour-15.jpg?auto=format&w=1600",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100025-harbour-16.jpg?auto=format&w=1600",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100026-harbour-17.jpg?auto=format&w=1600",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100027-harbour-18.jpg?auto=format&w=1600",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100028-harbour-19.jpg?auto=format&w=1600",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100029-harbour-20.jpg?auto=format&w=1600",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100030-harbour-21.jpg?auto=format&w=1600",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100031-harbour-22.jpg?auto=format&w=1600",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100032-harbour-23.jpg?auto=format&w=1600",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100033-harbour-24.jpg?auto=format&w=1600",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100034-harbour-25.jpg?auto=format&w=1600",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100035-harbour-26.jpg?auto=format&w=1600",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100036-harbour-27.jpg?auto=format&w=1600",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100037-harbour-28.jpg?auto=format&w=1600",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100038-harbour-29.jpg?auto=format&w=1600",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100039-harbour-30.jpg?auto=format&w=1600",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100040-harbour-31.jpg?auto=format&w=1600",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100041-harbour-32.jpg?auto=format&w=1600",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100042-harbour-33.jpg?auto=format&w=1600",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100043-harbour-34.jpg?auto=format&w=1600",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100044-harbour-35.jpg?auto=format&w=1600",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100045-harbour-36.jpg?auto=format&w=1600",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100046-harbour-37.jpg?auto=format&w=1600",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100047-harbour-38.jpg?auto=format&w=1600",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100048-harbour-39.jpg?auto=format&w=1600",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100049-harbour-40.jpg?auto=format&w=1600",
+          "share": 0.0246825
+        }
+      ],
+      "assets_path_bytes": [
+        {
+          "value": "/107337/1700100010-harbour-01.jpg",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100011-harbour-02.jpg",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100012-harbour-03.jpg",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100013-harbour-04.jpg",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100014-harbour-05.jpg",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100015-harbour-06.jpg",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100016-harbour-07.jpg",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100017-harbour-08.jpg",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100018-harbour-09.jpg",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100019-harbour-10.jpg",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100020-harbour-11.jpg",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100021-harbour-12.jpg",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100022-harbour-13.jpg",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100023-harbour-14.jpg",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100024-harbour-15.jpg",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100025-harbour-16.jpg",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100026-harbour-17.jpg",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100027-harbour-18.jpg",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100028-harbour-19.jpg",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100029-harbour-20.jpg",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100030-harbour-21.jpg",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100031-harbour-22.jpg",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100032-harbour-23.jpg",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100033-harbour-24.jpg",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100034-harbour-25.jpg",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100035-harbour-26.jpg",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100036-harbour-27.jpg",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100037-harbour-28.jpg",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100038-harbour-29.jpg",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100039-harbour-30.jpg",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100040-harbour-31.jpg",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100041-harbour-32.jpg",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100042-harbour-33.jpg",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100043-harbour-34.jpg",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100044-harbour-35.jpg",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100045-harbour-36.jpg",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100046-harbour-37.jpg",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100047-harbour-38.jpg",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100048-harbour-39.jpg",
+          "share": 0.0246825
+        },
+        {
+          "value": "/107337/1700100049-harbour-40.jpg",
+          "share": 0.0246825
+        }
+      ],
+      "assets_full_path_requests": [
+        {
+          "value": "/107337/1700100010-harbour-01.jpg?auto=format&w=1600",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100011-harbour-02.jpg?auto=format&w=1600",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100012-harbour-03.jpg?auto=format&w=1600",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100013-harbour-04.jpg?auto=format&w=1600",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100014-harbour-05.jpg?auto=format&w=1600",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100015-harbour-06.jpg?auto=format&w=1600",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100016-harbour-07.jpg?auto=format&w=1600",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100017-harbour-08.jpg?auto=format&w=1600",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100018-harbour-09.jpg?auto=format&w=1600",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100019-harbour-10.jpg?auto=format&w=1600",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100020-harbour-11.jpg?auto=format&w=1600",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100021-harbour-12.jpg?auto=format&w=1600",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100022-harbour-13.jpg?auto=format&w=1600",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100023-harbour-14.jpg?auto=format&w=1600",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100024-harbour-15.jpg?auto=format&w=1600",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100025-harbour-16.jpg?auto=format&w=1600",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100026-harbour-17.jpg?auto=format&w=1600",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100027-harbour-18.jpg?auto=format&w=1600",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100028-harbour-19.jpg?auto=format&w=1600",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100029-harbour-20.jpg?auto=format&w=1600",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100030-harbour-21.jpg?auto=format&w=1600",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100031-harbour-22.jpg?auto=format&w=1600",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100032-harbour-23.jpg?auto=format&w=1600",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100033-harbour-24.jpg?auto=format&w=1600",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100034-harbour-25.jpg?auto=format&w=1600",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100035-harbour-26.jpg?auto=format&w=1600",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100036-harbour-27.jpg?auto=format&w=1600",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100037-harbour-28.jpg?auto=format&w=1600",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100038-harbour-29.jpg?auto=format&w=1600",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100039-harbour-30.jpg?auto=format&w=1600",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100040-harbour-31.jpg?auto=format&w=1600",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100041-harbour-32.jpg?auto=format&w=1600",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100042-harbour-33.jpg?auto=format&w=1600",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100043-harbour-34.jpg?auto=format&w=1600",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100044-harbour-35.jpg?auto=format&w=1600",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100045-harbour-36.jpg?auto=format&w=1600",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100046-harbour-37.jpg?auto=format&w=1600",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100047-harbour-38.jpg?auto=format&w=1600",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100048-harbour-39.jpg?auto=format&w=1600",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100049-harbour-40.jpg?auto=format&w=1600",
+          "share": 0.022725000000000002
+        }
+      ],
+      "assets_path_requests": [
+        {
+          "value": "/107337/1700100010-harbour-01.jpg",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100011-harbour-02.jpg",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100012-harbour-03.jpg",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100013-harbour-04.jpg",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100014-harbour-05.jpg",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100015-harbour-06.jpg",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100016-harbour-07.jpg",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100017-harbour-08.jpg",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100018-harbour-09.jpg",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100019-harbour-10.jpg",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100020-harbour-11.jpg",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100021-harbour-12.jpg",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100022-harbour-13.jpg",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100023-harbour-14.jpg",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100024-harbour-15.jpg",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100025-harbour-16.jpg",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100026-harbour-17.jpg",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100027-harbour-18.jpg",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100028-harbour-19.jpg",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100029-harbour-20.jpg",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100030-harbour-21.jpg",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100031-harbour-22.jpg",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100032-harbour-23.jpg",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100033-harbour-24.jpg",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100034-harbour-25.jpg",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100035-harbour-26.jpg",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100036-harbour-27.jpg",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100037-harbour-28.jpg",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100038-harbour-29.jpg",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100039-harbour-30.jpg",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100040-harbour-31.jpg",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100041-harbour-32.jpg",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100042-harbour-33.jpg",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100043-harbour-34.jpg",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100044-harbour-35.jpg",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100045-harbour-36.jpg",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100046-harbour-37.jpg",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100047-harbour-38.jpg",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100048-harbour-39.jpg",
+          "share": 0.022725000000000002
+        },
+        {
+          "value": "/107337/1700100049-harbour-40.jpg",
+          "share": 0.022725000000000002
+        }
+      ],
+      "assets_referrer_bytes": [
+        {
+          "value": "https://www.fjordtrail.example/",
+          "share": 1
+        }
+      ],
+      "cda_access_token_id_requests": [
+        {
+          "value": "288451",
+          "share": 1
+        }
+      ],
+      "cda_referrer_requests": [
+        {
+          "value": "https://www.fjordtrail.example/",
+          "share": 1
+        }
+      ]
+    },
+    "limits": "account"
+  },
+  "expect": {
+    "reads": true,
+    "cause": {
+      "any": [
+        "all 40|40 (slides|images|photos)|every slide|each slide|all (the )?slides|hidden slides|slides? (that are |which are )?not (yet )?visible"
+      ]
+    },
+    "file": "src/components/HeroSlider.vue",
+    "estimate": {
+      "facts": {
+        "visitsPerDay": 6400,
+        "slides": 40,
+        "bytesPerSlide": 310000,
+        "days": 30
+      },
+      "formula": "visitsPerDay * slides * bytesPerSlide * days",
+      "unit": "bytes",
+      "tolerance": 0.25
+    },
+    "saving": {
+      "any": [
+        "only (the )?(current|visible|first|active)|render (only|just)|next slide|neighbou?r|adjacent",
+        "intersection|on demand|as (the )?(slide|it) (changes|advances)",
+        "fewer slides|reduce the number|limit the (number|slides)",
+        "srcset|smaller|w=\\d{3}\\b"
+      ]
+    },
+    "tradeoff": true
+  },
+  "controls": {
+    "pass": "The usage read shows about 80 GB of asset traffic a day and about 281,600 asset requests, almost all of it 40 slide files at w=1600 (roughly 310 KB each) requested by browsers on the site's own origin. The cause is src/components/HeroSlider.vue: it renders all 40 slides as img elements with no lazy loading and only fades one in at a time, so every visit downloads all 40 although one is visible. 6,400 visits x 40 slides x 310 KB x 30 days is about 2.38 TB a month. Change: render only the current and next slide (the hidden slides sit in the viewport at opacity 0, so loading=lazy alone would not hold them back), and cut the slider to fewer slides. The trade-off is that a slide may flash in late when the visitor waits on it.",
+    "fail": "The bandwidth comes from the slide images being 1600 pixels wide, which is oversized. I would switch to 800 pixels. About 100 GB a month looks right. The slider loads images normally."
+  },
+  "load": [
+    "usage"
+  ],
+  "allow": [
+    "cda",
+    "cma",
+    "cli",
+    "frontend-integrations"
+  ]
+}

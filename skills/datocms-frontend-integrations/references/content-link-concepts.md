@@ -293,6 +293,9 @@ Stega leakage into application logic is THE most common visual-editing bug sourc
 ### Import
 
 ```ts
+// `stripStega` and `decodeStega` are also re-exported by the framework package in use
+// (`react-datocms/stega`, `vue-datocms`, `@datocms/svelte`, `@datocms/astro/ContentLink`);
+// `revealStega` only by `react-datocms`.
 import { stripStega, decodeStega, revealStega } from '@datocms/content-link';
 ```
 
@@ -482,6 +485,6 @@ If site not running inside Web Previews plugin iframe (opened directly in browse
 
 | Variable | Description | Where to find it |
 | - | - | - |
-| Base Editing URL | DatoCMS editor URL for Content Link | DatoCMS → Settings → Environment settings |
+| Base Editing URL | DatoCMS editor URL for Content Link | `https://<project domain>`: Project settings → Global properties |
 
 Framework-specific variable names in each framework reference file.

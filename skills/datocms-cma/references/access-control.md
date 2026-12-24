@@ -4,6 +4,8 @@ Covers roles, API tokens, users, invitations, and SSO.
 
 Consult endpoint documentation for payloads, permission enums, inheritance and environment scoping. Resources here: `roles`, `accessTokens`, `users`, `siteInvitations`, `ssoUsers`, `ssoGroups`, `ssoSettings`. This file carries operational advice.
 
+Invitation e-mails (`siteInvitations` create and resend) are capped per project owner per 24 hours: 20 on free plans, 300 on paid ones. Past the cap the API answers 429 `RATE_LIMIT_EXCEEDED` with `X-RateLimit-Reset` set to the seconds left in the window; `autoRetry` cannot fix it, so stop and report instead of looping.
+
 > In CLI mode: `npx datocms cma:docs <resource> [<action>]` (add `--expand-types '*'` for full TS definitions).
 
 ## Roles
@@ -16,7 +18,7 @@ The standard "custom role" recipe is `roles.duplicate` → rename → `update`, 
 
 `regenerateToken` invalidates the previous secret immediately. Schedule the rollout to every consumer (deploys, CI secrets, edge configs, mobile builds) **before** calling it on a production token, otherwise traffic between the rotation and the rollout 401s.
 
-Built-in factory tokens (the seeded read-only API token, etc.) carry a non-null `hardcoded_type` and reject `accessTokens.update` with `NON_EDITABLE_ACCESS_TOKEN`. They can still be deleted and rotated — useful to know when a "normalize all tokens" script trips on them.
+Older projects have hardcoded factory tokens (the seeded read-only API token): `hardcoded_type` set (deprecated), reject `accessTokens.update` with `NON_EDITABLE_ACCESS_TOKEN`, still deletable and rotatable — useful when a "normalize all tokens" script trips on them. New projects seed regular role-based tokens instead (`CDA Only (Published)`, `CDA Only (Draft)`).
 
 ## SSO
 

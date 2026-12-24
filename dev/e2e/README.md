@@ -15,6 +15,44 @@ npm --prefix dev run test:e2e
 npm --prefix dev run test:e2e -- e2e/cases/recent-content-regressions.e2e.test.ts
 ```
 
+The same cases run with Claude Code as the actor, the track to iterate skills on:
+
+```bash
+E2E_AGENT=claude E2E_MODEL=claude-sonnet-5-5 E2E_RUN_ID=sonnet-1 npm --prefix dev run test:e2e
+E2E_AGENT=claude E2E_MODEL=claude-haiku-5-5 E2E_RUN_ID=haiku-1 npm --prefix dev run test:e2e
+```
+
+It needs a logged-in `claude` CLI (`claude auth status`). Each session runs `claude -p` in a temporary workspace outside the checkout that holds this checkout's skills as project skills, the case's files and the `datocms` launcher; `--setting-sources project` keeps the operator's own plugins, skills and memory out of it. Evidence is `raw.jsonl`, a readable `transcript.simplified.log` and a `session.json` in the shape of the default track's (commands, `skillReads`, usage, `oracleAccess`). `E2E_WORKERS` raises the number of cases run at once. `E2E_EFFORT` sets the model's effort level (`medium`, for example); unset, the CLI's default for the model applies. `E2E_SKILLS_ROOT` runs the cases on another skill tree, such as a snapshot of an earlier version (`git archive <commit> skills | tar -x -C local/baseline`), to compare two versions. `node dev/e2e/compare-runs.mjs <run dir> <run dir>=<skills root>` puts runs side by side: passes, scripts, failed commands, tokens and the skill text read.
+
+The actor is confined. It runs with `--permission-mode dontAsk` in Claude Code's sandbox: no read or write under the operator's home directory apart from this checkout's `dev/node_modules`, the node installation and the CLI's data folder (`cma:script` keeps its lock and script workspace there; without it every script waits two minutes and fails), no write to its own `.claude`, write tools allowed in the temporary folder only, Unix sockets blocked except the pipe folder tsx uses to run a `cma:script` (blocked, every script fails on `listen EPERM` and the actor falls back to `cma:call`), network only to the hosts in `E2E_ALLOWED_HOSTS` (default: the DatoCMS APIs, asset CDN and upload storage), and an environment that holds only `PATH`, locale and the case's token. An actor with a shell and no such limits reads whatever it finds, credentials files included. `cases/claude-confinement.e2e.test.ts` has an actor try each way out and fails the suite if one works, or if the actor's own folder or the script lock stopped working; it needs no project. Node ignores the sandbox proxy unless `NODE_USE_ENV_PROXY=1` (set by the runner, Node 24 or later), and without it every CLI request fails.
+
+`node dev/e2e/routing/live-loads.mjs local/e2e/<run>` checks the skills each case loaded against `routing/live-expected.json`. `node dev/e2e/routing/skill-usage.mjs local/e2e/<run>` reports which skill files and sections reached the agent in each case, when, and what it used afterwards ([details](../../evals/README.md#what-an-agent-did-with-each-skill-file)).
+
+The sandbox blocks the npm registry, which no user's machine does, so two things stand in for it. `npx datocms` is answered by the launcher from any folder (an actor that ran `cd $TMPDIR` first got a registry error instead); every other `npx` call reaches the `npx` the PATH held before, because the CLI runs `npx tsc` and `npx tsx` for each script. And a session ends when its result arrives: a command the actor left running, such as an `npm ci` hanging on the registry, no longer holds a finished case open until the time limit.
+
+### Held-out cases
+
+`e2e/heldout/` holds cases that were never used to tune skill text: written from what users ask, without reading `skills/`. Read failures on `e2e/cases/` only; a held-out run only accepts or rejects a change. A tuned skill looks better on the cases it was tuned on than it is: with the same skills the smaller model failed 0.27 calls per case on the tuning cases and 0.56 on the held-out ones.
+
+Compare two versions only in runs made on the same day, three runs each at least. Failed calls move from day to day with nothing changed: the same skills on the same model gave 1 failed call in 27 cases one evening and 6 the next morning. Passes, tool calls and skill text read were stable across both days.
+
+```bash
+E2E_SET=heldout E2E_AGENT=claude E2E_MODEL=claude-haiku-5-5 E2E_WORKERS=4 npm --prefix dev run test:e2e
+E2E_SET=heldout E2E_CONTROL=reference npm --prefix dev run test:e2e   # controls work the same way
+```
+
+When a held-out case has taught you something about a skill, it is a tuning case from then on: move it to `e2e/cases/` and write a new one.
+
+A case can carry its own controls, which run with no model: a `solution` (plain CMA client calls that do what the task asks) and `traps` (the wrong solutions the case is built to catch).
+
+```bash
+E2E_CONTROL=reference npm --prefix dev run test:e2e -- e2e/cases/<case>.e2e.test.ts   # the solution satisfies the check
+E2E_CONTROL=noop      npm --prefix dev run test:e2e -- e2e/cases/<case>.e2e.test.ts   # the untouched fixture does not
+E2E_CONTROL=traps     npm --prefix dev run test:e2e -- e2e/cases/<case>.e2e.test.ts   # nor does any trap
+```
+
+The test is green when the control holds. Run all three before giving a new case to an agent: a check that accepts the untouched fixture, or rejects a correct solution, measures nothing. An empty directory as `E2E_SKILLS_ROOT` is the no-skill baseline.
+
 Each case verifies the project ID, forks a uniquely named sandbox, seeds fixtures, runs the agent, independently asserts final state, and destroys only its sandbox. Sandbox removal runs after failures and verifies deletion. The harness never deletes projects. The default is one worker; increase workers only when the disposable project's sandbox capacity allows it. `E2E_KEEP_PROJECT=1` retains environments for deliberate debugging.
 
 The agent receives the confirmed environment and CLI authentication context. Credentials are supplied only through environment variables. The runner installs this checkout's skills in an isolated workspace, disables host configuration/plugins/memory, uses temporary authentication links, and removes its workspace and authentication directory afterward. Unless a caller passes its own `HOME`, the actor gets a fresh one (so host CLI logins stay out of reach) whose login shells resolve a stub `open`, so no actor can open the operator's browser. Shell environment snapshots are disabled so credentials are not copied into runtime snapshot files. Transcripts are redacted; observed credential output fails the run.
@@ -65,13 +103,13 @@ npm --prefix dev run e2e:hosted -- --site <authorized-site-id> --output local/ho
 
 The runner reads the process environment; load `dev/.env` into that shell when using the saved path. It requires `E2E_CODEX_MCP_CREDENTIALS` before starting any session. No API token is supplied. Each session copies the credential into its temporary `CODEX_HOME` with mode 0600, preserves refresh-token rotation in the source file, redacts known token values, then removes the temporary copy. The actor's `HOME` stays isolated, with the pinned settings and shell snapshots disabled. Shell CLI and direct API fallbacks fail the route check. When the connection is no longer needed, run `mcp logout DatoCMSReleaseCheck` with the same `CODEX_HOME` and file-store/server configuration used for login.
 
-`hosted/run.mjs` forks one uniquely named environment and seeds typed models, a real uploaded image, localized documents, and a record with published history. Three fresh actors perform a title edit, a localized document edit, and an edit preserving published content and a second block. All CMS work goes through the hosted MCP; there is no API-token or CLI fallback.
+`hosted/run.mjs` forks one uniquely named environment and seeds typed models, a real uploaded image, localized documents, and a record with published history. Four fresh actors perform a title edit, a localized document edit, an edit preserving published content and a second block, and the creation of a block filed inside an existing group of the Schema sidebar. All CMS work goes through the hosted MCP; there is no API-token or CLI fallback.
 
-Fixture setup, independent reads, and cleanup use exact maintained scripts from `hosted/fixtures.mjs`. The agent transports those scripts after method discovery, but their source must match byte-for-byte after trimming, execute exactly once through the prescribed safe/unsafe tool, and return an actual execution receipt. These infrastructure sessions are counted separately from the three evaluated tasks. The local oracle compares fresh returned records against pre-edit snapshots, requires exactly one new parent version, and checks publication, locales, links, marks, asset values and untargeted content. It does not grade an actor's own success claim.
+Fixture setup, independent reads, and cleanup use exact maintained scripts from `hosted/fixtures.mjs`. The agent transports those scripts after method discovery, but their source must match byte-for-byte after trimming, execute exactly once through the prescribed safe/unsafe tool, and return an actual execution receipt. These infrastructure sessions are counted separately from the four evaluated tasks. The local oracle compares fresh returned records against pre-edit snapshots, requires exactly one new parent version, and checks publication, locales, links, marks, asset values and untargeted content. For the schema task it requires exactly one new block with the requested field, one new sidebar entry inside the group, and no change to the other models or entries. It does not grade an actor's own success claim.
 
 Cleanup runs after failures and deletes only the named sandbox, then checks the primary project's models, uploads and locales. Failed runs remain in their original directories. A fixture/compiler failure is distinct from an actor failure; fix and typecheck the fixture before using a new output directory. Strict execution results remain diagnostic alongside independent outcome assertions.
 
-The [hosted validation report](reports/2026-09-18-hosted-mcp.md) records the initial fixture correction, three independently verified actor outcomes, and cleanup evidence.
+The [hosted validation report](reports/2026-09-18-hosted-mcp.md) records the initial fixture correction, the three record edits (the schema task was added later), and cleanup evidence.
 
 ## Evidence and iteration
 

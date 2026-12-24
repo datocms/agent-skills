@@ -27,7 +27,9 @@ Questions disagree? #1 wins. Links need models. Blocks can't be Link targets.
 
 Platform rules, not preferences. Follow early, avoid dead-ends.
 
-- **Blocks live inside fields only.** `single_block`, `rich_text`, `structured_text`. No "list blocks" page, no `client.items.find(blockId)`.
+- **Blocks live inside fields only.** `single_block`, `rich_text`, `structured_text`. No "list blocks" page in the editor; CDA has no query for a block alone.
+- **CMA can list and read blocks directly — almost always a mistake.** `client.items.find(blockId)` and `items.list({ filter: { type: '<block_api_key>' } })` work, but blocks have no lifecycle of their own. Read the parent record (`nested: true`) and walk its blocks instead.
+- **Don't store block IDs outside DatoCMS.** A block ID belongs to one locale of one field. Localizing the field keeps the existing blocks under one locale and leaves the others empty; copying content to another locale creates new blocks with new IDs; replacing a block in an edit drops its ID. External databases, analytics or user progress keyed on block IDs break the first time this happens. Need a stable reference? = model (question #1), or a stable key field on the block.
 - **Blocks don't count toward record limit.** Blocks right for content that inflates counts (dozens of sections per page).
 - **Blocks can't be link targets.** Link `item_item_type` / `items_item_type` accept models only. Need pointing? = model.
 - **Delete parent = delete blocks.** No orphan blocks. Content outlives parent? = model.
@@ -40,8 +42,8 @@ Block fields bounded per-record. Content compounds? Limits push to models.
 
 | Limit | Default | Notes |
 | - | - | - |
-| Max record size | **300 KB** | Nested blocks count. Links/assets don't. Plan-independent; support raises only exceptionally. |
-| Max blocks per record | **500** | All block fields, all nesting. |
+| Max record size | **1 MB** | Nested blocks count. Links/assets don't. Plan-dependent: Enterprise plans 3 MB; legacy per-project plans keep lower limits; read the project's block limits from `client.publicInfo.find()` (`extras.blocks_per_item`, `extras.blocks_depth`; record size is not there: it comes from the plan). Support raises only exceptionally. |
+| Max blocks per record | **1,000** | All block fields, all nesting, all locales. Enterprise plans: 3,000 (plan-dependent, see `publicInfo`). |
 | Max nested depth | **5 levels** | Block in block in block... 5 deep. |
 
 Near limit? **Smell**. Fix: promote blocks to linked models. Links don't count toward host size/block budget.
@@ -51,7 +53,7 @@ Near limit? **Smell**. Fix: promote blocks to linked models. Links don't count t
 Block fields localized at _containing field_. `rich_text` with `localized: true` = separate block list per locale.
 
 ```
-total blocks counted toward the 500/record cap
+total blocks counted toward the per-record cap (1,000; 3,000 on Enterprise)
   = sum over (each locale × each block-bearing field × blocks in that locale)
 ```
 
@@ -64,7 +66,7 @@ First three = model-vs-block reframes. Blocks → linked models.
 1. **Move repeating compositions to linked records.** `rich_text` with 50 sections → `Section` model, link to list. Links don't count toward budget.
 2. **Promote page to parent + children.** `Page` record with `links` to `PageSection` records. Each section has own localized fields. Scoped edits, per-section limits.
 3. **Localize coarser.** Only prose needs locale, not whole composition. Localized `structured_text` + non-localized structural blocks = drop multiplier.
-4. **Audit over-decomposition.** `callout_block` (one text), `spacer_block`, `divider_block` — each costs 500 budget. Consolidate. See `content-reuse.md`.
+4. **Audit over-decomposition.** `callout_block` (one text), `spacer_block`, `divider_block` — each spends block budget. Consolidate. See `content-reuse.md`.
 
 ### Diagnosing existing limit failures
 

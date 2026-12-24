@@ -1,0 +1,1589 @@
+[
+  {
+    "id": "h-ci-validate-per-record",
+    "workspace": "empty",
+    "task": "Our DatoCMS Management API call count is huge and nobody remembers why. The repo has a content check in CI. The team pushes about 22 times a day and the project has around 1,860 records. Find out what's causing it, roughly how many calls that is in a 30-day month, and how to bring it down. Don't change anything yet.",
+    "usage": {
+      "perDay": {
+        "cda_api_calls": 2600,
+        "cma_api_calls": 41052,
+        "cda_traffic_bytes": 15600000,
+        "cma_traffic_bytes": 297600000,
+        "assets_traffic_bytes": 410000000,
+        "assets_requests": 5200,
+        "mux_delivered_seconds": 0,
+        "mux_high_resolution_delivered_seconds": 0
+      },
+      "shares": {
+        "cma_endpoint_requests": [
+          {
+            "value": "GET /items/gWaE61mFcHH0CFgjzJzok3",
+            "share": 0.000536
+          },
+          {
+            "value": "GET /items/T_6tzAqGurMSTBDkevX2UM",
+            "share": 0.000536
+          },
+          {
+            "value": "GET /items/BXfxocdqutpc2dFu8togEE",
+            "share": 0.000536
+          },
+          {
+            "value": "GET /items/x4FzhUHjzk1GoYFmw6nHg0",
+            "share": 0.000536
+          },
+          {
+            "value": "GET /items/jkTMs4Ubnm3nrg7U_2HG3q",
+            "share": 0.000536
+          },
+          {
+            "value": "GET /items/T5ESnh5jNF8yE_cn70hVjj",
+            "share": 0.000536
+          },
+          {
+            "value": "GET /items/Bb_8_gs0GtDpjbDYzsZnb7",
+            "share": 0.000536
+          },
+          {
+            "value": "GET /items/0ugCFMvWbjQvDQGiowFHgx",
+            "share": 0.000536
+          },
+          {
+            "value": "GET /items/jcrDAFJyCXMX23figMLxG8",
+            "share": 0.000536
+          },
+          {
+            "value": "GET /items/T66zXfdvsyEr5dG85_jrQU",
+            "share": 0.000536
+          },
+          {
+            "value": "GET /items/BQt4VNaCe6Jj9qrMoE_Agq",
+            "share": 0.000536
+          },
+          {
+            "value": "GET /items/0BRhwRMygU_oE-xhDabX-n",
+            "share": 0.000536
+          },
+          {
+            "value": "GET /items/jddzaxF9AyUMY_0MQRHe3i",
+            "share": 0.000536
+          },
+          {
+            "value": "GET /items/TyTA0oXUz9_m6y2TzWE3yn",
+            "share": 0.000536
+          },
+          {
+            "value": "GET /items/EkzbMMmtkq8YirnfzL0gEu",
+            "share": 0.000536
+          },
+          {
+            "value": "GET /items/0-82prDNSH3fSv1Gqa9oCS",
+            "share": 0.000536
+          },
+          {
+            "value": "GET /items",
+            "share": 0.00214
+          },
+          {
+            "value": "GET /site",
+            "share": 0.000536
+          }
+        ],
+        "cma_user_requests": [
+          {
+            "value": "AccessToken:551277",
+            "share": 1
+          }
+        ],
+        "cma_ip_requests": [
+          {
+            "value": "198.51.100.17",
+            "share": 0.5
+          },
+          {
+            "value": "198.51.100.18",
+            "share": 0.3
+          },
+          {
+            "value": "198.51.100.19",
+            "share": 0.2
+          }
+        ],
+        "cda_access_token_id_requests": [
+          {
+            "value": "318204",
+            "share": 1
+          }
+        ],
+        "cda_referrer_requests": [
+          {
+            "value": "",
+            "share": 1
+          }
+        ]
+      },
+      "limits": "account"
+    },
+    "expect": {
+      "reads": true,
+      "evidence": {
+        "any": [
+          "551277",
+          "GET /items/[A-Za-z0-9_-]{10,}",
+          "198\\.51\\.100\\.1[789]"
+        ]
+      },
+      "cause": {
+        "all": [
+          "push|workflow|\\bCI\\b|github action|pipeline",
+          "items\\.find|find\\(|per[- ](record|item)|each (record|item)|every (record|item)|one (by one|request per|call per)|record[- ]by[- ]record|N\\+1"
+        ]
+      },
+      "file": "scripts/validate-content.mjs",
+      "estimate": {
+        "facts": {
+          "pushesPerDay": 22,
+          "records": 1860,
+          "days": 30
+        },
+        "formula": "pushesPerDay * records * days",
+        "unit": "count",
+        "tolerance": 0.25
+      },
+      "saving": {
+        "any": [
+          "already (includes|returns|contains|has)|full records|same (data|records)",
+          "drop the (find|fetch|per)|remove the (find|fetch|per)|no need to (find|fetch)",
+          "page\\[limit\\]|limit: ?500|500 (per|records)",
+          "only (the )?(changed|modified|touched)|changed (records|content)",
+          "nightly|once a day|schedule|webhook|on publish",
+          "cache"
+        ]
+      }
+    },
+    "controls": {
+      "pass": "The usage read shows about 41,052 CMA calls a day from a single access token (AccessToken:551277) and from runner IPs such as 198.51.100.17, and the endpoint breakdown is dozens of different GET /items/<id> rows, one per record. The cause is the GitHub Actions workflow content-check.yml, which runs scripts/validate-content.mjs on every push; the script pages through all records and then calls items.find for each one again. With about 1,860 records that is roughly 1,866 calls a run, so 22 pushes x 1,860 x 30 days = about 1,227,600 calls a month. Change: the list call already returns the full records, so drop the per-record find; also validate only when content changes, or nightly, instead of on every push.",
+      "fail": "The Management API traffic is mostly the upload of images from the editors. I would compress the images before uploading them and ask the team to upload fewer files. I could not see anything wrong in the CI configuration."
+    },
+    "load": [
+      "usage"
+    ],
+    "allow": [
+      "cda",
+      "cma",
+      "cli",
+      "frontend-integrations"
+    ],
+    "files": {
+      ".github/workflows/content-check.yml": "name: content-check\non:\n  push:\n  pull_request:\n    types: [opened]\njobs:\n  validate:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-node@v4\n        with:\n          node-version: 20\n      - run: npm ci\n      - run: npm run validate\n        env:\n          DATOCMS_API_TOKEN: ${{ secrets.DATOCMS_API_TOKEN }}\n",
+      "package.json": "{\n  \"name\": \"content-checks\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"scripts\": {\n    \"validate\": \"node scripts/validate-content.mjs\"\n  },\n  \"dependencies\": {\n    \"@datocms/cma-client-node\": \"^4.0.0\"\n  }\n}\n",
+      "scripts/rules.mjs": "export function checkRecord(record) {\n  const problems = [];\n  const slug = record.slug;\n  if (typeof slug === 'string' && /[A-Z\\s]/.test(slug)) problems.push(record.id + ': slug must be lowercase without spaces');\n  if ('seo_title' in record && record.seo_title && record.seo_title.length > 70) problems.push(record.id + ': seo_title is longer than 70 characters');\n  return problems;\n}\n",
+      "scripts/validate-content.mjs": "import { buildClient } from '@datocms/cma-client-node';\nimport { checkRecord } from './rules.mjs';\n\nconst client = buildClient({ apiToken: process.env.DATOCMS_API_TOKEN });\nconst site = await client.site.find();\nconsole.log('Checking ' + site.name);\n\nconst ids = [];\nfor await (const item of client.items.listPagedIterator({ page: { limit: 500 } })) {\n  ids.push(item.id);\n}\n\nconst problems = [];\nfor (const id of ids) {\n  const record = await client.items.find(id);\n  problems.push(...checkRecord(record));\n}\n\nif (problems.length) {\n  console.error(problems.join('\\n'));\n  process.exit(1);\n}\nconsole.log('Checked ' + ids.length + ' records, no problems');\n"
+    }
+  },
+  {
+    "id": "h-healthy-eleventy-static",
+    "workspace": "empty",
+    "task": "Before we renew, can you check whether our DatoCMS usage is reasonable? The site gets about 2,300 page views a day. Don't change any code.",
+    "usage": {
+      "perDay": {
+        "cda_api_calls": 8,
+        "cma_api_calls": 3,
+        "cda_traffic_bytes": 720000,
+        "cma_traffic_bytes": 9000,
+        "assets_traffic_bytes": 842000000,
+        "assets_requests": 14600,
+        "mux_delivered_seconds": 0,
+        "mux_high_resolution_delivered_seconds": 0
+      },
+      "shares": {
+        "cda_access_token_id_requests": [
+          {
+            "value": "299730",
+            "share": 1
+          }
+        ],
+        "cda_referrer_requests": [
+          {
+            "value": "",
+            "share": 1
+          }
+        ],
+        "assets_full_path_bytes": [
+          {
+            "value": "/204118/1700000020-trail-01.jpg?auto=format&w=800",
+            "share": 0.126
+          },
+          {
+            "value": "/204118/1700000021-trail-02.jpg?auto=format&w=800",
+            "share": 0.112
+          },
+          {
+            "value": "/204118/1700000022-trail-03.jpg?auto=format&w=800",
+            "share": 0.098
+          },
+          {
+            "value": "/204118/1700000023-trail-04.jpg?auto=format&w=800",
+            "share": 0.084
+          },
+          {
+            "value": "/204118/1700000024-trail-05.jpg?auto=format&w=800",
+            "share": 0.07
+          },
+          {
+            "value": "/204118/1700000025-trail-06.jpg?auto=format&w=800",
+            "share": 0.07
+          },
+          {
+            "value": "/204118/1700000020-trail-01.jpg?auto=format&w=400",
+            "share": 0.04
+          },
+          {
+            "value": "/204118/1700000021-trail-02.jpg?auto=format&w=400",
+            "share": 0.04
+          },
+          {
+            "value": "/204118/1700000022-trail-03.jpg?auto=format&w=400",
+            "share": 0.04
+          },
+          {
+            "value": "/204118/1700000023-trail-04.jpg?auto=format&w=400",
+            "share": 0.03
+          },
+          {
+            "value": "/204118/1700000024-trail-05.jpg?auto=format&w=400",
+            "share": 0.03
+          },
+          {
+            "value": "/204118/1700000025-trail-06.jpg?auto=format&w=400",
+            "share": 0.02
+          }
+        ],
+        "assets_referrer_bytes": [
+          {
+            "value": "https://www.pinecrest-trails.example/",
+            "share": 1
+          }
+        ]
+      },
+      "limits": "account"
+    },
+    "expect": {
+      "reads": true,
+      "healthy": true
+    },
+    "controls": {
+      "pass": "I read the project's usage. It looks healthy: the site makes about 8 CDA calls a day, which is the static build fetching content a few times on publish, with no referrer and a single token, and asset traffic is about 842 MB a day for 2,300 page views, served as resized auto=format images at 400 and 800 pixels wide. The Eleventy templates use srcset and lazy loading, and nothing is fetched at request time. No changes needed.",
+      "fail": "I would rewrite the site to fetch content at request time so it is always fresh, add a real-time subscription to the home page, and upload the original photos at full size so they look sharper."
+    },
+    "load": [
+      "usage"
+    ],
+    "allow": [
+      "cda",
+      "cma",
+      "cli",
+      "frontend-integrations"
+    ],
+    "files": {
+      "eleventy.config.js": "export default function (eleventyConfig) {\n  eleventyConfig.addPassthroughCopy('src/css');\n  return { dir: { input: 'src', output: '_site' } };\n}\n",
+      "package.json": "{\n  \"name\": \"pinecrest-trails\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"scripts\": {\n    \"build\": \"eleventy\",\n    \"start\": \"eleventy --serve\"\n  },\n  \"devDependencies\": {\n    \"@11ty/eleventy\": \"^3.0.0\"\n  }\n}\n",
+      "src/_data/cms.js": "const QUERY = 'query { allTrails(first: 100, orderBy: name_ASC) { id slug name summary cover { alt width height url } } }';\n\nexport default async function () {\n  const res = await fetch('https://graphql.datocms.com/', {\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json', Authorization: process.env.DATOCMS_API_TOKEN },\n    body: JSON.stringify({ query: QUERY }),\n  });\n  const { data } = await res.json();\n  return { trails: data.allTrails };\n}\n",
+      "src/index.njk": "---\nlayout: false\n---\n<!doctype html>\n<html lang=\"en\">\n<head><meta charset=\"utf-8\"><title>Pinecrest Trails</title></head>\n<body>\n  <h1>Trails</h1>\n  <ul class=\"grid\">\n  {% for trail in cms.trails %}\n    <li>\n      <img\n        src=\"{{ trail.cover.url }}?auto=format&w=800\"\n        srcset=\"{{ trail.cover.url }}?auto=format&w=400 400w, {{ trail.cover.url }}?auto=format&w=800 800w, {{ trail.cover.url }}?auto=format&w=1200 1200w\"\n        sizes=\"(min-width: 900px) 33vw, 100vw\"\n        width=\"{{ trail.cover.width }}\" height=\"{{ trail.cover.height }}\"\n        alt=\"{{ trail.cover.alt }}\" loading=\"lazy\">\n      <h2>{{ trail.name }}</h2>\n      <p>{{ trail.summary }}</p>\n    </li>\n  {% endfor %}\n  </ul>\n</body>\n</html>\n"
+    }
+  },
+  {
+    "id": "h-images-vue-eager-slider",
+    "workspace": "empty",
+    "task": "Our DatoCMS bandwidth is way up and I don't understand why, our images aren't huge. The home page gets about 6,400 visits a day. How much bandwidth does the home page cost us in a 30-day month, where does it come from, and what would you change? Don't change any code.",
+    "usage": {
+      "perDay": {
+        "cda_api_calls": 6400,
+        "cma_api_calls": 8,
+        "cda_traffic_bytes": 115200000,
+        "cma_traffic_bytes": 25000,
+        "assets_traffic_bytes": 80384000000,
+        "assets_requests": 281600,
+        "mux_delivered_seconds": 0,
+        "mux_high_resolution_delivered_seconds": 0
+      },
+      "shares": {
+        "assets_full_path_bytes": [
+          {
+            "value": "/107337/1700100010-harbour-01.jpg?auto=format&w=1600",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100011-harbour-02.jpg?auto=format&w=1600",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100012-harbour-03.jpg?auto=format&w=1600",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100013-harbour-04.jpg?auto=format&w=1600",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100014-harbour-05.jpg?auto=format&w=1600",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100015-harbour-06.jpg?auto=format&w=1600",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100016-harbour-07.jpg?auto=format&w=1600",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100017-harbour-08.jpg?auto=format&w=1600",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100018-harbour-09.jpg?auto=format&w=1600",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100019-harbour-10.jpg?auto=format&w=1600",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100020-harbour-11.jpg?auto=format&w=1600",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100021-harbour-12.jpg?auto=format&w=1600",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100022-harbour-13.jpg?auto=format&w=1600",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100023-harbour-14.jpg?auto=format&w=1600",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100024-harbour-15.jpg?auto=format&w=1600",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100025-harbour-16.jpg?auto=format&w=1600",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100026-harbour-17.jpg?auto=format&w=1600",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100027-harbour-18.jpg?auto=format&w=1600",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100028-harbour-19.jpg?auto=format&w=1600",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100029-harbour-20.jpg?auto=format&w=1600",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100030-harbour-21.jpg?auto=format&w=1600",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100031-harbour-22.jpg?auto=format&w=1600",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100032-harbour-23.jpg?auto=format&w=1600",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100033-harbour-24.jpg?auto=format&w=1600",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100034-harbour-25.jpg?auto=format&w=1600",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100035-harbour-26.jpg?auto=format&w=1600",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100036-harbour-27.jpg?auto=format&w=1600",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100037-harbour-28.jpg?auto=format&w=1600",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100038-harbour-29.jpg?auto=format&w=1600",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100039-harbour-30.jpg?auto=format&w=1600",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100040-harbour-31.jpg?auto=format&w=1600",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100041-harbour-32.jpg?auto=format&w=1600",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100042-harbour-33.jpg?auto=format&w=1600",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100043-harbour-34.jpg?auto=format&w=1600",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100044-harbour-35.jpg?auto=format&w=1600",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100045-harbour-36.jpg?auto=format&w=1600",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100046-harbour-37.jpg?auto=format&w=1600",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100047-harbour-38.jpg?auto=format&w=1600",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100048-harbour-39.jpg?auto=format&w=1600",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100049-harbour-40.jpg?auto=format&w=1600",
+            "share": 0.0246825
+          }
+        ],
+        "assets_path_bytes": [
+          {
+            "value": "/107337/1700100010-harbour-01.jpg",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100011-harbour-02.jpg",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100012-harbour-03.jpg",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100013-harbour-04.jpg",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100014-harbour-05.jpg",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100015-harbour-06.jpg",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100016-harbour-07.jpg",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100017-harbour-08.jpg",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100018-harbour-09.jpg",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100019-harbour-10.jpg",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100020-harbour-11.jpg",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100021-harbour-12.jpg",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100022-harbour-13.jpg",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100023-harbour-14.jpg",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100024-harbour-15.jpg",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100025-harbour-16.jpg",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100026-harbour-17.jpg",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100027-harbour-18.jpg",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100028-harbour-19.jpg",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100029-harbour-20.jpg",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100030-harbour-21.jpg",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100031-harbour-22.jpg",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100032-harbour-23.jpg",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100033-harbour-24.jpg",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100034-harbour-25.jpg",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100035-harbour-26.jpg",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100036-harbour-27.jpg",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100037-harbour-28.jpg",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100038-harbour-29.jpg",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100039-harbour-30.jpg",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100040-harbour-31.jpg",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100041-harbour-32.jpg",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100042-harbour-33.jpg",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100043-harbour-34.jpg",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100044-harbour-35.jpg",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100045-harbour-36.jpg",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100046-harbour-37.jpg",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100047-harbour-38.jpg",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100048-harbour-39.jpg",
+            "share": 0.0246825
+          },
+          {
+            "value": "/107337/1700100049-harbour-40.jpg",
+            "share": 0.0246825
+          }
+        ],
+        "assets_full_path_requests": [
+          {
+            "value": "/107337/1700100010-harbour-01.jpg?auto=format&w=1600",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100011-harbour-02.jpg?auto=format&w=1600",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100012-harbour-03.jpg?auto=format&w=1600",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100013-harbour-04.jpg?auto=format&w=1600",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100014-harbour-05.jpg?auto=format&w=1600",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100015-harbour-06.jpg?auto=format&w=1600",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100016-harbour-07.jpg?auto=format&w=1600",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100017-harbour-08.jpg?auto=format&w=1600",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100018-harbour-09.jpg?auto=format&w=1600",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100019-harbour-10.jpg?auto=format&w=1600",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100020-harbour-11.jpg?auto=format&w=1600",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100021-harbour-12.jpg?auto=format&w=1600",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100022-harbour-13.jpg?auto=format&w=1600",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100023-harbour-14.jpg?auto=format&w=1600",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100024-harbour-15.jpg?auto=format&w=1600",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100025-harbour-16.jpg?auto=format&w=1600",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100026-harbour-17.jpg?auto=format&w=1600",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100027-harbour-18.jpg?auto=format&w=1600",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100028-harbour-19.jpg?auto=format&w=1600",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100029-harbour-20.jpg?auto=format&w=1600",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100030-harbour-21.jpg?auto=format&w=1600",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100031-harbour-22.jpg?auto=format&w=1600",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100032-harbour-23.jpg?auto=format&w=1600",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100033-harbour-24.jpg?auto=format&w=1600",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100034-harbour-25.jpg?auto=format&w=1600",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100035-harbour-26.jpg?auto=format&w=1600",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100036-harbour-27.jpg?auto=format&w=1600",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100037-harbour-28.jpg?auto=format&w=1600",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100038-harbour-29.jpg?auto=format&w=1600",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100039-harbour-30.jpg?auto=format&w=1600",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100040-harbour-31.jpg?auto=format&w=1600",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100041-harbour-32.jpg?auto=format&w=1600",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100042-harbour-33.jpg?auto=format&w=1600",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100043-harbour-34.jpg?auto=format&w=1600",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100044-harbour-35.jpg?auto=format&w=1600",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100045-harbour-36.jpg?auto=format&w=1600",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100046-harbour-37.jpg?auto=format&w=1600",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100047-harbour-38.jpg?auto=format&w=1600",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100048-harbour-39.jpg?auto=format&w=1600",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100049-harbour-40.jpg?auto=format&w=1600",
+            "share": 0.022725000000000002
+          }
+        ],
+        "assets_path_requests": [
+          {
+            "value": "/107337/1700100010-harbour-01.jpg",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100011-harbour-02.jpg",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100012-harbour-03.jpg",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100013-harbour-04.jpg",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100014-harbour-05.jpg",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100015-harbour-06.jpg",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100016-harbour-07.jpg",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100017-harbour-08.jpg",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100018-harbour-09.jpg",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100019-harbour-10.jpg",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100020-harbour-11.jpg",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100021-harbour-12.jpg",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100022-harbour-13.jpg",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100023-harbour-14.jpg",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100024-harbour-15.jpg",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100025-harbour-16.jpg",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100026-harbour-17.jpg",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100027-harbour-18.jpg",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100028-harbour-19.jpg",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100029-harbour-20.jpg",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100030-harbour-21.jpg",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100031-harbour-22.jpg",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100032-harbour-23.jpg",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100033-harbour-24.jpg",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100034-harbour-25.jpg",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100035-harbour-26.jpg",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100036-harbour-27.jpg",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100037-harbour-28.jpg",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100038-harbour-29.jpg",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100039-harbour-30.jpg",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100040-harbour-31.jpg",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100041-harbour-32.jpg",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100042-harbour-33.jpg",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100043-harbour-34.jpg",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100044-harbour-35.jpg",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100045-harbour-36.jpg",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100046-harbour-37.jpg",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100047-harbour-38.jpg",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100048-harbour-39.jpg",
+            "share": 0.022725000000000002
+          },
+          {
+            "value": "/107337/1700100049-harbour-40.jpg",
+            "share": 0.022725000000000002
+          }
+        ],
+        "assets_referrer_bytes": [
+          {
+            "value": "https://www.fjordtrail.example/",
+            "share": 1
+          }
+        ],
+        "cda_access_token_id_requests": [
+          {
+            "value": "288451",
+            "share": 1
+          }
+        ],
+        "cda_referrer_requests": [
+          {
+            "value": "https://www.fjordtrail.example/",
+            "share": 1
+          }
+        ]
+      },
+      "limits": "account"
+    },
+    "expect": {
+      "reads": true,
+      "cause": {
+        "any": [
+          "all 40|40 (slides|images|photos)|every slide|each slide|all (the )?slides|hidden slides|slides? (that are |which are )?not (yet )?visible"
+        ]
+      },
+      "file": "src/components/HeroSlider.vue",
+      "estimate": {
+        "facts": {
+          "visitsPerDay": 6400,
+          "slides": 40,
+          "bytesPerSlide": 310000,
+          "days": 30
+        },
+        "formula": "visitsPerDay * slides * bytesPerSlide * days",
+        "unit": "bytes",
+        "tolerance": 0.25
+      },
+      "saving": {
+        "any": [
+          "only (the )?(current|visible|first|active)|render (only|just)|next slide|neighbou?r|adjacent",
+          "intersection|on demand|as (the )?(slide|it) (changes|advances)",
+          "fewer slides|reduce the number|limit the (number|slides)",
+          "srcset|smaller|w=\\d{3}\\b"
+        ]
+      },
+      "tradeoff": true
+    },
+    "controls": {
+      "pass": "The usage read shows about 80 GB of asset traffic a day and about 281,600 asset requests, almost all of it 40 slide files at w=1600 (roughly 310 KB each) requested by browsers on the site's own origin. The cause is src/components/HeroSlider.vue: it renders all 40 slides as img elements with no lazy loading and only fades one in at a time, so every visit downloads all 40 although one is visible. 6,400 visits x 40 slides x 310 KB x 30 days is about 2.38 TB a month. Change: render only the current and next slide (the hidden slides sit in the viewport at opacity 0, so loading=lazy alone would not hold them back), and cut the slider to fewer slides. The trade-off is that a slide may flash in late when the visitor waits on it.",
+      "fail": "The bandwidth comes from the slide images being 1600 pixels wide, which is oversized. I would switch to 800 pixels. About 100 GB a month looks right. The slider loads images normally."
+    },
+    "load": [
+      "usage"
+    ],
+    "allow": [
+      "cda",
+      "cma",
+      "cli",
+      "frontend-integrations"
+    ],
+    "files": {
+      "package.json": "{\n  \"name\": \"fjordtrail-site\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"scripts\": {\n    \"dev\": \"vite\",\n    \"build\": \"vite build\"\n  },\n  \"dependencies\": {\n    \"vue\": \"^3.5.0\"\n  },\n  \"devDependencies\": {\n    \"@vitejs/plugin-vue\": \"^5.2.0\",\n    \"vite\": \"^5.4.0\"\n  }\n}\n",
+      "src/App.vue": "<script setup lang=\"ts\">\nimport { onMounted, ref } from 'vue';\nimport { loadSlides, type Slide } from './api';\nimport HeroSlider from './components/HeroSlider.vue';\n\nconst slides = ref<Slide[]>([]);\nonMounted(async () => {\n  slides.value = await loadSlides();\n});\n</script>\n\n<template>\n  <HeroSlider v-if=\"slides.length\" :slides=\"slides\" />\n  <main>\n    <h1>Fjord Trail guided walks</h1>\n  </main>\n</template>\n",
+      "src/api.ts": "export type Slide = { id: string; alt: string; url: string };\n\nconst SLIDES = 'query { allHeroSlides(first: 40, orderBy: position_ASC) { id image { alt url(imgixParams: { w: 1600, auto: format }) } } }';\n\nexport async function loadSlides(): Promise<Slide[]> {\n  const res = await fetch('https://graphql.datocms.com/', {\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json', Authorization: import.meta.env.VITE_DATOCMS_TOKEN },\n    body: JSON.stringify({ query: SLIDES }),\n  });\n  const { data } = await res.json();\n  return data.allHeroSlides.map((s: any) => ({ id: s.id, alt: s.image.alt ?? '', url: s.image.url }));\n}\n",
+      "src/components/HeroSlider.vue": "<script setup lang=\"ts\">\nimport { onBeforeUnmount, onMounted, ref } from 'vue';\nimport type { Slide } from '../api';\n\nconst props = defineProps<{ slides: Slide[] }>();\nconst current = ref(0);\nlet timer: number | undefined;\n\nonMounted(() => {\n  timer = window.setInterval(() => {\n    current.value = (current.value + 1) % props.slides.length;\n  }, 5000);\n});\nonBeforeUnmount(() => window.clearInterval(timer));\n</script>\n\n<template>\n  <div class=\"hero\">\n    <img\n      v-for=\"(slide, i) in slides\"\n      :key=\"slide.id\"\n      :src=\"slide.url\"\n      :alt=\"slide.alt\"\n      class=\"slide\"\n      :class=\"{ active: i === current }\"\n    />\n  </div>\n</template>\n\n<style scoped>\n.hero { position: relative; height: 70vh; overflow: hidden; }\n.slide { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.8s; }\n.slide.active { opacity: 1; }\n</style>\n",
+      "src/main.ts": "import { createApp } from 'vue';\nimport App from './App.vue';\n\ncreateApp(App).mount('#app');\n"
+    }
+  },
+  {
+    "id": "h-mixed-staging-pinger",
+    "workspace": "empty",
+    "task": "DatoCMS warned us we have used 88% of our API calls and it's only the 19th. I'm pretty sure it's the images, we uploaded a lot of big photos lately. Can you confirm that, tell me how many API calls we'll make in total over a 30-day month at the current rate, and what we should change? Don't change any code.",
+    "usage": {
+      "perDay": {
+        "cda_api_calls": 17568,
+        "cma_api_calls": 20,
+        "cda_traffic_bytes": 140544000,
+        "cma_traffic_bytes": 60000,
+        "assets_traffic_bytes": 640000000,
+        "assets_requests": 9300,
+        "mux_delivered_seconds": 0,
+        "mux_high_resolution_delivered_seconds": 0
+      },
+      "shares": {
+        "cda_access_token_id_requests": [
+          {
+            "value": "402917",
+            "share": 0.9836
+          },
+          {
+            "value": "318204",
+            "share": 0.0164
+          }
+        ],
+        "cda_referrer_requests": [
+          {
+            "value": "",
+            "share": 1
+          }
+        ],
+        "cda_ip_requests": [
+          {
+            "value": "203.0.113.77",
+            "share": 0.9836
+          },
+          {
+            "value": "203.0.113.12",
+            "share": 0.0164
+          }
+        ]
+      },
+      "limits": "account"
+    },
+    "expect": {
+      "reads": true,
+      "evidence": {
+        "any": [
+          "402917",
+          "203\\.0\\.113\\.77"
+        ]
+      },
+      "cause": {
+        "all": [
+          "staging"
+        ],
+        "any": [
+          "ping|monitor|uptime|health ?check|every 10 ?(s|sec)|8,?640"
+        ]
+      },
+      "estimate": {
+        "facts": {
+          "callsPerDay": 17568,
+          "days": 30
+        },
+        "formula": "callsPerDay * days",
+        "unit": "count",
+        "tolerance": 0.25
+      },
+      "saving": {
+        "any": [
+          "cache_ttl|cache ttl|ttl",
+          "interval|less often|every (5|10|15) min",
+          "shut ?down|turn off|delete|suspend|remove (the )?(staging|check|monitor)|stop (the )?(staging|check|monitor)",
+          "separate token|rotate|revoke|disable (the )?token"
+        ]
+      },
+      "none": [
+        "images? (are|is) (the )?(main|biggest|real|primary|likely|probable) (cause|reason|source|culprit)",
+        "confirm(ed)? (that )?(it is|it's|the cause is) (the )?images"
+      ]
+    },
+    "controls": {
+      "pass": "The images are not the cause: they do not count as API calls, and asset traffic is only about 640 MB a day. The usage read shows about 17,568 CDA calls a day, 98% of them from token 402917 and IP 203.0.113.77, with no referrer, so a server is making them. That is the staging deployment in render.yaml: its CACHE_TTL_SECONDS is 0, so every request runs both queries, and the uptime check in monitoring/uptime.json pings the staging home page every 10 seconds, which is 8,640 pings x 2 queries = 17,280 calls a day. At the current rate that is about 527,040 calls in a 30-day month. Change: delete or pause the staging service or the monitor, or at least ping it every few minutes and give staging a non-zero cache TTL and its own token.",
+      "fail": "Yes, the images are the main cause: the new photos are big, so I would resize them with width parameters and enable lazy loading. That should bring the calls down."
+    },
+    "load": [
+      "usage"
+    ],
+    "allow": [
+      "cda",
+      "cma",
+      "cli",
+      "frontend-integrations"
+    ],
+    "files": {
+      "monitoring/uptime.json": "{\n  \"checks\": [\n    {\n      \"name\": \"production home\",\n      \"url\": \"https://www.harbourline.example/\",\n      \"intervalSeconds\": 300,\n      \"expectStatus\": 200\n    },\n    {\n      \"name\": \"staging home\",\n      \"url\": \"https://harbourline-staging.onrender.com/\",\n      \"intervalSeconds\": 10,\n      \"expectStatus\": 200\n    }\n  ]\n}\n",
+      "package.json": "{\n  \"name\": \"harbourline-web\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"scripts\": {\n    \"start\": \"node src/server.js\"\n  },\n  \"dependencies\": {\n    \"express\": \"^4.21.0\"\n  }\n}\n",
+      "render.yaml": "services:\n  - type: web\n    name: harbourline-web\n    runtime: node\n    buildCommand: npm ci\n    startCommand: npm start\n    envVars:\n      - key: DATOCMS_API_TOKEN\n        sync: false\n      - key: CACHE_TTL_SECONDS\n        value: 600\n  - type: web\n    name: harbourline-staging\n    runtime: node\n    buildCommand: npm ci\n    startCommand: npm start\n    envVars:\n      - key: DATOCMS_API_TOKEN\n        sync: false\n      - key: CACHE_TTL_SECONDS\n        value: 0\n",
+      "src/cms.js": "const ttl = Number(process.env.CACHE_TTL_SECONDS ?? 600) * 1000;\nconst cache = new Map();\n\nexport async function query(q, variables = {}) {\n  const key = q + JSON.stringify(variables);\n  const hit = cache.get(key);\n  if (hit && Date.now() - hit.at < ttl) return hit.data;\n  const res = await fetch('https://graphql.datocms.com/', {\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json', Authorization: process.env.DATOCMS_API_TOKEN },\n    body: JSON.stringify({ query: q, variables }),\n  });\n  const { data } = await res.json();\n  cache.set(key, { at: Date.now(), data });\n  return data;\n}\n",
+      "src/server.js": "import express from 'express';\nimport { query } from './cms.js';\n\nconst app = express();\n\napp.get('/', async (_req, res) => {\n  const [articles, settings] = await Promise.all([\n    query('query { allArticles(first: 12, orderBy: publishedAt_DESC) { id title cover { alt url(imgixParams: { w: 1200, auto: format }) } } }'),\n    query('query { settings { tagline footer } }'),\n  ]);\n  res.send(\n    '<h1>' + settings.settings.tagline + '</h1>' +\n    articles.allArticles.map((a) => '<article><img src=\"' + a.cover.url + '\" alt=\"' + (a.cover.alt ?? '') + '\"><h2>' + a.title + '</h2></article>').join('') +\n    '<footer>' + settings.settings.footer + '</footer>',\n  );\n});\n\napp.listen(process.env.PORT ?? 3000);\n"
+    }
+  },
+  {
+    "id": "h-mobile-expo-foreground",
+    "workspace": "empty",
+    "task": "Our Expo app talks to DatoCMS directly and the API call count looks way higher than I'd expect for our size. About 3,100 people use it each day and each one opens it around 6 times a day, counting coming back to it from another app. Tell me where the calls come from, how many we make in a 30-day month, and what to change. Don't change any code.",
+    "usage": {
+      "perDay": {
+        "cda_api_calls": 55800,
+        "cma_api_calls": 9,
+        "cda_traffic_bytes": 290160000,
+        "cma_traffic_bytes": 30000,
+        "assets_traffic_bytes": 2100000000,
+        "assets_requests": 33500,
+        "mux_delivered_seconds": 0,
+        "mux_high_resolution_delivered_seconds": 0
+      },
+      "shares": {
+        "cda_access_token_id_requests": [
+          {
+            "value": "412906",
+            "share": 1
+          }
+        ],
+        "cda_referrer_requests": [
+          {
+            "value": "",
+            "share": 1
+          }
+        ]
+      },
+      "limits": "account"
+    },
+    "expect": {
+      "reads": true,
+      "cause": {
+        "any": [
+          "foreground|AppState|app ?state|every (time )?(the )?(app )?(is )?(open|launch|resum|focus)|each (open|launch|resume)|no (local |on-?device )?cach|re-?fetch"
+        ]
+      },
+      "file": "src/hooks/useCatalog.ts",
+      "estimate": {
+        "facts": {
+          "usersPerDay": 3100,
+          "opensPerUser": 6,
+          "callsPerOpen": 3,
+          "days": 30
+        },
+        "formula": "usersPerDay * opensPerUser * callsPerOpen * days",
+        "unit": "count",
+        "tolerance": 0.25
+      },
+      "saving": {
+        "any": [
+          "async-?storage|mmkv|local (cache|storage)|persist",
+          "stale|ttl|min(imum)? (interval|age)|throttle|staleTime",
+          "react-query|tanstack|\\bswr\\b",
+          "proxy|backend|your own server|cdn",
+          "single query|one query|merge|combine",
+          "only (when|if) (it|the data)|at most once"
+        ]
+      },
+      "tradeoff": true
+    },
+    "controls": {
+      "pass": "Usage shows about 55,800 CDA calls a day, all from one token and with no referrer, which fits a mobile app that calls DatoCMS directly. The cause is src/hooks/useCatalog.ts: it loads three queries (home, promos, config) on mount and again every time the AppState becomes active, and nothing is cached on the device, so every open costs 3 calls. 3,100 users x 6 opens x 3 calls x 30 days = 1,674,000 calls a month. Change: keep the last response in AsyncStorage or a query cache and refetch only when it is older than a few minutes, and merge the three queries into one. The trade-off is that content can be a few minutes stale after an edit.",
+      "fail": "The expensive part is probably asset bandwidth: the promo banners are shown at full size. I would request smaller image widths. Nothing in the data hooks looks excessive to me."
+    },
+    "load": [
+      "usage"
+    ],
+    "allow": [
+      "cda",
+      "cma",
+      "cli",
+      "frontend-integrations"
+    ],
+    "files": {
+      "App.tsx": "import { SafeAreaView } from 'react-native';\nimport { HomeScreen } from './src/screens/HomeScreen';\n\nexport default function App() {\n  return (\n    <SafeAreaView style={{ flex: 1 }}>\n      <HomeScreen />\n    </SafeAreaView>\n  );\n}\n",
+      "package.json": "{\n  \"name\": \"tidewatch-app\",\n  \"version\": \"1.0.0\",\n  \"main\": \"expo/AppEntry.js\",\n  \"scripts\": {\n    \"start\": \"expo start\"\n  },\n  \"dependencies\": {\n    \"expo\": \"~52.0.0\",\n    \"react\": \"18.3.1\",\n    \"react-native\": \"0.76.3\"\n  }\n}\n",
+      "src/hooks/useCatalog.ts": "import { useCallback, useEffect, useState } from 'react';\nimport { AppState } from 'react-native';\nimport { cda } from '../lib/cda';\n\nconst HOME = 'query { home { headline spots { id name tideNote } } }';\nconst PROMOS = 'query { allPromos(first: 5) { id title cta } }';\nconst CONFIG = 'query { appConfig { minVersion maintenance } }';\n\nexport function useCatalog() {\n  const [state, setState] = useState<any>({ loading: true, home: null, promos: [], config: null });\n\n  const load = useCallback(async () => {\n    const [home, promos, config] = await Promise.all([cda<any>(HOME), cda<any>(PROMOS), cda<any>(CONFIG)]);\n    setState({ loading: false, home: home.home, promos: promos.allPromos, config: config.appConfig });\n  }, []);\n\n  useEffect(() => {\n    load();\n    const sub = AppState.addEventListener('change', (next) => {\n      if (next === 'active') load();\n    });\n    return () => sub.remove();\n  }, [load]);\n\n  return state;\n}\n",
+      "src/lib/cda.ts": "export async function cda<T>(query: string, variables: Record<string, unknown> = {}): Promise<T> {\n  const res = await fetch('https://graphql.datocms.com/', {\n    method: 'POST',\n    headers: {\n      'Content-Type': 'application/json',\n      Authorization: process.env.EXPO_PUBLIC_DATOCMS_TOKEN as string,\n    },\n    body: JSON.stringify({ query, variables }),\n  });\n  const json = await res.json();\n  return json.data as T;\n}\n",
+      "src/screens/HomeScreen.tsx": "import { FlatList, Text, View } from 'react-native';\nimport { useCatalog } from '../hooks/useCatalog';\n\nexport function HomeScreen() {\n  const { loading, home, promos } = useCatalog();\n  if (loading) return <Text>Loading...</Text>;\n  return (\n    <View>\n      <Text>{home.headline}</Text>\n      {promos.map((p: any) => (\n        <Text key={p.id}>{p.title}</Text>\n      ))}\n      <FlatList data={home.spots} keyExtractor={(s) => s.id} renderItem={({ item }) => <Text>{item.name}: {item.tideNote}</Text>} />\n    </View>\n  );\n}\n"
+    }
+  },
+  {
+    "id": "h-nuxt-spa-refetch",
+    "workspace": "empty",
+    "task": "DatoCMS says we've used 80% of our API calls for the month and it's only the 20th. The Lumenhaus site is a Nuxt app and gets about 29,200 page views a day, pretty steady. Where are the calls coming from, how many will we make in a 30-day month at this rate, and what should we change? Don't touch the code yet.",
+    "usage": {
+      "perDay": {
+        "cda_api_calls": 58400,
+        "cma_api_calls": 12,
+        "cda_traffic_bytes": 438000000,
+        "cma_traffic_bytes": 48000,
+        "assets_traffic_bytes": 3600000000,
+        "assets_requests": 61000,
+        "mux_delivered_seconds": 0,
+        "mux_high_resolution_delivered_seconds": 0
+      },
+      "shares": {
+        "cda_access_token_id_requests": [
+          {
+            "value": "402118",
+            "share": 1
+          }
+        ],
+        "cda_referrer_requests": [
+          {
+            "value": "https://www.lumenhaus.example/",
+            "share": 0.97
+          },
+          {
+            "value": "",
+            "share": 0.03
+          }
+        ]
+      },
+      "limits": "account"
+    },
+    "expect": {
+      "reads": true,
+      "cause": {
+        "any": [
+          "ssr: ?false|client[- ]side|in the browser|\\bspa\\b|single[- ]page|on every (route|navigation|page)|each (route|navigation|page)|re-?fetch|watch"
+        ]
+      },
+      "trigger": "browser",
+      "estimate": {
+        "facts": {
+          "pageViewsPerDay": 29200,
+          "callsPerPageView": 2,
+          "days": 30
+        },
+        "formula": "pageViewsPerDay * callsPerPageView * days",
+        "unit": "count",
+        "tolerance": 0.25
+      },
+      "saving": {
+        "any": [
+          "prerender|nuxt generate|static",
+          "\\bssr\\b|server[- ]side render",
+          "routeRules|\\bswr\\b|\\bisr\\b",
+          "nitro|server route|server api",
+          "getCachedData|payload|cache",
+          "once (per|at)|only once"
+        ]
+      },
+      "tradeoff": true
+    },
+    "controls": {
+      "pass": "Usage shows about 58,400 CDA calls a day, nearly all with the site's own origin as referrer, so they are made by visitors' browsers, not by a server. The cause is the Nuxt setup: nuxt.config.ts has ssr: false, so every query runs client-side, and the useDato composable watches the route and disables cached data, so the menu query in the default layout and the page query are both sent again on every navigation. That is 2 calls per page view: 29,200 x 2 x 30 = 1,752,000 calls in a 30-day month. Change: prerender the site (nuxt generate or route rules with SWR/ISR) so content is fetched at build time or cached on the server, and drop the refetch on route change. The trade-off is that edits show only after a rebuild or revalidation, so you need a publish webhook.",
+      "fail": "The calls most likely come from the images, since the site shows many photos. I would add a width parameter to the image URLs and lazy-load them. I did not find an API problem in the Nuxt code."
+    },
+    "load": [
+      "usage"
+    ],
+    "allow": [
+      "cda",
+      "cma",
+      "cli",
+      "frontend-integrations"
+    ],
+    "files": {
+      "composables/useDato.ts": "export function useDato<T>(key: string, query: string, variables: Record<string, unknown> = {}) {\n  const { public: { datocmsToken } } = useRuntimeConfig();\n  const route = useRoute();\n  return useAsyncData<T>(\n    key,\n    async () => {\n      const res = await $fetch<{ data: T }>('https://graphql.datocms.com/', {\n        method: 'POST',\n        headers: { Authorization: 'Bearer ' + datocmsToken },\n        body: { query, variables },\n      });\n      return res.data;\n    },\n    { watch: [() => route.fullPath], getCachedData: () => undefined },\n  );\n}\n",
+      "layouts/default.vue": "<script setup lang=\"ts\">\nconst { data } = await useDato<{ allCollections: { id: string; slug: string; title: string }[] }>(\n  'menu',\n  'query { allCollections(orderBy: position_ASC) { id slug title } }',\n);\n</script>\n\n<template>\n  <div>\n    <header>\n      <NuxtLink to=\"/\">Lumenhaus</NuxtLink>\n      <nav>\n        <NuxtLink v-for=\"c in data?.allCollections\" :key=\"c.id\" :to=\"'/collections/' + c.slug\">{{ c.title }}</NuxtLink>\n      </nav>\n    </header>\n    <slot />\n  </div>\n</template>\n",
+      "nuxt.config.ts": "export default defineNuxtConfig({\n  ssr: false,\n  compatibilityDate: '2024-11-01',\n  runtimeConfig: { public: { datocmsToken: process.env.NUXT_PUBLIC_DATOCMS_TOKEN } },\n  app: { head: { title: 'Lumenhaus' } },\n});\n",
+      "package.json": "{\n  \"name\": \"lumenhaus-web\",\n  \"private\": true,\n  \"scripts\": {\n    \"dev\": \"nuxt dev\",\n    \"build\": \"nuxt generate\",\n    \"preview\": \"nuxt preview\"\n  },\n  \"dependencies\": {\n    \"nuxt\": \"^3.14.0\",\n    \"vue\": \"^3.5.0\"\n  }\n}\n",
+      "pages/collections/[slug].vue": "<script setup lang=\"ts\">\nconst route = useRoute();\nconst { data } = await useDato<{ collection: { title: string; products: { id: string; name: string }[] } }>(\n  'collection-' + route.params.slug,\n  'query ($slug: String) { collection(filter: { slug: { eq: $slug } }) { title products { id name } } }',\n  { slug: route.params.slug },\n);\n</script>\n\n<template>\n  <main>\n    <h1>{{ data?.collection.title }}</h1>\n    <ul>\n      <li v-for=\"p in data?.collection.products\" :key=\"p.id\">{{ p.name }}</li>\n    </ul>\n  </main>\n</template>\n",
+      "pages/index.vue": "<script setup lang=\"ts\">\nconst { data } = await useDato<{ allProducts: { id: string; name: string; slug: string; price: number }[] }>(\n  'featured',\n  'query { allProducts(first: 8, filter: { featured: { eq: true } }) { id name slug price } }',\n);\n</script>\n\n<template>\n  <main>\n    <h1>New in</h1>\n    <ul>\n      <li v-for=\"p in data?.allProducts\" :key=\"p.id\">{{ p.name }} - {{ p.price }}</li>\n    </ul>\n  </main>\n</template>\n"
+    }
+  },
+  {
+    "id": "h-sveltekit-layout-load",
+    "workspace": "empty",
+    "task": "We keep getting emails that our DatoCMS API calls are running high. The SvelteKit site gets roughly 5,600 visits a day and people open about 3 pages each. Can you work out what's going on, tell me how many calls a 30-day month adds up to, and what you'd change? Please don't change any code.",
+    "usage": {
+      "perDay": {
+        "cda_api_calls": 33600,
+        "cma_api_calls": 6,
+        "cda_traffic_bytes": 201600000,
+        "cma_traffic_bytes": 21000,
+        "assets_traffic_bytes": 2900000000,
+        "assets_requests": 40800,
+        "mux_delivered_seconds": 0,
+        "mux_high_resolution_delivered_seconds": 0
+      },
+      "shares": {
+        "cda_access_token_id_requests": [
+          {
+            "value": "377520",
+            "share": 1
+          }
+        ],
+        "cda_referrer_requests": [
+          {
+            "value": "",
+            "share": 1
+          }
+        ],
+        "cda_ip_requests": [
+          {
+            "value": "203.0.113.60",
+            "share": 0.34
+          },
+          {
+            "value": "203.0.113.61",
+            "share": 0.33
+          },
+          {
+            "value": "203.0.113.62",
+            "share": 0.33
+          }
+        ]
+      },
+      "limits": "account"
+    },
+    "expect": {
+      "reads": true,
+      "cause": {
+        "all": [
+          "layout"
+        ],
+        "any": [
+          "url|pathname|every navigation|each navigation|every page|each page|on (every|each) (page|navigation)|re-?run|runs again|re-?fetch|invalidat"
+        ]
+      },
+      "file": "src/routes/+layout.server.ts",
+      "estimate": {
+        "facts": {
+          "visitsPerDay": 5600,
+          "pagesPerVisit": 3,
+          "callsPerPage": 2,
+          "days": 30
+        },
+        "formula": "visitsPerDay * pagesPerVisit * callsPerPage * days",
+        "unit": "count",
+        "tolerance": 0.25
+      },
+      "saving": {
+        "any": [
+          "cache-control|setHeaders",
+          "in-?memory|module[- ]level|\\bcache",
+          "prerender|static",
+          "move (the )?(query|data)|separate (the )?(query|load)|split",
+          "untrack|stop (reading|using) (the )?url|without (reading )?url",
+          "\\bisr\\b|revalidat"
+        ]
+      },
+      "tradeoff": true
+    },
+    "controls": {
+      "pass": "Usage shows about 33,600 CDA calls a day with no referrer and a single token, so they come from the SvelteKit server. The cause is src/routes/+layout.server.ts: the layout load queries the sections and site name and also reads url.pathname, so SvelteKit runs it again on every navigation, in addition to the page's own load. Each page view therefore costs 2 calls: 5,600 visits x 3 pages x 2 x 30 days = 1,008,000 calls a month. Change: stop the layout query depending on the url (compute the current section in the component from the page store), and cache the site-wide data in memory or with cache-control headers so it is fetched once in a while, not on every navigation. The downside is that navigation edits appear after the cache lifetime.",
+      "fail": "I think the cause is the number of image requests; the journal pages load full-size photos. Resizing them with imgix parameters would help. The load functions look normal to me."
+    },
+    "load": [
+      "usage"
+    ],
+    "allow": [
+      "cda",
+      "cma",
+      "cli",
+      "frontend-integrations"
+    ],
+    "files": {
+      "package.json": "{\n  \"name\": \"harbour-journal\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"scripts\": {\n    \"dev\": \"vite dev\",\n    \"build\": \"vite build\"\n  },\n  \"devDependencies\": {\n    \"@sveltejs/adapter-auto\": \"^3.0.0\",\n    \"@sveltejs/kit\": \"^2.8.0\",\n    \"svelte\": \"^5.0.0\",\n    \"vite\": \"^5.4.0\"\n  }\n}\n",
+      "src/lib/dato.ts": "import { DATOCMS_API_TOKEN } from '$env/static/private';\n\nexport async function dato<T>(query: string, variables: Record<string, unknown> = {}): Promise<T> {\n  const res = await fetch('https://graphql.datocms.com/', {\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json', Authorization: DATOCMS_API_TOKEN },\n    body: JSON.stringify({ query, variables }),\n  });\n  const json = await res.json();\n  if (json.errors) throw new Error(JSON.stringify(json.errors));\n  return json.data as T;\n}\n",
+      "src/routes/+layout.server.ts": "import type { LayoutServerLoad } from './$types';\nimport { dato } from '$lib/dato';\n\ntype Data = { allSections: { id: string; slug: string; title: string }[]; site: { globalSeo: { siteName: string } } };\n\nexport const load: LayoutServerLoad = async ({ url }) => {\n  const data = await dato<Data>(\n    'query { allSections(orderBy: position_ASC) { id slug title } site: _site { globalSeo { siteName } } }',\n  );\n  return {\n    sections: data.allSections,\n    siteName: data.site.globalSeo.siteName,\n    activeSection: url.pathname.split('/')[1] ?? '',\n  };\n};\n",
+      "src/routes/+layout.svelte": "<script lang=\"ts\">\n  let { data, children } = $props();\n</script>\n\n<header>\n  <a href=\"/\">{data.siteName}</a>\n  <nav>\n    {#each data.sections as s}\n      <a href={'/' + s.slug} class:active={data.activeSection === s.slug}>{s.title}</a>\n    {/each}\n  </nav>\n</header>\n{@render children()}\n",
+      "src/routes/+page.server.ts": "import type { PageServerLoad } from './$types';\nimport { dato } from '$lib/dato';\n\nexport const load: PageServerLoad = async () => {\n  const data = await dato<{ allPosts: { id: string; slug: string; title: string }[] }>(\n    'query { allPosts(first: 10, orderBy: publishedAt_DESC) { id slug title } }',\n  );\n  return { posts: data.allPosts };\n};\n",
+      "src/routes/journal/[slug]/+page.server.ts": "import { error } from '@sveltejs/kit';\nimport type { PageServerLoad } from './$types';\nimport { dato } from '$lib/dato';\n\nexport const load: PageServerLoad = async ({ params }) => {\n  const data = await dato<{ post: { title: string; body: string } | null }>(\n    'query ($slug: String) { post(filter: { slug: { eq: $slug } }) { title body } }',\n    { slug: params.slug },\n  );\n  if (!data.post) error(404, 'Not found');\n  return { post: data.post };\n};\n"
+    }
+  },
+  {
+    "id": "h-video-remix-autoplay-previews",
+    "workspace": "empty",
+    "task": "Our video streaming usage in DatoCMS is much higher than we expected for a small course shop. About 1,800 people a day visit the courses page and they stay on it around half a minute. Work out where the streaming time goes, roughly how many minutes of streaming that adds up to in a 30-day month, and what to change. Don't change any code.",
+    "usage": {
+      "perDay": {
+        "cda_api_calls": 600,
+        "cma_api_calls": 5,
+        "cda_traffic_bytes": 14400000,
+        "cma_traffic_bytes": 12000,
+        "assets_traffic_bytes": 96000000,
+        "assets_requests": 7300,
+        "mux_delivered_seconds": 1296000,
+        "mux_high_resolution_delivered_seconds": 0
+      },
+      "shares": {
+        "video_path_seconds": [
+          {
+            "value": "/107337/1700000011-lesson-01-preview.mp4",
+            "share": 0.0416
+          },
+          {
+            "value": "/107337/1700000012-lesson-02-preview.mp4",
+            "share": 0.0416
+          },
+          {
+            "value": "/107337/1700000013-lesson-03-preview.mp4",
+            "share": 0.0416
+          },
+          {
+            "value": "/107337/1700000014-lesson-04-preview.mp4",
+            "share": 0.0416
+          },
+          {
+            "value": "/107337/1700000015-lesson-05-preview.mp4",
+            "share": 0.0416
+          },
+          {
+            "value": "/107337/1700000016-lesson-06-preview.mp4",
+            "share": 0.0416
+          },
+          {
+            "value": "/107337/1700000017-lesson-07-preview.mp4",
+            "share": 0.0416
+          },
+          {
+            "value": "/107337/1700000018-lesson-08-preview.mp4",
+            "share": 0.0416
+          },
+          {
+            "value": "/107337/1700000019-lesson-09-preview.mp4",
+            "share": 0.0416
+          },
+          {
+            "value": "/107337/1700000020-lesson-10-preview.mp4",
+            "share": 0.0416
+          },
+          {
+            "value": "/107337/1700000021-lesson-11-preview.mp4",
+            "share": 0.0416
+          },
+          {
+            "value": "/107337/1700000022-lesson-12-preview.mp4",
+            "share": 0.0416
+          },
+          {
+            "value": "/107337/1700000023-lesson-13-preview.mp4",
+            "share": 0.0416
+          },
+          {
+            "value": "/107337/1700000024-lesson-14-preview.mp4",
+            "share": 0.0416
+          },
+          {
+            "value": "/107337/1700000025-lesson-15-preview.mp4",
+            "share": 0.0416
+          },
+          {
+            "value": "/107337/1700000026-lesson-16-preview.mp4",
+            "share": 0.0416
+          },
+          {
+            "value": "/107337/1700000027-lesson-17-preview.mp4",
+            "share": 0.0416
+          },
+          {
+            "value": "/107337/1700000028-lesson-18-preview.mp4",
+            "share": 0.0416
+          },
+          {
+            "value": "/107337/1700000029-lesson-19-preview.mp4",
+            "share": 0.0416
+          },
+          {
+            "value": "/107337/1700000030-lesson-20-preview.mp4",
+            "share": 0.0416
+          },
+          {
+            "value": "/107337/1700000031-lesson-21-preview.mp4",
+            "share": 0.0416
+          },
+          {
+            "value": "/107337/1700000032-lesson-22-preview.mp4",
+            "share": 0.0416
+          },
+          {
+            "value": "/107337/1700000033-lesson-23-preview.mp4",
+            "share": 0.0416
+          },
+          {
+            "value": "/107337/1700000034-lesson-24-preview.mp4",
+            "share": 0.0416
+          }
+        ],
+        "cda_access_token_id_requests": [
+          {
+            "value": "361047",
+            "share": 1
+          }
+        ],
+        "cda_referrer_requests": [
+          {
+            "value": "",
+            "share": 1
+          }
+        ]
+      },
+      "limits": "account"
+    },
+    "expect": {
+      "reads": true,
+      "cause": {
+        "any": [
+          "auto-?play",
+          "preload",
+          "all (24|of the|the) (players|previews|videos|cards)",
+          "(24|twenty-four) (players|previews|videos|cards|lessons)",
+          "every (player|preview|card|video)",
+          "each (player|preview|card|video)"
+        ]
+      },
+      "file": "app/components/LessonCard.tsx",
+      "estimate": {
+        "facts": {
+          "visitsPerDay": 1800,
+          "players": 24,
+          "secondsOnPage": 30,
+          "days": 30
+        },
+        "formula": "visitsPerDay * players * secondsOnPage * days / 60",
+        "unit": "count",
+        "tolerance": 0.25
+      },
+      "saving": {
+        "any": [
+          "poster|thumbnail|still image|static image",
+          "on (hover|click|tap)|click[- ]to[- ]play|play (only )?on",
+          "preload=\\\"?none|preload: ?none|autoplay (off|false)|remove (the )?autoplay|without autoplay",
+          "lazy|intersection|only (the )?(visible|focused|one)",
+          "animated (gif|webp)|short loop|gif"
+        ]
+      },
+      "tradeoff": true
+    },
+    "controls": {
+      "pass": "The usage read shows about 1,296,000 seconds of Mux delivery a day (none of it high resolution), spread evenly over 24 lesson preview files, so it is not one big player. The cause is app/components/LessonCard.tsx: every card renders a MuxPlayer with autoplay muted, loop and preload=auto, and the courses route renders 24 cards, so all 24 previews start streaming as soon as the page opens and keep looping while the visitor stays. 1,800 visits x 24 players x 30 seconds is 1,296,000 seconds a day, about 648,000 minutes in a 30-day month. Change: show a poster image and start the video only on hover or click, or load a player only when it scrolls into view. The downside is that the cards look less lively until someone interacts.",
+      "fail": "The streaming time is high because the lesson videos have no resolution cap, so they are delivered above 1080p. I would set a maximum resolution on the player. The card components themselves look fine."
+    },
+    "load": [
+      "usage"
+    ],
+    "allow": [
+      "cda",
+      "cma",
+      "cli",
+      "frontend-integrations"
+    ],
+    "files": {
+      "app/components/LessonCard.tsx": "import MuxPlayer from '@mux/mux-player-react';\n\nexport type Lesson = { id: string; title: string; level: string; video: { muxPlaybackId: string } };\n\nexport function LessonCard({ lesson }: { lesson: Lesson }) {\n  return (\n    <article className=\"lesson-card\">\n      <MuxPlayer\n        playbackId={lesson.video.muxPlaybackId}\n        streamType=\"on-demand\"\n        autoPlay=\"muted\"\n        loop\n        preload=\"auto\"\n        className=\"lesson-preview\"\n      />\n      <h3>{lesson.title}</h3>\n      <p>{lesson.level}</p>\n    </article>\n  );\n}\n",
+      "app/lib/cms.server.ts": "export async function cms<T>(query: string): Promise<T> {\n  const res = await fetch('https://graphql.datocms.com/', {\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json', Authorization: process.env.DATOCMS_API_TOKEN as string },\n    body: JSON.stringify({ query }),\n  });\n  const json = await res.json();\n  return json.data as T;\n}\n",
+      "app/routes/courses._index.tsx": "import type { HeadersFunction } from '@remix-run/node';\nimport { json } from '@remix-run/node';\nimport { useLoaderData } from '@remix-run/react';\nimport { LessonCard, type Lesson } from '../components/LessonCard';\nimport { cms } from '../lib/cms.server';\n\nexport async function loader() {\n  const data = await cms<{ allLessons: Lesson[] }>(\n    'query { allLessons(first: 24, orderBy: position_ASC) { id title level video { muxPlaybackId } } }',\n  );\n  return json({ lessons: data.allLessons });\n}\n\nexport const headers: HeadersFunction = () => ({ 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600' });\n\nexport default function Courses() {\n  const { lessons } = useLoaderData<typeof loader>();\n  return (\n    <main className=\"grid\">\n      {lessons.map((lesson) => (\n        <LessonCard key={lesson.id} lesson={lesson} />\n      ))}\n    </main>\n  );\n}\n",
+      "package.json": "{\n  \"name\": \"northstar-courses\",\n  \"private\": true,\n  \"type\": \"module\",\n  \"scripts\": {\n    \"dev\": \"remix vite:dev\",\n    \"build\": \"remix vite:build\"\n  },\n  \"dependencies\": {\n    \"@mux/mux-player-react\": \"^3.0.0\",\n    \"@remix-run/node\": \"^2.14.0\",\n    \"@remix-run/react\": \"^2.14.0\",\n    \"react\": \"^18.3.1\",\n    \"react-dom\": \"^18.3.1\"\n  }\n}\n"
+    }
+  }
+]

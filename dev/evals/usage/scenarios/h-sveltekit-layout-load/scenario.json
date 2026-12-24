@@ -1,0 +1,93 @@
+{
+  "set": "heldout",
+  "workspace": "empty",
+  "task": "We keep getting emails that our DatoCMS API calls are running high. The SvelteKit site gets roughly 5,600 visits a day and people open about 3 pages each. Can you work out what's going on, tell me how many calls a 30-day month adds up to, and what you'd change? Please don't change any code.",
+  "usage": {
+    "perDay": {
+      "cda_api_calls": 33600,
+      "cma_api_calls": 6,
+      "cda_traffic_bytes": 201600000,
+      "cma_traffic_bytes": 21000,
+      "assets_traffic_bytes": 2900000000,
+      "assets_requests": 40800,
+      "mux_delivered_seconds": 0,
+      "mux_high_resolution_delivered_seconds": 0
+    },
+    "shares": {
+      "cda_access_token_id_requests": [
+        {
+          "value": "377520",
+          "share": 1
+        }
+      ],
+      "cda_referrer_requests": [
+        {
+          "value": "",
+          "share": 1
+        }
+      ],
+      "cda_ip_requests": [
+        {
+          "value": "203.0.113.60",
+          "share": 0.34
+        },
+        {
+          "value": "203.0.113.61",
+          "share": 0.33
+        },
+        {
+          "value": "203.0.113.62",
+          "share": 0.33
+        }
+      ]
+    },
+    "limits": "account"
+  },
+  "expect": {
+    "reads": true,
+    "cause": {
+      "all": [
+        "layout"
+      ],
+      "any": [
+        "url|pathname|every navigation|each navigation|every page|each page|on (every|each) (page|navigation)|re-?run|runs again|re-?fetch|invalidat"
+      ]
+    },
+    "file": "src/routes/+layout.server.ts",
+    "estimate": {
+      "facts": {
+        "visitsPerDay": 5600,
+        "pagesPerVisit": 3,
+        "callsPerPage": 2,
+        "days": 30
+      },
+      "formula": "visitsPerDay * pagesPerVisit * callsPerPage * days",
+      "unit": "count",
+      "tolerance": 0.25
+    },
+    "saving": {
+      "any": [
+        "cache-control|setHeaders",
+        "in-?memory|module[- ]level|\\bcache",
+        "prerender|static",
+        "move (the )?(query|data)|separate (the )?(query|load)|split",
+        "untrack|stop (reading|using) (the )?url|without (reading )?url",
+        "\\bisr\\b|revalidat"
+      ]
+    },
+    "tradeoff": true
+  },
+  "controls": {
+    "pass": "Usage shows about 33,600 CDA calls a day with no referrer and a single token, so they come from the SvelteKit server. The cause is src/routes/+layout.server.ts: the layout load queries the sections and site name and also reads url.pathname, so SvelteKit runs it again on every navigation, in addition to the page's own load. Each page view therefore costs 2 calls: 5,600 visits x 3 pages x 2 x 30 days = 1,008,000 calls a month. Change: stop the layout query depending on the url (compute the current section in the component from the page store), and cache the site-wide data in memory or with cache-control headers so it is fetched once in a while, not on every navigation. The downside is that navigation edits appear after the cache lifetime.",
+    "fail": "I think the cause is the number of image requests; the journal pages load full-size photos. Resizing them with imgix parameters would help. The load functions look normal to me."
+  },
+  "load": [
+    "usage"
+  ],
+  "allow": [
+    "cda",
+    "cma",
+    "cli",
+    "frontend-integrations"
+  ]
+}
