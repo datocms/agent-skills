@@ -108,7 +108,7 @@ export async function POST(request: Request): Promise<Response> {
 
 - Per framework: [Next.js](nextjs.md#subscription-route), [Nuxt](nuxt.md#subscription-route), [SvelteKit 2](sveltekit.md#subscription-route) and [3](sveltekit-3.md#subscription-route), [Astro](astro.md#subscription-route).
 - The route answers in draft mode only: `isDraftModeEnabled` is the helper of the pages. Live updates for visitors → leave out the 403 check: with no session the channel has published content. If the pages need a login, the route checks it too.
-- Give `createChannel()` the same options as the site's query wrapper (`environment`, `contentLink`, `baseEditingUrl`): a missing `environment` reads the primary one.
+- Give `createChannel()` the same options as the site's query wrapper (`environment`, `contentLink`, `baseEditingUrl`): share one `buildRequestOptions()` between the two, as the framework references do. A missing `environment` reads the primary one.
 - Never cache the response: the URL lives 15 seconds, and the browser asks for a new one at every connection.
 - `datocms-listen` without `createChannel`, or an SDK without `channelCreationUrl` in its types → update the package: `datocms-listen` 1.1.0, `react-datocms` 8.2.0, `vue-datocms` 8.2.0, `@datocms/svelte` 4.3.0, `@datocms/astro` 0.8.0, or later. Never give the token to the browser instead.
 

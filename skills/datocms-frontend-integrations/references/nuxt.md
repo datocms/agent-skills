@@ -24,7 +24,8 @@ server/api/
 └── content/
     └── index.ts            (content for the pages)
 server/utils/
-└── draftMode.ts            (server-only signing/verification)
+├── draftMode.ts            (server-only signing/verification)
+└── requestOptions.ts       (options shared by the routes)
 lib/api/
 └── utils.ts
 composables/
@@ -265,6 +266,27 @@ export function useDraftMode() {
 
 Universal: `useCookie` reads the request cookie during SSR and the browser cookie after hydration.
 
+### Request Options
+
+**File:** `server/utils/requestOptions.ts`
+
+```ts
+/** Options of a request to DatoCMS. The pages and their real-time updates share them. */
+export function buildRequestOptions(includeDrafts = false) {
+  const { datocmsReadonlyApiToken } = useRuntimeConfig();
+
+  if (!datocmsReadonlyApiToken) {
+    throw new Error('Missing API token');
+  }
+
+  return {
+    token: datocmsReadonlyApiToken,
+    includeDrafts,
+    excludeInvalid: true,
+  };
+}
+```
+
 ### Content Route
 
 Nuxt runs page queries in the browser on client-side navigation, so pages read content through a server route, which keeps [the token](draft-mode-concepts.md#the-site-token) and applies the same access checks as the pages: the draft mode session, and a login if the pages need one.
@@ -274,6 +296,7 @@ Nuxt runs page queries in the browser on client-side navigation, so pages read c
 ```ts
 import { buildRequestInit } from '@datocms/cda-client';
 import { isDraftModeEnabled } from '~~/server/utils/draftMode';
+import { buildRequestOptions } from '~~/server/utils/requestOptions';
 import { ensureHttpMethods } from '~/lib/api/utils';
 
 type ContentRequestBody = {
@@ -288,12 +311,6 @@ type ContentRequestBody = {
 export default eventHandler(async (event) => {
   ensureHttpMethods(event, 'POST');
 
-  const { datocmsReadonlyApiToken } = useRuntimeConfig();
-
-  if (!datocmsReadonlyApiToken) {
-    throw new Error('Missing API token');
-  }
-
   const body = await readBody<ContentRequestBody | undefined>(event);
 
   if (typeof body?.query !== 'string') {
@@ -303,10 +320,8 @@ export default eventHandler(async (event) => {
   const response = await fetch(
     'https://graphql.datocms.com/',
     buildRequestInit(body.query, {
-      token: datocmsReadonlyApiToken,
-      includeDrafts: isDraftModeEnabled(event),
-      excludeInvalid: true,
       variables: body.variables,
+      ...buildRequestOptions(isDraftModeEnabled(event)),
     }),
   );
 
@@ -317,7 +332,7 @@ export default eventHandler(async (event) => {
 
 The route accepts any query, so it exposes what [the token](draft-mode-concepts.md#the-site-token) can read; for models that must not be public, see there.
 
-Published-only variant (no draft mode yet): drop `isDraftModeEnabled` and `includeDrafts`.
+Published-only variant (no draft mode yet): drop `isDraftModeEnabled` and `includeDrafts`, also in `buildRequestOptions()`.
 
 ### Query Composable
 
@@ -554,10 +569,10 @@ Required: `@datocms/rest-client-utils`, `@datocms/cma-client` (`RawApiTypes`)
 
 ## Content Link (Optional)
 
-Add these options to `buildRequestInit` in the [content route](#content-route), with `const draftModeEnabled = isDraftModeEnabled(event)`:
+Add these options to [`buildRequestOptions()`](#request-options) — content route and [subscription route](#subscription-route) both use it:
 
 ```ts
-contentLink: draftModeEnabled ? 'v1' : undefined,
+contentLink: includeDrafts ? ('v1' as const) : undefined,
 baseEditingUrl: useRuntimeConfig().public.datocmsBaseEditingUrl,
 ```
 
@@ -668,6 +683,7 @@ See [the concept](realtime-concepts.md#the-subscription-route).
 ```ts
 import { createChannel, RequestRefusedError, TooManyRequestsError } from 'datocms-listen';
 import { isDraftModeEnabled } from '~~/server/utils/draftMode';
+import { buildRequestOptions } from '~~/server/utils/requestOptions';
 import { ensureHttpMethods, handleUnexpectedError } from '~/lib/api/utils';
 
 type SubscriptionRequestBody = {
@@ -697,10 +713,8 @@ export default eventHandler(async (event) => {
 
   try {
     const { url } = await createChannel(body.query, {
-      token: useRuntimeConfig().datocmsReadonlyApiToken,
       variables: body.variables,
-      includeDrafts: draftModeEnabled,
-      excludeInvalid: true,
+      ...buildRequestOptions(draftModeEnabled),
     });
 
     return { url };
@@ -717,9 +731,9 @@ export default eventHandler(async (event) => {
 });
 ```
 
-Live updates for visitors: leave out the 403 check. With no session the channel has published content.
+[`buildRequestOptions()`](#request-options) is the function of the [content route](#content-route): page and updates always read the same content.
 
-**Combining with Content Link** — Add to `createChannel()` the `contentLink` and `baseEditingUrl` options of the [content route](#content-route).
+Live updates for visitors: leave out the 403 check. With no session the channel has published content.
 
 ### Query Composable with Real-Time Subscription
 
@@ -827,17 +841,17 @@ import { rawExecuteQuery } from '@datocms/cda-client';
 import type { TadaDocumentNode } from 'gql.tada';
 import type { H3Event } from 'h3';
 import { isDraftModeEnabled } from '~~/server/utils/draftMode';
+import { buildRequestOptions } from '~~/server/utils/requestOptions';
 
 export async function fetchWithCacheTags<Result, Variables>(
   event: H3Event,
   query: TadaDocumentNode<Result, Variables>,
   variables?: Variables,
 ) {
-  const config = useRuntimeConfig(event);
   const includeDrafts = isDraftModeEnabled(event);
   const [data, response] = await rawExecuteQuery<Result, Variables>(query, {
-    variables, includeDrafts, excludeInvalid: true,
-    token: config.datocmsReadonlyApiToken,
+    variables,
+    ...buildRequestOptions(includeDrafts),
     returnCacheTags: !includeDrafts,
     requestInitOptions: includeDrafts ? { cache: 'no-store' } : undefined,
   });

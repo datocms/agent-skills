@@ -135,7 +135,10 @@ const request = (tags, auth = 'secret') => new Request('https://fixture.invalid/
     // Execute the shipped Next.js query wrapper; draft reads cannot alter published mappings.
     let draft = false, options = [], mapped = [];
     const wrapper = selectBlock(fixtures.nextjs, s => s.includes('async function executeQueryFn'), 'Next.js query wrapper');
-    const queryApi = run(wrapper, { '@datocms/cda-client': { rawExecuteQuery: async (q, o) => { options.push(o); return [{ ok: true }, response(200, { 'x-cache-tags': 'a b' })]; } }, 'next/headers': { draftMode: async () => ({ isEnabled: draft }) }, react: { cache: fn => fn }, './cache-tags-db': { cacheTagsDb: { storeTags: async (id, tags) => mapped.push([id, plain(tags)]) } } });
+    // The wrapper keeps buildRequestOptions() of the Core section in the same file.
+    const nextCore = read('skills/datocms-frontend-integrations/references/nextjs.md').split('\n## Core')[1].split('\n## ')[0];
+    const requestOptions = selectBlock(blocks(nextCore), s => s.includes('export function buildRequestOptions'), 'Next.js request options').match(/export function buildRequestOptions[\s\S]*?\n}\n/)[0];
+    const queryApi = run(`${wrapper}\n${requestOptions}`, { '@datocms/cda-client': { rawExecuteQuery: async (q, o) => { options.push(o); return [{ ok: true }, response(200, { 'x-cache-tags': 'a b' })]; } }, 'next/headers': { draftMode: async () => ({ isEnabled: draft }) }, react: { cache: fn => fn }, './cache-tags-db': { cacheTagsDb: { storeTags: async (id, tags) => mapped.push([id, plain(tags)]) } } });
     await queryApi.executeQuery('query', { queryId: 'published' });
     assert.equal(options[0].token, 'readonly');
     assert.equal(options[0].includeDrafts, false);

@@ -47,7 +47,7 @@ When real credentials and routes are available, run the app and check a represen
 ### Real-Time Updates
 
 - The correct subscription primitive is used for the framework.
-- The browser subscribes with `channelCreationUrl`; the options of the route (`excludeInvalid` included) match the query wrapper.
+- The browser subscribes with `channelCreationUrl`; the options of the route (`excludeInvalid` included) match the query wrapper: one shared function sets both.
 - A subscription request with no draft mode session gets a 403, or published content if visitors have live updates.
 - A request to these routes (content route included) with no draft mode session never gets drafts, also when its body, query string or headers ask for them. A body with no `query` gets a 400 or 422.
 - Outside draft mode, the payload of a page with no live updates for visitors has no query and no variables.

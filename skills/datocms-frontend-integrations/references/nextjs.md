@@ -226,15 +226,22 @@ import type { TadaDocumentNode } from 'gql.tada';
 
 export const cacheTag = 'datocms';
 
+/** Options of a request to DatoCMS. The pages and their real-time updates share them. */
+export function buildRequestOptions(includeDrafts = false) {
+  return {
+    token: process.env.DATOCMS_READONLY_API_TOKEN!,
+    includeDrafts,
+    excludeInvalid: true,
+  };
+}
+
 export async function executeQuery<Result, Variables>(
   query: TadaDocumentNode<Result, Variables>,
   options?: ExecuteQueryOptions<Variables>,
 ) {
   const result = await libExecuteQuery(query, {
     variables: options?.variables,
-    excludeInvalid: true,
-    includeDrafts: options?.includeDrafts,
-    token: process.env.DATOCMS_READONLY_API_TOKEN!,
+    ...buildRequestOptions(options?.includeDrafts),
     requestInitOptions: {
       cache: 'force-cache',
       next: {
@@ -383,7 +390,7 @@ Required: `@datocms/rest-client-utils`, `@datocms/cma-client` (`RawApiTypes`)
 
 ### Query Function Content Link Addition
 
-Modify `executeQuery` from Core to add Content Link support:
+Add `contentLink` and `baseEditingUrl` to `buildRequestOptions()` from Core — [subscription route](#subscription-route) uses the same function:
 
 ```ts
 import { executeQuery as libExecuteQuery } from '@datocms/cda-client';
@@ -391,22 +398,29 @@ import type { TadaDocumentNode } from 'gql.tada';
 
 export const cacheTag = 'datocms';
 
+/** Options of a request to DatoCMS. The pages and their real-time updates share them. */
+export function buildRequestOptions(includeDrafts = false) {
+  return {
+    token: process.env.DATOCMS_READONLY_API_TOKEN!,
+    includeDrafts,
+    excludeInvalid: true,
+    /*
+     * Content Link: embeds stega-encoded metadata in text fields,
+     * which the @datocms/content-link package uses to create
+     * click-to-edit overlays.
+     */
+    contentLink: includeDrafts ? ('v1' as const) : undefined,
+    baseEditingUrl: process.env.DATOCMS_BASE_EDITING_URL,
+  };
+}
+
 export async function executeQuery<Result, Variables>(
   query: TadaDocumentNode<Result, Variables>,
   options?: ExecuteQueryOptions<Variables>,
 ) {
   const result = await libExecuteQuery(query, {
     variables: options?.variables,
-    excludeInvalid: true,
-    includeDrafts: options?.includeDrafts,
-    token: process.env.DATOCMS_READONLY_API_TOKEN!,
-    /*
-     * Content Link: embeds stega-encoded metadata in text fields,
-     * which the @datocms/content-link package uses to create
-     * click-to-edit overlays.
-     */
-    contentLink: options?.includeDrafts ? 'v1' : undefined,
-    baseEditingUrl: process.env.DATOCMS_BASE_EDITING_URL,
+    ...buildRequestOptions(options?.includeDrafts),
     requestInitOptions: {
       cache: 'force-cache',
       next: {
@@ -524,6 +538,7 @@ A [subscription route](realtime-concepts.md#the-subscription-route) and two help
 import { createChannel, RequestRefusedError, TooManyRequestsError } from 'datocms-listen';
 import { draftMode } from 'next/headers';
 import { type NextRequest, NextResponse } from 'next/server';
+import { buildRequestOptions } from '@/lib/datocms/executeQuery';
 import { handleUnexpectedError, invalidRequestResponse } from '../utils';
 
 // A channel URL expires after 15 seconds. Do not cache the response.
@@ -549,10 +564,8 @@ export async function POST(request: NextRequest): Promise<Response> {
 
   try {
     const { url } = await createChannel(body.query, {
-      token: process.env.DATOCMS_READONLY_API_TOKEN!,
       variables: body.variables,
-      includeDrafts: isDraftModeEnabled,
-      excludeInvalid: true,
+      ...buildRequestOptions(isDraftModeEnabled),
     });
 
     return NextResponse.json({ url });
@@ -571,14 +584,9 @@ export async function POST(request: NextRequest): Promise<Response> {
 }
 ```
 
+`buildRequestOptions()` is the function of the [pages](#query-function-modification): page and updates always read the same content.
+
 Live updates for visitors: leave out the 403 check. With no session the channel has published content.
-
-**Combining with Content Link** — Add these options to `createChannel()`:
-
-```ts
-contentLink: isDraftModeEnabled ? 'v1' : undefined,
-baseEditingUrl: process.env.DATOCMS_BASE_EDITING_URL,
-```
 
 ### `generatePageComponent`
 
@@ -783,7 +791,7 @@ src/app/api/
 
 **File:** `src/lib/datocms/executeQuery.ts`
 
-Replaces Core `executeQuery`. Backward-compatible: no `queryId` → falls back to simple single-tag approach.
+Replaces Core `executeQuery`; keep [`buildRequestOptions()`](#query-function-modification) in the file, with its Content Link options. Backward-compatible: no `queryId` → falls back to simple single-tag approach.
 
 The example assumes preview mode exists. For a published-only project, omit `draftMode()` and set `includeDrafts: false`. Preserve authenticated preview handling when already configured; do not add preview mode just to enable caching.
 
@@ -795,6 +803,8 @@ import { cache } from 'react';
 import { cacheTagsDb } from './cache-tags-db';
 
 export const cacheTag = 'datocms';
+
+// Keep buildRequestOptions() here. The subscription route also imports it.
 
 export const executeQuery = cache(executeQueryFn);
 
@@ -811,9 +821,7 @@ async function executeQueryFn<Result, Variables>(
 
   const [result, response] = await rawExecuteQuery<Result, Variables>(query, {
     variables: options?.variables,
-    excludeInvalid: true,
-    includeDrafts,
-    token: process.env.DATOCMS_READONLY_API_TOKEN!,
+    ...buildRequestOptions(includeDrafts),
     returnCacheTags: !!queryId && !includeDrafts,
     requestInitOptions: includeDrafts
       ? { cache: 'no-store' }
