@@ -42,7 +42,7 @@ Read failed (401, CLI not logged in or linked, project suspended): say so with t
 | Data shows | Look for |
 | - | - |
 | CDA calls with empty referrer | Server or build code: rendering per request with no cache, a build fetching per page, a scheduled job |
-| CDA calls with the site's origin as referrer | Browser code: client-side fetch, polling, real-time subscription. That token is public |
+| CDA calls with the site's origin as referrer | Browser code: client-side fetch, polling, real-time subscription. A token there is public: report it, more urgently if it reads drafts |
 | One CDA token dominant | The deployment or tool holding it (counter gives the token id, not its name) |
 | Many CMA rows like `GET /items/<id>`, each small | A loop reading records one by one. Rows carry real ids and stop at 50: their sum far below the day's total means a long tail of per-id calls |
 | CMA calls from one `AccessToken:` or `User:` | A script, CI job, scheduled job, plugin, or site code writing to the CMS |
