@@ -530,19 +530,22 @@ import { handleUnexpectedError, invalidRequestResponse } from '../utils';
 export const dynamic = 'force-dynamic';
 
 /**
- * Registers a query and returns the URL of its channel.
- *
- * The browser sends only the query and its variables. The draft mode session
- * decides if the channel contains drafts.
+ * Registers a query of an editor in draft mode and returns the URL of its
+ * channel. The browser sends only the query and its variables.
  */
 export async function POST(request: NextRequest): Promise<Response> {
+  const { isEnabled: isDraftModeEnabled } = await draftMode();
+
+  // Live updates are for editors in draft mode.
+  if (!isDraftModeEnabled) {
+    return invalidRequestResponse('Draft mode is off', 403);
+  }
+
   const body = await request.json().catch(() => null);
 
   if (typeof body?.query !== 'string') {
     return invalidRequestResponse('Missing query', 400);
   }
-
-  const { isEnabled: isDraftModeEnabled } = await draftMode();
 
   try {
     const { url } = await createChannel(body.query, {
@@ -568,7 +571,14 @@ export async function POST(request: NextRequest): Promise<Response> {
 }
 ```
 
-**Combining with Content Link** — Add to `createChannel()` the `contentLink` and `baseEditingUrl` options of the query function.
+Live updates for visitors: leave out the 403 check. With no session the channel has published content.
+
+**Combining with Content Link** — Add these options to `createChannel()`:
+
+```ts
+contentLink: isDraftModeEnabled ? 'v1' : undefined,
+baseEditingUrl: process.env.DATOCMS_BASE_EDITING_URL,
+```
 
 ### `generatePageComponent`
 
@@ -635,7 +645,7 @@ export type GeneratePageComponentOptions<PageProps, Result, Variables> = {
   buildQueryVariables?: (pageProps: PageProps) => Promise<Variables> | Variables;
   contentComponent: ContentComponentType<PageProps, Result>;
   realtimeComponent: RealtimeComponentType<PageProps, Result, Variables>;
-  /** Also gives live updates to visitors. Each open page holds one connection. */
+  /** Also gives live updates to visitors. The subscription route must answer them. */
   liveForVisitors?: boolean;
 };
 ```

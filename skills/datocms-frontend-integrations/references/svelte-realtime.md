@@ -4,7 +4,7 @@ Svelte store for live content updates via DatoCMS's [Real-time Updates API](http
 
 See `realtime-concepts.md` for shared initialization options, connection status values, error object shape, and the `fetcher` gotcha.
 
-`channelCreationUrl` is a [route of the site](realtime-concepts.md#the-subscription-route) that creates the channel, for editors and visitors: no token in the browser. SvelteKit wiring: [sveltekit.md › Real-Time Updates](sveltekit.md#real-time-updates-optional).
+`channelCreationUrl` is a [route of the site](realtime-concepts.md#the-subscription-route) that creates the channel, for editors in draft mode (for visitors only when the user wants it): no token in the browser. SvelteKit wiring: [sveltekit.md › Real-Time Updates](sveltekit.md#real-time-updates-optional).
 
 ## Contents
 

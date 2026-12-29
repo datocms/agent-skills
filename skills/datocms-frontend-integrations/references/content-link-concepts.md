@@ -124,7 +124,7 @@ query {
 </span>
 ```
 
-`_editingUrl` is available on all records and returns the full record-editing URL. Every query selecting it requires `baseEditingUrl`, including published reads with `contentLink` disabled. The base is a public project origin, not a credential. Keep it in shared query options, or omit `_editingUrl` from the published query; only the draft token and stega encoding need the draft-mode boundary.
+`_editingUrl` is available on all records and returns the full record-editing URL. Every query selecting it requires `baseEditingUrl`, including published reads with `contentLink` disabled. The base is a public project origin, not a credential. Keep it in shared query options, or omit `_editingUrl` from the published query; only `includeDrafts` and stega encoding (`contentLink`) depend on the draft mode session.
 
 #### `data-datocms-content-link-source`
 

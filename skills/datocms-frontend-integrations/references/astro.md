@@ -276,15 +276,22 @@ import { executeQuery as libExecuteQuery } from '@datocms/cda-client';
 import { DATOCMS_READONLY_API_TOKEN } from 'astro:env/server';
 import type { TadaDocumentNode } from 'gql.tada';
 
+/** Options of a request to DatoCMS. The pages and their real-time updates share them. */
+export function buildRequestOptions(includeDrafts = false) {
+  return {
+    token: DATOCMS_READONLY_API_TOKEN,
+    includeDrafts,
+    excludeInvalid: true,
+  };
+}
+
 export async function executeQuery<Result, Variables>(
   query: TadaDocumentNode<Result, Variables>,
   options?: ExecuteQueryOptions<Variables>,
 ) {
   const result = await libExecuteQuery(query, {
     variables: options?.variables,
-    excludeInvalid: true,
-    includeDrafts: options?.includeDrafts,
-    token: DATOCMS_READONLY_API_TOKEN,
+    ...buildRequestOptions(options?.includeDrafts),
   });
 
   return result;
@@ -501,10 +508,10 @@ Required: `@datocms/rest-client-utils`, `@datocms/cma-client` (`RawApiTypes`)
 
 ### Query Function Content Link Addition
 
-Modify `executeQuery` function from Core section to add Content Link support. Add these two options inside `libExecuteQuery` call:
+To add Content Link support, add these two options to `buildRequestOptions()` from the Core section. The [subscription route](#subscription-route) uses the same function:
 
 ```ts
-contentLink: options?.includeDrafts ? 'v1' : undefined,
+contentLink: includeDrafts ? ('v1' as const) : undefined,
 baseEditingUrl: DATOCMS_BASE_EDITING_URL,
 ```
 
@@ -518,17 +525,24 @@ import {
 } from 'astro:env/server';
 import type { TadaDocumentNode } from 'gql.tada';
 
+/** Options of a request to DatoCMS. The pages and their real-time updates share them. */
+export function buildRequestOptions(includeDrafts = false) {
+  return {
+    token: DATOCMS_READONLY_API_TOKEN,
+    includeDrafts,
+    excludeInvalid: true,
+    contentLink: includeDrafts ? ('v1' as const) : undefined,
+    baseEditingUrl: DATOCMS_BASE_EDITING_URL,
+  };
+}
+
 export async function executeQuery<Result, Variables>(
   query: TadaDocumentNode<Result, Variables>,
   options?: ExecuteQueryOptions<Variables>,
 ) {
   const result = await libExecuteQuery(query, {
     variables: options?.variables,
-    excludeInvalid: true,
-    includeDrafts: options?.includeDrafts,
-    token: DATOCMS_READONLY_API_TOKEN,
-    contentLink: options?.includeDrafts ? 'v1' : undefined,
-    baseEditingUrl: DATOCMS_BASE_EDITING_URL,
+    ...buildRequestOptions(options?.includeDrafts),
   });
 
   return result;
@@ -649,20 +663,25 @@ See [the concept](realtime-concepts.md#the-subscription-route).
 
 ```ts
 import type { APIRoute } from 'astro';
-import { DATOCMS_READONLY_API_TOKEN } from 'astro:env/server';
 import { createChannel, RequestRefusedError, TooManyRequestsError } from 'datocms-listen';
+import { buildRequestOptions } from '~/lib/datocms/executeQuery';
 import { isDraftModeEnabled } from '~/lib/draftMode';
 import { handleUnexpectedError, invalidRequestResponse } from '../utils';
 
 export const prerender = false;
 
 /**
- * Registers a query and returns the URL of its channel.
- *
- * The browser sends only the query and its variables. The draft mode session
- * decides if the channel contains drafts.
+ * Registers a query of an editor in draft mode and returns the URL of its
+ * channel. The browser sends only the query and its variables.
  */
 export const POST: APIRoute = async ({ cookies, request }) => {
+  const draftModeEnabled = isDraftModeEnabled(cookies);
+
+  // Live updates are for editors in draft mode.
+  if (!draftModeEnabled) {
+    return invalidRequestResponse('Draft mode is off', 403);
+  }
+
   const body = await request.json().catch(() => null);
 
   if (typeof body?.query !== 'string') {
@@ -671,10 +690,8 @@ export const POST: APIRoute = async ({ cookies, request }) => {
 
   try {
     const { url } = await createChannel(body.query, {
-      token: DATOCMS_READONLY_API_TOKEN,
       variables: body.variables,
-      includeDrafts: isDraftModeEnabled(cookies),
-      excludeInvalid: true,
+      ...buildRequestOptions(draftModeEnabled),
     });
 
     return Response.json({ url });
@@ -693,7 +710,9 @@ export const POST: APIRoute = async ({ cookies, request }) => {
 };
 ```
 
-**Combining with Content Link** — Add to `createChannel()` the `contentLink` and `baseEditingUrl` options of the query function.
+`buildRequestOptions()` is the function of the [pages](#query-function-modification), so a page and its updates always read the same content.
+
+Live updates for visitors: leave out the 403 check. With no session the channel has published content.
 
 ### `DraftModeQueryListener` Component
 
@@ -736,7 +755,7 @@ const data = await executeQuery(myQuery, {
 
 Keep the page content alongside the listener: it renders no content or slots. A query update reloads the page to fetch and render the new data, so the page must be rendered on demand.
 
-Live updates for visitors on a page: use `<QueryListener />` there without the draft mode condition, and purge any cache in front of the page before the reload (`reloadDelayMs`).
+Live updates for visitors on a page: use `<QueryListener />` there without the draft mode condition, leave out [the 403 check of the route](#subscription-route), and purge any cache in front of the page before the reload (`reloadDelayMs`).
 
 ### Real-Time Dependencies
 

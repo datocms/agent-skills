@@ -315,6 +315,8 @@ export default eventHandler(async (event) => {
 });
 ```
 
+The route accepts any query, so it exposes what [the token](draft-mode-concepts.md#the-site-token) can read; for models that must not be public, see there.
+
 Published-only variant (no draft mode yet): drop `isDraftModeEnabled` and `includeDrafts`.
 
 ### Query Composable
@@ -674,13 +676,18 @@ type SubscriptionRequestBody = {
 };
 
 /**
- * Registers a query and returns the URL of its channel.
- *
- * The browser sends only the query and its variables. The draft mode session
- * decides if the channel contains drafts.
+ * Registers a query of an editor in draft mode and returns the URL of its
+ * channel. The browser sends only the query and its variables.
  */
 export default eventHandler(async (event) => {
   ensureHttpMethods(event, 'POST');
+
+  const draftModeEnabled = isDraftModeEnabled(event);
+
+  // Live updates are for editors in draft mode.
+  if (!draftModeEnabled) {
+    throw createError({ statusCode: 403, message: 'Draft mode is off' });
+  }
 
   const body = await readBody<SubscriptionRequestBody | undefined>(event);
 
@@ -692,7 +699,7 @@ export default eventHandler(async (event) => {
     const { url } = await createChannel(body.query, {
       token: useRuntimeConfig().datocmsReadonlyApiToken,
       variables: body.variables,
-      includeDrafts: isDraftModeEnabled(event),
+      includeDrafts: draftModeEnabled,
       excludeInvalid: true,
     });
 
@@ -709,6 +716,8 @@ export default eventHandler(async (event) => {
   }
 });
 ```
+
+Live updates for visitors: leave out the 403 check. With no session the channel has published content.
 
 **Combining with Content Link** — Add to `createChannel()` the `contentLink` and `baseEditingUrl` options of the [content route](#content-route).
 
@@ -729,7 +738,7 @@ const isServer = typeof window === 'undefined';
 
 type Options<Variables> = {
   variables?: Variables;
-  /** Also gives live updates to visitors. Each open page holds one connection. */
+  /** Also gives live updates to visitors. The subscription route must answer them. */
   liveForVisitors?: boolean;
 };
 

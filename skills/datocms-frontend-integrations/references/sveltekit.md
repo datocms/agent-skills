@@ -601,12 +601,17 @@ import { handleUnexpectedError, invalidRequestResponse } from '../utils';
 import type { RequestHandler } from './$types';
 
 /**
- * Registers a query and returns the URL of its channel.
- *
- * The browser sends only the query and its variables. The draft mode session
- * decides if the channel contains drafts.
+ * Registers a query of an editor in draft mode and returns the URL of its
+ * channel. The browser sends only the query and its variables.
  */
 export const POST: RequestHandler = async (event) => {
+  const draftModeEnabled = isDraftModeEnabled(event);
+
+  // Live updates are for editors in draft mode.
+  if (!draftModeEnabled) {
+    return invalidRequestResponse('Draft mode is off', 403);
+  }
+
   const body = await event.request.json().catch(() => null);
 
   if (typeof body?.query !== 'string') {
@@ -617,7 +622,7 @@ export const POST: RequestHandler = async (event) => {
     const { url } = await createChannel(body.query, {
       token: privateEnv.PRIVATE_DATOCMS_READONLY_API_TOKEN,
       variables: body.variables,
-      includeDrafts: isDraftModeEnabled(event),
+      includeDrafts: draftModeEnabled,
       excludeInvalid: true,
     });
 
@@ -637,6 +642,8 @@ export const POST: RequestHandler = async (event) => {
 };
 ```
 
+Live updates for visitors: leave out the 403 check. With no session the channel has published content.
+
 ### `generateRealtimeSubscription`
 
 Replace the Core `performQuery` function with this version that returns the data and the subscription options:
@@ -654,7 +661,7 @@ import { print } from 'graphql';
 
 /**
  * Returns the options of the `querySubscription` store from @datocms/svelte.
- * The subscription runs only in draft mode.
+ * Outside draft mode the browser receives only the data.
  *
  * Use in `+page.server.ts` load functions.
  */
@@ -672,8 +679,12 @@ export async function generateRealtimeSubscription<Result, Variables>(
     token: privateEnv.PRIVATE_DATOCMS_READONLY_API_TOKEN,
   });
 
+  if (!draftModeEnabled) {
+    return { enabled: false, initialData: data };
+  }
+
   return {
-    enabled: draftModeEnabled,
+    enabled: true,
     query: print(query),
     variables,
     initialData: data,
@@ -738,7 +749,7 @@ The return value is one readable store, not an object of stores; use `$subscript
 Key points:
 
 - The returned object reaches the browser: `query` is serialized with `print()` from `graphql`
-- Live updates for visitors on a page: `enabled: true` for that page (an option of the helper)
+- Live updates for visitors on a page: skip the early return for that page (an option of the helper), and [the 403 check of the route](#subscription-route)
 - Uses `@datocms/svelte`'s `querySubscription` store on the client
 
 ### Real-Time Dependencies
