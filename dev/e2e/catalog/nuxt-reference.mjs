@@ -35,11 +35,11 @@ const code = markdown
 writeFileSync(join(app, "composables/useQuery.ts"), code + "\n");
 writeFileSync(
   join(app, "composables/useDraftMode.ts"),
-  "export function useDraftMode(): {datocmsDraftContentCdaToken: string} | undefined { return undefined; }\n",
+  "export function useDraftMode(): boolean { return false; }\n",
 );
 writeFileSync(
   join(app, "nuxt.config.ts"),
-  "export default defineNuxtConfig({srcDir: '.', runtimeConfig: {public: {datocmsPublishedContentCdaToken: ''}}});\n",
+  "export default defineNuxtConfig({srcDir: '.', runtimeConfig: {public: {}}});\n",
 );
 writeFileSync(
   join(app, "tsconfig.json"),
@@ -92,6 +92,9 @@ try {
   writeFileSync(
     join(output, "transport.mjs"),
     `export function subscribeToQuery(options) {
+    if (options.channelCreationUrl !== '/api/realtime-subscriptions' || 'token' in options || 'includeDrafts' in options) {
+      throw new Error('The browser must subscribe through the route of the site');
+    }
     globalThis.connections.started++;
     return new Promise(resolve => {
       globalThis.releaseSubscription = () => {
@@ -104,11 +107,14 @@ try {
   writeFileSync(
     join(output, "probe.mjs"),
     `import assert from 'node:assert/strict';
+import {parse} from '@0no-co/graphql.web';
 import {effectScope, ref} from 'vue';
 globalThis.window = {};
-globalThis.useRuntimeConfig = () => ({public: {datocmsPublishedContentCdaToken: 'synthetic-public'}});
-globalThis.useDraftMode = () => globalThis.draftEnabled ? {datocmsDraftContentCdaToken: 'synthetic-draft'} : undefined;
-globalThis.useFetch = () => {
+globalThis.useRuntimeConfig = () => { throw new Error('The browser must not read a token from the config'); };
+globalThis.useDraftMode = () => globalThis.draftEnabled;
+globalThis.useFetch = (url, options) => {
+  assert.equal(url, '/api/content');
+  assert.deepEqual(Object.keys(options.body), ['query', 'variables']);
   const state = {data: ref(undefined)};
   return Object.assign(new Promise(resolve => {
     globalThis.releaseFetch = () => {state.data.value = {initial: true}; resolve(state)};
@@ -116,12 +122,12 @@ globalThis.useFetch = () => {
 };
 const {useQuery} = await import('./app/composables/useQuery.ts');
 const results = [];
-for (const phase of ['connected', 'during-fetch', 'during-subscription', 'published']) {
-  globalThis.draftEnabled = phase !== 'published';
+for (const phase of ['connected', 'during-fetch', 'during-subscription', 'published', 'visitor']) {
+  globalThis.draftEnabled = !['published', 'visitor'].includes(phase);
   globalThis.connections = {started: 0, stopped: 0};
   globalThis.releaseSubscription = undefined;
   const scope = effectScope();
-  const task = scope.run(() => useQuery('{_site{id}}'));
+  const task = scope.run(() => useQuery(parse('{_site{id}}'), {liveForVisitors: phase === 'visitor'}));
   if (phase === 'during-fetch') scope.stop();
   releaseFetch();
   const data = await task;
@@ -130,8 +136,8 @@ for (const phase of ['connected', 'during-fetch', 'during-subscription', 'publis
   await new Promise(resolve => setTimeout(resolve, 0));
   scope.stop();
   assert.equal(connections.started, connections.stopped, phase + ' leaked a connection');
-  assert.equal(connections.started, ['connected', 'during-subscription'].includes(phase) ? 1 : 0);
-  assert.deepEqual(data.value, phase === 'during-fetch' ? undefined : phase === 'connected' ? {live: true} : {initial: true});
+  assert.equal(connections.started, ['connected', 'during-subscription', 'visitor'].includes(phase) ? 1 : 0);
+  assert.deepEqual(data.value, phase === 'during-fetch' ? undefined : ['connected', 'visitor'].includes(phase) ? {live: true} : {initial: true});
   results.push({phase, ...connections, data: data.value ?? null});
 }
 console.log(JSON.stringify(results));`,

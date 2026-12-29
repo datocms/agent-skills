@@ -88,20 +88,25 @@ test('inline block rendering requires its own callback in the installed React re
 });
 
 // cda-8: the starter kits and demos (datocms/{nextjs,astro,sveltekit,nuxt}-starter-kit,
-// next-landing-page-demo, ecommerce-website-demo .env examples) name their CDA tokens
-// *DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN / *DATOCMS_DRAFT_CONTENT_CDA_TOKEN, and starters ship
-// them in .env.example / .env.local.example. The demos' graphql.config.ts authenticates
-// codegen with DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN. (Actor guard: cda-existing-token-env-names.)
+// next-landing-page-demo, ecommerce-website-demo .env examples) have one server-only token,
+// *DATOCMS_READONLY_API_TOKEN, in .env.example / .env.local.example. Many existing sites have
+// *DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN and *DATOCMS_DRAFT_CONTENT_CDA_TOKEN: the skill must
+// find them with its name pattern and reuse them. (Actor guard: cda-existing-token-env-names.)
 test('token detection finds the starter token names, including in .env.example', () => {
   const step = section(read('SKILL.md'), '3. ', '4. ');
-  for (const name of ['DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN', 'DATOCMS_DRAFT_CONTENT_CDA_TOKEN', '.env.example'])
-    assert.ok(step.includes(name), `Step 1 detection must mention ${name}`);
+  for (const text of ['DATOCMS_READONLY_API_TOKEN', '.env.example', 'reuse those names'])
+    assert.ok(step.includes(text), `Step 1 detection must mention ${text}`);
+  const pattern = step.match(/`(\*[A-Z_*]*TOKEN\*)` vars/)?.[1];
+  assert.ok(pattern, 'Step 1 detection must give the pattern of the names');
+  const names = new RegExp(`^${pattern.replaceAll('*', '.*')}$`);
+  for (const name of ['NUXT_DATOCMS_READONLY_API_TOKEN', 'DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN', 'DATOCMS_DRAFT_CONTENT_CDA_TOKEN'])
+    assert.match(name, names);
 });
 
-test('type-generation examples authenticate with one token name, the starters\' published-content token', () => {
+test('type-generation examples authenticate with one token name, the starters\' read-only token', () => {
   const code = [...read('references/type-generation.md').matchAll(/^```\w*\n([\s\S]*?)^```/gm)].map((m) => m[1]).join('\n');
   const names = new Set(code.match(/\b[A-Z_]*DATOCMS[A-Z_]*TOKEN\b/g));
-  assert.deepEqual([...names], ['DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN']);
+  assert.deepEqual([...names], ['DATOCMS_READONLY_API_TOKEN']);
 });
 
 // cda-10: datocms.com/product-updates/improved-gql-visibility-control (2024-01-08): before the

@@ -80,22 +80,22 @@ for (const [file, source] of [
 ]) write(file, source);
 // Stand-in for an existing authenticated session, never an enable-preview endpoint.
 write('src/lib/draftMode.ts', `import type {AstroCookies} from 'astro'; export function isDraftModeEnabled(cookies:AstroCookies){return cookies.get('verified-preview')?.value==='synthetic-session';}`);
-write('src/env.d.ts', `declare module 'astro:env/server' {export const DATOCMS_DRAFT_CONTENT_CDA_TOKEN:string;export const DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN:string;export const CACHE_INVALIDATION_WEBHOOK_SECRET:string;}`);
+write('src/env.d.ts', `declare module 'astro:env/server' {export const DATOCMS_READONLY_API_TOKEN:string;export const CACHE_INVALIDATION_WEBHOOK_SECRET:string;}`);
 write('tsconfig.json', JSON.stringify({ compilerOptions: { strict: true, target: 'ES2022', module: 'ESNext', moduleResolution: 'Bundler', skipLibCheck: true, noEmit: true, lib: ['ES2022', 'DOM'], types: ['node', 'astro/client'] }, include: ['src/**/*.ts', 'native.config.ts'] }));
 execFileSync('../node_modules/.bin/tsc', ['-p', 'tsconfig.json'], { cwd: dir, stdio: 'inherit' });
 write('astro.config.mjs', `import native from './native.config';import {defineConfig,envField} from 'astro/config';import node from '@astrojs/node';
 export default defineConfig({...native,output:'server',adapter:node({mode:'standalone'}),
-env:{schema:Object.fromEntries(['DATOCMS_DRAFT_CONTENT_CDA_TOKEN','DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN','CACHE_INVALIDATION_WEBHOOK_SECRET'].map(k=>[k,envField.string({context:'server',access:'secret'})]))},
+env:{schema:Object.fromEntries(['DATOCMS_READONLY_API_TOKEN','CACHE_INVALIDATION_WEBHOOK_SECRET'].map(k=>[k,envField.string({context:'server',access:'secret'})]))},
 vite:{resolve:{alias:{'@datocms/cda-client':new URL('./mock-cda.ts',import.meta.url).pathname,'@netlify/functions':new URL('./mock-purge.ts',import.meta.url).pathname}},ssr:{noExternal:['@astrojs/netlify','@netlify/functions']}}});`);
 write('mock-cda.ts', `export async function rawExecuteQuery(query:string,o:any){
-if(o.includeDrafts&&(o.returnCacheTags||o.requestInitOptions.cache!=='no-store'||o.token!=='draft-fixture'))throw Error('Draft contract');
-if(!o.includeDrafts&&(!o.returnCacheTags||o.token!=='published-fixture'))throw Error('Published contract');
+if(o.includeDrafts&&(o.returnCacheTags||o.requestInitOptions.cache!=='no-store'||o.token!=='readonly-fixture'))throw Error('Draft contract');
+if(!o.includeDrafts&&(!o.returnCacheTags||o.token!=='readonly-fixture'))throw Error('Published contract');
 if(query==='nested')await new Promise(r=>setTimeout(r,50));return [{message:(o.includeDrafts?'draft':'published')+'-'+query},new Response(null,{headers:{'x-cache-tags':query+' shared'}})];}`);
 write('mock-purge.ts', `export async function purgeCache({tags}:{tags:string[]}){if(tags.includes('fail'))throw Error('Provider failure');if(!tags.includes('page'))throw Error('Unexpected tags');}`);
 write('src/components/Nested.astro', `---\nimport {executeQueryWithCacheTags} from '../lib/datocms/executeQueryWithCacheTags';const value=await executeQueryWithCacheTags<{message:string}>(Astro,'nested');\n---\n<p>{value.message}</p>`);
 write('src/pages/articles.astro', `---\nimport Nested from '../components/Nested.astro';import {executeQueryWithCacheTags} from '../lib/datocms/executeQueryWithCacheTags';const value=await executeQueryWithCacheTags<{message:string}>(Astro,'page');\n---\n<html><body><h1>{value.message}</h1><Nested /></body></html>`);
 write('deny-network.mjs', `import http from 'node:http';import https from 'node:https';import net from 'node:net';import tls from 'node:tls';const denied=()=>{throw Error('External network forbidden')};http.request=denied;https.request=denied;http.get=denied;https.get=denied;net.connect=denied;net.createConnection=denied;tls.connect=denied;globalThis.fetch=denied;`);
-const env = { ...process.env, ASTRO_TELEMETRY_DISABLED: '1', DATOCMS_DRAFT_CONTENT_CDA_TOKEN: 'draft-fixture', DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN: 'published-fixture', CACHE_INVALIDATION_WEBHOOK_SECRET: 'hook-fixture' };
+const env = { ...process.env, ASTRO_TELEMETRY_DISABLED: '1', DATOCMS_READONLY_API_TOKEN: 'readonly-fixture', CACHE_INVALIDATION_WEBHOOK_SECRET: 'hook-fixture' };
 execFileSync('../node_modules/.bin/astro', ['build'], { cwd: dir, env, stdio: 'inherit' });
 const port = 19387, url = `http://127.0.0.1:${port}`;
 const server = spawn(process.execPath, ['--import', './deny-network.mjs', 'dist/server/entry.mjs'], { cwd: dir, env: { ...env, HOST: '127.0.0.1', PORT: String(port) }, stdio: ['ignore', 'pipe', 'pipe'] });

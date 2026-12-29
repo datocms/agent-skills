@@ -33,14 +33,14 @@ npm install --save-dev dotenv-cli
 Add to `package.json` scripts:
 
 ```json
-"generate-schema": "dotenv -c -- bash -c 'gql.tada generate schema https://graphql.datocms.com --header \"X-Exclude-Invalid: true\" --header \"Authorization: $DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN\" && gql.tada generate-output'"
+"generate-schema": "dotenv -c -- bash -c 'gql.tada generate schema https://graphql.datocms.com --header \"X-Exclude-Invalid: true\" --header \"Authorization: $DATOCMS_READONLY_API_TOKEN\" && gql.tada generate-output'"
 ```
 
 Two commands chained — `generate schema` fetches `schema.graphql`, `generate-output` writes the `.d.ts` from it. Always run together; the `.d.ts` is stale without a fresh schema. Re-run after model changes. The tsconfig plugin (below) regenerates the `.d.ts` live in the IDE, but CI builds need this script before `tsc`.
 
-> **Token env var:** The command above uses `DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN` (the name in the official starters; Nuxt and SvelteKit prefix it, see below). If your project uses a different name like `DATOCMS_CDA_TOKEN`, adjust the command accordingly.
+> **Token env var:** The command above uses `DATOCMS_READONLY_API_TOKEN` (the name in the official starters; Nuxt and SvelteKit prefix it, see below). If your project uses a different name like `DATOCMS_CDA_TOKEN`, adjust the command accordingly.
 
-> **Framework env var conventions:** SvelteKit prefixes with `PRIVATE_` (e.g., `PRIVATE_DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN`). Nuxt prefixes with `NUXT_PUBLIC_` (e.g., `NUXT_PUBLIC_DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN`).
+> **Framework env var conventions:** SvelteKit prefixes with `PRIVATE_` (e.g., `PRIVATE_DATOCMS_READONLY_API_TOKEN`). Nuxt prefixes with `NUXT_` (e.g., `NUXT_DATOCMS_READONLY_API_TOKEN`).
 
 ### tsconfig.json Plugin
 
@@ -132,7 +132,7 @@ const config: IGraphQLConfig = {
     {
       'https://graphql.datocms.com': {
         headers: {
-          Authorization: `Bearer ${process.env.DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN}`,
+          Authorization: `Bearer ${process.env.DATOCMS_READONLY_API_TOKEN}`,
           'X-Exclude-Invalid': 'true',
         },
       },

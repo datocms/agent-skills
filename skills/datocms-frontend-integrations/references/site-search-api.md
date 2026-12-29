@@ -23,7 +23,7 @@ Before a search UI can work, the Dato project needs:
 2. A dedicated **role** with `can_perform_site_search` enabled
 3. An **API token** associated with that role
 
-Use a dedicated public-facing search token for client-side search requests. Site Search uses a CMA endpoint, so the **token** needs `can_access_cma: true`; disabling that transport gate returns 401 even when its role grants search. Keep `can_access_cda` and `can_access_cda_preview` false. Keep write, upload, configuration-management and trigger permissions disabled; never expose an administrator or write-capable token in the browser.
+Use a dedicated public-facing search token for client-side search requests. Site Search uses a CMA endpoint, so the **token** needs `can_access_cma: true`; disabling that transport gate returns 401 even when its role grants search. Keep `can_access_cda` and `can_access_cda_preview` false. Keep write, upload, configuration-management and trigger permissions disabled; never expose an administrator or write-capable token in the browser, nor the site's read-only token: it reads every record, drafts included.
 
 CMA record reads can also be allowed by the token's role. Under **Configuration → Content permissions**, limit **View** access to the intended models (e.g. Posts only), removing broader or inherited grants in each accessible environment. These rules scope CMA reads; limit crawl/index scope separately to restrict search results.
 
@@ -138,7 +138,7 @@ Keep the helper responsible for pagination math and API calling. Keep the route 
 
 ## Safety rules
 
-- Never ship a CMA-capable token to the browser
+- The only token in the browser is the search-only one; never one that can read records or write
 - Always pass `search_index_id`
 - Keep search tokens read-only and scoped to Site Search
 - Treat missing token values or missing index ids as a `scaffolded` result

@@ -273,11 +273,17 @@ If project already has `executeQuery` wrapper, modify it. If not, create this fi
 
 ```ts
 import { executeQuery as libExecuteQuery } from '@datocms/cda-client';
-import {
-  DATOCMS_DRAFT_CONTENT_CDA_TOKEN,
-  DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN,
-} from 'astro:env/server';
+import { DATOCMS_READONLY_API_TOKEN } from 'astro:env/server';
 import type { TadaDocumentNode } from 'gql.tada';
+
+/** Options of a request to DatoCMS. The pages and their real-time updates share them. */
+export function buildRequestOptions(includeDrafts = false) {
+  return {
+    token: DATOCMS_READONLY_API_TOKEN,
+    includeDrafts,
+    excludeInvalid: true,
+  };
+}
 
 export async function executeQuery<Result, Variables>(
   query: TadaDocumentNode<Result, Variables>,
@@ -285,11 +291,7 @@ export async function executeQuery<Result, Variables>(
 ) {
   const result = await libExecuteQuery(query, {
     variables: options?.variables,
-    excludeInvalid: true,
-    includeDrafts: options?.includeDrafts,
-    token: options?.includeDrafts
-      ? DATOCMS_DRAFT_CONTENT_CDA_TOKEN
-      : DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN,
+    ...buildRequestOptions(options?.includeDrafts),
   });
 
   return result;
@@ -301,7 +303,7 @@ type ExecuteQueryOptions<Variables> = {
 };
 ```
 
-Published-only variant (no draft mode yet): drop `includeDrafts` and the draft token, always `DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN` (its `env.schema` entry only).
+Published-only variant (no draft mode yet): drop `includeDrafts`.
 
 ### Usage in Astro pages
 
@@ -332,11 +334,7 @@ export default defineConfig({
   // Type-safe environment variables
   env: {
     schema: {
-      DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN: envField.string({
-        context: 'server',
-        access: 'secret',
-      }),
-      DATOCMS_DRAFT_CONTENT_CDA_TOKEN: envField.string({
+      DATOCMS_READONLY_API_TOKEN: envField.string({
         context: 'server',
         access: 'secret',
       }),
@@ -369,8 +367,7 @@ Key points:
 ### Core Environment Variables
 
 ```
-DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN=   # Published content CDA token
-DATOCMS_DRAFT_CONTENT_CDA_TOKEN=       # Draft content CDA token (with "Include drafts")
+DATOCMS_READONLY_API_TOKEN=            # Read-only API token: published and draft content, server only
 SECRET_API_TOKEN=                       # Shared secret for endpoint auth
 SIGNED_COOKIE_JWT_SECRET=              # JWT signing secret
 DRAFT_MODE_COOKIE_NAME=               # Cookie name, e.g. "datocms-draft-mode"
@@ -511,10 +508,10 @@ Required: `@datocms/rest-client-utils`, `@datocms/cma-client` (`RawApiTypes`)
 
 ### Query Function Content Link Addition
 
-Modify `executeQuery` function from Core section to add Content Link support. Add these two options inside `libExecuteQuery` call:
+To add Content Link support, add these two options to `buildRequestOptions()` from the Core section. The [subscription route](#subscription-route) uses the same function:
 
 ```ts
-contentLink: options?.includeDrafts ? 'v1' : undefined,
+contentLink: includeDrafts ? ('v1' as const) : undefined,
 baseEditingUrl: DATOCMS_BASE_EDITING_URL,
 ```
 
@@ -523,11 +520,21 @@ Full query function with Content Link enabled:
 ```ts
 import { executeQuery as libExecuteQuery } from '@datocms/cda-client';
 import {
-  DATOCMS_DRAFT_CONTENT_CDA_TOKEN,
-  DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN,
+  DATOCMS_READONLY_API_TOKEN,
   DATOCMS_BASE_EDITING_URL,
 } from 'astro:env/server';
 import type { TadaDocumentNode } from 'gql.tada';
+
+/** Options of a request to DatoCMS. The pages and their real-time updates share them. */
+export function buildRequestOptions(includeDrafts = false) {
+  return {
+    token: DATOCMS_READONLY_API_TOKEN,
+    includeDrafts,
+    excludeInvalid: true,
+    contentLink: includeDrafts ? ('v1' as const) : undefined,
+    baseEditingUrl: DATOCMS_BASE_EDITING_URL,
+  };
+}
 
 export async function executeQuery<Result, Variables>(
   query: TadaDocumentNode<Result, Variables>,
@@ -535,13 +542,7 @@ export async function executeQuery<Result, Variables>(
 ) {
   const result = await libExecuteQuery(query, {
     variables: options?.variables,
-    excludeInvalid: true,
-    includeDrafts: options?.includeDrafts,
-    token: options?.includeDrafts
-      ? DATOCMS_DRAFT_CONTENT_CDA_TOKEN
-      : DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN,
-    contentLink: options?.includeDrafts ? 'v1' : undefined,
-    baseEditingUrl: DATOCMS_BASE_EDITING_URL,
+    ...buildRequestOptions(options?.includeDrafts),
   });
 
   return result;
@@ -654,7 +655,62 @@ DATOCMS_BASE_EDITING_URL=             # For Content Link, e.g. https://your-proj
 
 ## Real-Time Updates (Optional)
 
-For real-time updates in draft mode, create wrapper around `@datocms/astro`'s `QueryListener`:
+### Subscription Route
+
+See [the concept](realtime-concepts.md#the-subscription-route).
+
+**File:** `src/pages/api/realtime-subscriptions/index.ts`
+
+```ts
+import type { APIRoute } from 'astro';
+import { createChannel, RequestRefusedError, TooManyRequestsError } from 'datocms-listen';
+import { buildRequestOptions } from '~/lib/datocms/executeQuery';
+import { isDraftModeEnabled } from '~/lib/draftMode';
+import { handleUnexpectedError, invalidRequestResponse } from '../utils';
+
+export const prerender = false;
+
+/**
+ * Registers a query of an editor in draft mode and returns the URL of its
+ * channel. The browser sends only the query and its variables.
+ */
+export const POST: APIRoute = async ({ cookies, request }) => {
+  const draftModeEnabled = isDraftModeEnabled(cookies);
+
+  // Live updates are for editors in draft mode.
+  if (!draftModeEnabled) {
+    return invalidRequestResponse('Draft mode is off', 403);
+  }
+
+  const body = await request.json().catch(() => null);
+
+  if (typeof body?.query !== 'string') {
+    return invalidRequestResponse('Missing query', 400);
+  }
+
+  try {
+    const { url } = await createChannel(body.query, {
+      variables: body.variables,
+      ...buildRequestOptions(draftModeEnabled),
+    });
+
+    return Response.json({ url });
+  } catch (error) {
+    if (error instanceof RequestRefusedError || error instanceof TooManyRequestsError) {
+      // The browser tries again after a 429, and stops after another 4xx status.
+      const retryAfter = error.response.headers.get('Retry-After');
+      return new Response(null, {
+        status: error.response.status,
+        headers: retryAfter ? { 'Retry-After': retryAfter } : {},
+      });
+    }
+
+    return handleUnexpectedError(error);
+  }
+};
+```
+
+Live updates for visitors: leave out the 403 check. With no session the channel has published content.
 
 ### `DraftModeQueryListener` Component
 
@@ -662,46 +718,20 @@ For real-time updates in draft mode, create wrapper around `@datocms/astro`'s `Q
 
 ```astro
 ---
-import { QueryListener } from '@datocms/astro/QueryListener';
-import { DATOCMS_DRAFT_CONTENT_CDA_TOKEN } from 'astro:env/server';
+import { QueryListener, type QueryListenerOptions } from '@datocms/astro/QueryListener';
 import { isDraftModeEnabled } from '~/lib/draftMode';
 
-interface Props {
-  query: unknown;
-  variables?: Record<string, unknown>;
-  environment?: string;
-  contentLink?: 'v1';
-  baseEditingUrl?: string;
-  returnCacheTags?: boolean;
-  initialData?: unknown;
-  reconnectionPeriod?: number;
-  baseUrl?: string;
-}
+type Props = Pick<QueryListenerOptions<any, any>, 'query' | 'variables' | 'reloadDelayMs'>;
 
-const props: Props = Astro.props;
 const draftModeEnabled = isDraftModeEnabled(Astro.cookies);
 ---
 
 {
   draftModeEnabled && (
-    <QueryListener
-      {...props}
-      token={DATOCMS_DRAFT_CONTENT_CDA_TOKEN}
-      excludeInvalid
-      includeDrafts
-    />
+    <QueryListener {...Astro.props} channelCreationUrl="/api/realtime-subscriptions" />
   )
 }
 ```
-
-**Note: Combining with Content Link** — If user also selected Content Link, add these props to `QueryListener`:
-
-```astro
-contentLink="v1"
-baseEditingUrl={DATOCMS_BASE_EDITING_URL}
-```
-
-And import `DATOCMS_BASE_EDITING_URL` from `astro:env/server`.
 
 ### Usage
 
@@ -718,21 +748,17 @@ const data = await executeQuery(myQuery, {
 
 <!-- Render your content from data here in both published and draft mode. -->
 
-<DraftModeQueryListener query={myQuery} initialData={data} />
+<DraftModeQueryListener query={myQuery} />
 ```
 
-Keep the page content alongside the listener: it renders no content or slots. In draft mode, a query update reloads the page to fetch and render the new data.
+Keep the page content alongside the listener: it renders no content or slots. A query update reloads the page to fetch and render the new data, so the page must be rendered on demand.
 
-Key points:
-
-- Only renders `QueryListener` when draft mode enabled
-- Automatically injects `token`, `includeDrafts`, `excludeInvalid`
-- `Props` type omits these fields so callers cannot override them
-- Uses `@datocms/astro` package for `QueryListener` component
+Live updates for visitors on a page: use `<QueryListener />` there without the draft mode condition, leave out [the 403 check of the route](#subscription-route), and purge any cache in front of the page before the reload (`reloadDelayMs`).
 
 ### Real-Time Dependencies
 
 - `@datocms/astro` — For `QueryListener` component
+- `datocms-listen` — For `createChannel()`
 
 ## Cache Tags (Optional)
 
@@ -760,14 +786,14 @@ Configure the hosting cache to bypass requests carrying the project's preview co
 
 Adapt the existing query wrapper to accept the request context. `cache.set({ tags })` accumulates tags from page, layout, and nested-component queries within that request. Keep tags opaque and do not store them in module-global state. The example uses a string query for brevity; retain existing typed documents, environment selection, and Content Link options when extending a working wrapper.
 
-The examples below assume preview mode exists. For a published-only project, omit the draft helper, draft token, and draft-specific branches in the query wrapper and middleware; use the published token with `includeDrafts: false`. Preserve authenticated preview handling when already configured; do not add preview mode just to enable caching.
+The examples below assume preview mode exists. For a published-only project, omit the draft helper and the draft-specific branches in the query wrapper and middleware; query with `includeDrafts: false`. Preserve authenticated preview handling when already configured; do not add preview mode just to enable caching.
 
 **File:** `src/lib/datocms/executeQueryWithCacheTags.ts`
 
 ```ts
 import type { APIContext } from 'astro';
 import { rawExecuteQuery } from '@datocms/cda-client';
-import { DATOCMS_DRAFT_CONTENT_CDA_TOKEN, DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN } from 'astro:env/server';
+import { DATOCMS_READONLY_API_TOKEN } from 'astro:env/server';
 import { isDraftModeEnabled } from '../draftMode';
 
 type QueryContext = Pick<APIContext, 'cookies' | 'cache'>;
@@ -778,7 +804,7 @@ export async function executeQueryWithCacheTags<Result, Variables = Record<strin
   const includeDrafts = isDraftModeEnabled(context.cookies);
   const [data, response] = await rawExecuteQuery<Result, Variables>(query, {
     variables, includeDrafts, excludeInvalid: true,
-    token: includeDrafts ? DATOCMS_DRAFT_CONTENT_CDA_TOKEN : DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN,
+    token: DATOCMS_READONLY_API_TOKEN,
     returnCacheTags: !includeDrafts,
     requestInitOptions: { cache: 'no-store' },
   });

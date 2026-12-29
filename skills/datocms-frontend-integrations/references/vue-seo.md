@@ -20,12 +20,9 @@ import { toHead, useQuerySubscription } from 'vue-datocms';
 import { useHead } from '@unhead/vue';
 import { computed } from 'vue';
 
-// Draft CDA token from the server, only in draft mode: vue-realtime.md.
-const props = defineProps({ token: String });
-
 const { data } = useQuerySubscription({
   query: QUERY,
-  token: props.token,
+  channelCreationUrl: '/api/realtime-subscriptions', // see vue-realtime.md
 });
 
 const metaTags = computed(() =>

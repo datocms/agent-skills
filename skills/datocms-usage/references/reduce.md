@@ -10,7 +10,7 @@ Order by measured share: a saving on a resource far from its limit changes nothi
 | Time-based revalidation | Content stale up to the interval; at most one refresh per page per interval | **datocms-frontend-integrations** |
 | Move browser-side fetches to the server or the build | No per-visitor freshness; the token leaves the browser (a gain) | **datocms-frontend-integrations** |
 | Polling: longer interval, or one cached server endpoint the clients poll, or the Real-time Updates API | Less fresh, or one open connection per client under a per-project cap | **datocms-frontend-integrations** |
-| Real-time: only in draft mode for editors; identical request (query, variables, every other detail) for every client | Visitors lose live updates | **datocms-frontend-integrations** |
+| Real-time: only in draft mode for editors, unless visitors need it; identical request (query, variables, every other detail) for every client | Visitors lose live updates | **datocms-frontend-integrations** |
 | One request per page: merge queries, fetch shared data once, pass data from path generation to the page | Bigger queries (complexity limit) | **datocms-cda** |
 | Pages of up to 500 records instead of the default 20 | Larger responses | **datocms-cda** |
 | Build on publish (webhook) instead of on a timer | Build trigger to wire | **datocms-setup** |

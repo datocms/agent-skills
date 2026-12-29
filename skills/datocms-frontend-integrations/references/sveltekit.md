@@ -182,7 +182,7 @@ export function draftModeHeaders(): HeadersInit {
 
 Key points:
 
-- JWT payload is `{ enabled: true }` (simpler than Nuxt, which stores the draft token in the JWT)
+- JWT payload is `{ enabled: true }`
 - Private env vars from `$env/dynamic/private`, public from `$env/dynamic/public`
 - Cookie options type is derived from `Cookies['set']` because the `cookie` package types differ by Kit major (Kit 2: cookie 0.x `CookieSerializeOptions`; Kit 3: cookie 2 `SerializeOptions`, where importing `CookieSerializeOptions` fails). `& { path: string }` is required by Kit 2's cookie API; Kit 3 defaults `path` to `/`
 - `httpOnly: false` — the cookie needs to be readable by client-side JavaScript for draft mode detection
@@ -274,9 +274,18 @@ import { executeQuery } from '@datocms/cda-client';
 import type { RequestEvent } from '@sveltejs/kit';
 import type { TadaDocumentNode } from 'gql.tada';
 
+/** Options of a request to DatoCMS. The pages and their real-time updates share them. */
+export function buildRequestOptions(includeDrafts = false) {
+  return {
+    token: privateEnv.PRIVATE_DATOCMS_READONLY_API_TOKEN,
+    includeDrafts,
+    excludeInvalid: true,
+  };
+}
+
 /**
- * Executes a GraphQL query against the DatoCMS CDA, automatically
- * switching between published and draft tokens based on draft mode.
+ * Executes a GraphQL query against the DatoCMS CDA. Draft mode selects
+ * draft or published content.
  *
  * Use in `+page.server.ts` load functions.
  */
@@ -289,16 +298,12 @@ export async function performQuery<Result, Variables>(
 
   return executeQuery(query, {
     variables,
-    includeDrafts: draftModeEnabled,
-    excludeInvalid: true,
-    token: draftModeEnabled
-      ? privateEnv.PRIVATE_DATOCMS_DRAFT_CONTENT_CDA_TOKEN
-      : privateEnv.PRIVATE_DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN,
+    ...buildRequestOptions(draftModeEnabled),
   });
 }
 ```
 
-Published-only variant (no draft mode yet): drop `event` and the `$lib/draftMode.server` import (it doesn't exist before draft mode), always `PRIVATE_DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN`, no `includeDrafts`.
+Published-only variant (no draft mode yet): drop `event` and the `$lib/draftMode.server` import (it doesn't exist before draft mode), no `includeDrafts`, also in `buildRequestOptions()`.
 
 ### Usage in `+page.server.ts`
 
@@ -316,8 +321,7 @@ export async function load(event) {
 ### Core Environment Variables
 
 ```
-PRIVATE_DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN=   # Published content CDA token
-PRIVATE_DATOCMS_DRAFT_CONTENT_CDA_TOKEN=       # Draft content CDA token (with "Include drafts")
+PRIVATE_DATOCMS_READONLY_API_TOKEN=            # Read-only API token: published and draft content, server only
 PRIVATE_SECRET_API_TOKEN=                       # Shared secret for endpoint auth
 PRIVATE_SIGNED_COOKIE_JWT_SECRET=               # JWT signing secret
 PUBLIC_DRAFT_MODE_COOKIE_NAME=                  # Cookie name, e.g. "datocms-draft-mode"
@@ -461,10 +465,10 @@ Required: `@datocms/rest-client-utils`, `@datocms/cma-client` (`RawApiTypes`)
 
 ### Query Function Content Link Addition
 
-Modify the `performQuery` function from the Core section to add Content Link support. Add these two options inside the `executeQuery` call:
+Add these two options to `buildRequestOptions()` from Core — [subscription route](#subscription-route) uses the same function:
 
 ```ts
-contentLink: draftModeEnabled ? 'v1' : undefined,
+contentLink: includeDrafts ? ('v1' as const) : undefined,
 baseEditingUrl: privateEnv.PRIVATE_DATOCMS_BASE_EDITING_URL,
 ```
 
@@ -477,6 +481,17 @@ import { executeQuery } from '@datocms/cda-client';
 import type { RequestEvent } from '@sveltejs/kit';
 import type { TadaDocumentNode } from 'gql.tada';
 
+/** Options of a request to DatoCMS. The pages and their real-time updates share them. */
+export function buildRequestOptions(includeDrafts = false) {
+  return {
+    token: privateEnv.PRIVATE_DATOCMS_READONLY_API_TOKEN,
+    includeDrafts,
+    excludeInvalid: true,
+    contentLink: includeDrafts ? ('v1' as const) : undefined,
+    baseEditingUrl: privateEnv.PRIVATE_DATOCMS_BASE_EDITING_URL,
+  };
+}
+
 export async function performQuery<Result, Variables>(
   event: RequestEvent,
   query: TadaDocumentNode<Result, Variables>,
@@ -486,13 +501,7 @@ export async function performQuery<Result, Variables>(
 
   return executeQuery(query, {
     variables,
-    includeDrafts: draftModeEnabled,
-    excludeInvalid: true,
-    token: draftModeEnabled
-      ? privateEnv.PRIVATE_DATOCMS_DRAFT_CONTENT_CDA_TOKEN
-      : privateEnv.PRIVATE_DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN,
-    contentLink: draftModeEnabled ? 'v1' : undefined,
-    baseEditingUrl: privateEnv.PRIVATE_DATOCMS_BASE_EDITING_URL,
+    ...buildRequestOptions(draftModeEnabled),
   });
 }
 ```
@@ -591,9 +600,65 @@ PRIVATE_DATOCMS_BASE_EDITING_URL=              # For Content Link
 
 ## Real-Time Updates (Optional)
 
+### Subscription Route
+
+See [the concept](realtime-concepts.md#the-subscription-route).
+
+**File:** `src/routes/api/realtime-subscriptions/+server.ts`
+
+```ts
+import { buildRequestOptions } from '$lib/datocms/queries';
+import { isDraftModeEnabled } from '$lib/draftMode.server';
+import { json } from '@sveltejs/kit';
+import { createChannel, RequestRefusedError, TooManyRequestsError } from 'datocms-listen';
+import { handleUnexpectedError, invalidRequestResponse } from '../utils';
+import type { RequestHandler } from './$types';
+
+/**
+ * Registers a query of an editor in draft mode and returns the URL of its
+ * channel. The browser sends only the query and its variables.
+ */
+export const POST: RequestHandler = async (event) => {
+  const draftModeEnabled = isDraftModeEnabled(event);
+
+  // Live updates are for editors in draft mode.
+  if (!draftModeEnabled) {
+    return invalidRequestResponse('Draft mode is off', 403);
+  }
+
+  const body = await event.request.json().catch(() => null);
+
+  if (typeof body?.query !== 'string') {
+    return invalidRequestResponse('Missing query', 400);
+  }
+
+  try {
+    const { url } = await createChannel(body.query, {
+      variables: body.variables,
+      ...buildRequestOptions(draftModeEnabled),
+    });
+
+    return json({ url });
+  } catch (error) {
+    if (error instanceof RequestRefusedError || error instanceof TooManyRequestsError) {
+      // The browser tries again after a 429, and stops after another 4xx status.
+      const retryAfter = error.response.headers.get('Retry-After');
+      return new Response(null, {
+        status: error.response.status,
+        headers: retryAfter ? { 'Retry-After': retryAfter } : {},
+      });
+    }
+
+    return handleUnexpectedError(error);
+  }
+};
+```
+
+Live updates for visitors: leave out the 403 check. With no session the channel has published content.
+
 ### `generateRealtimeSubscription`
 
-Replace the Core `performQuery` function with this version that returns subscription options for real-time updates when draft mode is enabled:
+Replace Core `performQuery` with this version (returns data and subscription options); keep [`buildRequestOptions()`](#query-function) in the file, with its imports and Content Link options:
 
 **File:** `src/lib/datocms/queries.ts`
 
@@ -606,9 +671,11 @@ import type { RequestEvent } from '@sveltejs/kit';
 import type { TadaDocumentNode } from 'gql.tada';
 import { print } from 'graphql';
 
+// Keep buildRequestOptions() here. The subscription route also imports it.
+
 /**
- * Returns options required to initialize real-time subscriptions to draft
- * content using the `querySubscription` store from @datocms/svelte.
+ * Returns the options of the `querySubscription` store from @datocms/svelte.
+ * Outside draft mode the browser receives only the data.
  *
  * Use in `+page.server.ts` load functions.
  */
@@ -621,39 +688,21 @@ export async function generateRealtimeSubscription<Result, Variables>(
 
   const data = await executeQuery(query, {
     variables,
-    includeDrafts: draftModeEnabled,
-    excludeInvalid: true,
-    token: draftModeEnabled
-      ? privateEnv.PRIVATE_DATOCMS_DRAFT_CONTENT_CDA_TOKEN
-      : privateEnv.PRIVATE_DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN,
+    ...buildRequestOptions(draftModeEnabled),
   });
 
-  // If Draft Mode is not active, return the data without subscription
   if (!draftModeEnabled) {
-    return {
-      enabled: false,
-      initialData: data,
-    };
+    return { enabled: false, initialData: data };
   }
 
-  // Enable the subscription, passing all options needed for the client
   return {
     enabled: true,
     query: print(query),
     variables,
     initialData: data,
-    token: privateEnv.PRIVATE_DATOCMS_DRAFT_CONTENT_CDA_TOKEN,
-    includeDrafts: true,
-    excludeInvalid: true,
+    channelCreationUrl: '/api/realtime-subscriptions',
   };
 }
-```
-
-**Note: Combining with Content Link** — If the user also selected Content Link, add these options to both the `executeQuery` call and the returned subscription config:
-
-```ts
-contentLink: draftModeEnabled ? 'v1' : undefined,
-baseEditingUrl: privateEnv.PRIVATE_DATOCMS_BASE_EDITING_URL,
 ```
 
 ### Usage in `+page.server.ts`
@@ -700,17 +749,18 @@ SvelteKit reuses page components when route parameters change. `querySubscriptio
 {/if}
 ```
 
-The return value is one readable store, not an object of stores; use `$subscription.data`. Verify navigation between two slugs as well as a live edit on the current page. Keep the configured `environment` in both the server query and subscription options. If the query selects `_editingUrl`, `baseEditingUrl` is required for published reads too.
+The return value is one readable store, not an object of stores; use `$subscription.data`. Verify navigation between two slugs as well as a live edit on the current page. If the query selects `_editingUrl`, `baseEditingUrl` is required for published reads too.
 
 Key points:
 
-- When draft mode is OFF: returns `{ enabled: false, initialData: data }` — no subscription, just static data
-- When draft mode is ON: returns full subscription config including serialized `query` (via `print()` from `graphql`), `token`, `variables`
+- The returned object reaches the browser: `query` is serialized with `print()` from `graphql`
+- Live updates for visitors on a page: skip the early return for that page (an option of the helper), and [the 403 check of the route](#subscription-route)
 - Uses `@datocms/svelte`'s `querySubscription` store on the client
 
 ### Real-Time Dependencies
 
 - `@datocms/svelte` — For `querySubscription` store
+- `datocms-listen` — For `createChannel()`
 - `graphql` — For `print()` to serialize queries (needed by subscription)
 
 ## Cache Tags (Optional)
@@ -726,9 +776,9 @@ For the webhook payload structure and CDN header table, see [CDA cache tags](../
 
 ### Modified Query Function
 
-Switch from `executeQuery` to `rawExecuteQuery` to access the `x-cache-tags` response header.
+Switch from `executeQuery` to `rawExecuteQuery` to access the `x-cache-tags` response header. Keep [`buildRequestOptions()`](#query-function) in the file, with its imports and Content Link options.
 
-The example assumes preview mode exists. For a published-only project, omit the draft helper and draft token, use the published token, and set `includeDrafts: false`. Preserve authenticated preview handling when already configured; do not add preview mode just to enable caching.
+The example assumes preview mode exists. For a published-only project, omit the draft helper and set `includeDrafts: false`. Preserve authenticated preview handling when already configured; do not add preview mode just to enable caching.
 
 **File:** `src/lib/datocms/queries.ts`
 
@@ -739,6 +789,8 @@ import { rawExecuteQuery } from '@datocms/cda-client';
 import type { RequestEvent } from '@sveltejs/kit';
 import type { TadaDocumentNode } from 'gql.tada';
 
+// Keep buildRequestOptions() here. The subscription route also imports it.
+
 export async function performQueryWithCacheTags<Result, Variables>(
   event: RequestEvent,
   query: TadaDocumentNode<Result, Variables>,
@@ -748,11 +800,7 @@ export async function performQueryWithCacheTags<Result, Variables>(
 
   const [data, response] = await rawExecuteQuery<Result, Variables>(query, {
     variables,
-    includeDrafts: draftModeEnabled,
-    excludeInvalid: true,
-    token: draftModeEnabled
-      ? privateEnv.PRIVATE_DATOCMS_DRAFT_CONTENT_CDA_TOKEN
-      : privateEnv.PRIVATE_DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN,
+    ...buildRequestOptions(draftModeEnabled),
     returnCacheTags: !draftModeEnabled,
     requestInitOptions: draftModeEnabled ? { cache: 'no-store' } : undefined,
   });

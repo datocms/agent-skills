@@ -5,6 +5,7 @@ Reference for implementing draft mode across frameworks.
 ## Contents
 
 - Overview
+- The Site Token
 - Token Validation Pattern
 - Open Redirect Prevention
 - Cookie Attributes for Iframe Support
@@ -15,12 +16,21 @@ Reference for implementing draft mode across frameworks.
 
 ## Overview
 
-Draft mode lets editors preview unpublished content. Uses two tokens:
+Draft mode lets editors preview unpublished content.
 
-- **Published Content CDA Token** — production queries, published content only
-- **Draft Content CDA Token** — draft mode, returns unpublished + published
+Flow: enable endpoint receives secret token → sets draft cookie → redirects → query function detects draft mode → sets `includeDrafts: true`.
 
-Flow: enable endpoint receives secret token → sets draft cookie → redirects → query function detects draft mode → switches to draft token with `includeDrafts: true`.
+## The Site Token
+
+A site uses one read-only DatoCMS API token, `DATOCMS_READONLY_API_TOKEN` (Nuxt: `NUXT_DATOCMS_READONLY_API_TOKEN`; SvelteKit: `PRIVATE_DATOCMS_READONLY_API_TOKEN`), for published content, drafts, and the CMA reads of preview links, SEO checks and generated types.
+
+- **The token stays on the server**, also in draft mode: never in a public variable, prop, HTML, payload, cookie or client bundle. What the browser must fetch goes through a route of the site, which adds the token: [content](nuxt.md#content-route), [real-time updates](realtime-concepts.md#the-subscription-route).
+- **The server chooses the content**: it sets `includeDrafts` from the draft mode session, with the same helper in pages and routes. Never take it from the body, the query string or a header.
+- **A route that answers visitors accepts any query**, so it exposes what the role of the token can read: exclude from that role the models that must not be public.
+- **Where it comes from**: Project settings → API tokens. Any token with a role that only reads content and all three API accesses on (CDA, CDA preview, CMA). `CDA Only (Draft)`, which new projects have, lacks only the CMA access. No such token → create one, or turn on the missing access, with the user's approval ([access-control.md](../../datocms-cma/references/access-control.md#api-tokens)).
+- **Existing site that gives a token to the browser** → propose moving that read or subscription to a route, then replacing the exposed token.
+- **Existing site with separate server tokens** (`DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN`, `DATOCMS_DRAFT_CONTENT_CDA_TOKEN`, `DATOCMS_CMA_TOKEN`): keep its names and its switch, and adapt the snippets. Move to one token only when asked.
+- A client-only app, with no server, cannot keep a token secret: tell the user.
 
 ## Token Validation Pattern
 
@@ -113,7 +123,7 @@ These frameworks use a custom cookie with a JWT token. The cookie attributes are
 Modify `executeQuery` wrapper (or create one):
 
 1. Accept `includeDrafts` option
-2. Switch tokens: `true` → Draft CDA Token, `false`/`undefined` → Published CDA Token
+2. Send the [site token](#the-site-token)
 3. Default to `excludeInvalid: true` (stable schema; while validations are changing it can error for minutes: use `filter: { _isValid: { eq: true } }` then, see `datocms-cda`)
 
 ```ts
@@ -121,9 +131,7 @@ const result = await executeQuery(query, {
   variables: options?.variables,
   excludeInvalid: true,
   includeDrafts: options?.includeDrafts,
-  token: options?.includeDrafts
-    ? DRAFT_CDA_TOKEN
-    : PUBLISHED_CDA_TOKEN,
+  token: READONLY_API_TOKEN,
 });
 ```
 
@@ -153,8 +161,7 @@ Core env variables (names vary by framework):
 
 | Variable | Description | Where to find it |
 | - | - | - |
-| Published Content CDA Token | Read-only token for published content | DatoCMS → Project settings → Permissions → API tokens → Create with "Published" access |
-| Draft Content CDA Token | Read-only token for draft content | DatoCMS → Project settings → Permissions → API tokens → Create with "Include drafts" checked |
+| Read-only API token | Reads published and draft content; server only | DatoCMS → Project settings → API tokens ([details](#the-site-token)) |
 | Secret API Token | Shared secret for endpoint authentication | Generate with `openssl rand -hex 32` |
 | Signed Cookie JWT Secret | Secret for signing the draft mode JWT cookie (non-Next.js only) | Generate with `openssl rand -hex 32` |
 | Draft Mode Cookie Name | Name of the draft mode cookie (non-Next.js only) | Choose any name, e.g., `datocms-draft-mode` |
@@ -167,7 +174,7 @@ JWT-signed cookie for frameworks without built-in draft mode:
 
 ### Enable
 
-1. Sign JWT with draft mode state (e.g., `{ enabled: true }` or `{ datocmsDraftContentCdaToken: '...' }`)
+1. Sign JWT with draft mode state (`{ enabled: true }`)
 2. Set as cookie with CHIPS-compatible attributes
 
 ### Disable
@@ -181,5 +188,3 @@ JWT-signed cookie for frameworks without built-in draft mode:
 3. Return payload's `enabled` state (falsy if missing/invalid)
 
 JWT secret must be strong random string in env vars.
-
-**Nuxt difference:** Stores actual draft CDA token in JWT payload (`{ datocmsDraftContentCdaToken: '...' }`) for client-side real-time subscriptions. SvelteKit and Astro use simpler `{ enabled: true }` payload, keep token server-side only.

@@ -36,7 +36,7 @@ Add to `package.json` scripts (output directory must exist first — [schema-gen
 
 Then run `npm run generate-cma-types`. Re-run after model/field changes.
 
-Unattended/CI (no OAuth session): linked profile never reads env tokens and errors without `datocms login` — pass a CMA-enabled token (`can_access_cma: true`; read-only CDA tokens fail) from an env var: `npx datocms schema:generate src/lib/datocms/cma-types.ts --api-token="$DATOCMS_API_TOKEN"`. Resolution order: [cli-setup.md › API Token Resolution](../../datocms-cli/references/cli-setup.md#api-token-resolution).
+Unattended/CI (no OAuth session): linked profile never reads env tokens and errors without `datocms login` — pass a CMA-enabled token (`can_access_cma: true`) from an env var: `npx datocms schema:generate src/lib/datocms/cma-types.ts --api-token="$DATOCMS_READONLY_API_TOKEN"`. The site's read-only token works; a CDA-only token fails. Resolution order: [cli-setup.md › API Token Resolution](../../datocms-cli/references/cli-setup.md#api-token-resolution).
 
 **Output path** — where the code's `cma-types` import resolves:
 

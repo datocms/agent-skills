@@ -67,7 +67,7 @@ No app yet (no `package.json`) and a website goal, before any play:
    | Nuxt | <https://github.com/datocms/nuxt-starter-kit> | <https://www.datocms.com/marketplace/starters/nuxt-starter-kit> |
    | SvelteKit | <https://github.com/datocms/sveltekit-starter-kit> | <https://www.datocms.com/marketplace/starters/sveltekit-starter-kit> |
    | Astro | <https://github.com/datocms/astro-starter-kit> | <https://www.datocms.com/marketplace/starters/astro-starter-kit> |
-3. Starter chosen → guide creating it from the Marketplace page (or cloning the repo against a project created from it) and filling its env vars; no plays needed.
+3. Starter chosen → guide creating it from the Marketplace page (or cloning the repo against a project created from it) and filling its env vars as its README says: one read-only API token of the project, kept on the server, plus secrets the user generates; no plays needed.
 4. Scaffold chosen → after the plan is agreed, create the app with the framework's own generator, then continue with website plays.
 
 ## Project
