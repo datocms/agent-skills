@@ -91,11 +91,16 @@ test('inline block rendering requires its own callback in the installed React re
 // next-landing-page-demo, ecommerce-website-demo .env examples) have one server-only token,
 // *DATOCMS_READONLY_API_TOKEN, in .env.example / .env.local.example. Many existing sites have
 // *DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN and *DATOCMS_DRAFT_CONTENT_CDA_TOKEN: the skill must
-// recognize and keep them. (Actor guard: cda-existing-token-env-names.)
+// find them with its name pattern and reuse them. (Actor guard: cda-existing-token-env-names.)
 test('token detection finds the starter token names, including in .env.example', () => {
   const step = section(read('SKILL.md'), '3. ', '4. ');
-  for (const name of ['DATOCMS_READONLY_API_TOKEN', 'DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN', 'DATOCMS_DRAFT_CONTENT_CDA_TOKEN', '.env.example'])
-    assert.ok(step.includes(name), `Step 1 detection must mention ${name}`);
+  for (const text of ['DATOCMS_READONLY_API_TOKEN', '.env.example', 'reuse those names'])
+    assert.ok(step.includes(text), `Step 1 detection must mention ${text}`);
+  const pattern = step.match(/`(\*[A-Z_*]*TOKEN\*)` vars/)?.[1];
+  assert.ok(pattern, 'Step 1 detection must give the pattern of the names');
+  const names = new RegExp(`^${pattern.replaceAll('*', '.*')}$`);
+  for (const name of ['NUXT_DATOCMS_READONLY_API_TOKEN', 'DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN', 'DATOCMS_DRAFT_CONTENT_CDA_TOKEN'])
+    assert.match(name, names);
 });
 
 test('type-generation examples authenticate with one token name, the starters\' read-only token', () => {

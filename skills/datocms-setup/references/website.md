@@ -10,7 +10,7 @@ Every play also follows [datocms-frontend-integrations › Step 4](../../datocms
 - **Check:** existing helper (`executeQuery`, SvelteKit `queries.ts`, Nuxt `useQuery`) — already draft-aware → nothing to add; typed-query setup (`gql.tada`, GraphQL Code Generator, `.graphql` documents).
 - **Ask:** typed queries? Keep the repo's existing approach; none yet → `gql.tada` (recommended) or plain strings. Both approaches present → which one owns typing.
 - **Build:** [client-and-config.md](../../datocms-cda/references/client-and-config.md); FW › `Core` query helper, published-only (draft switching comes with previews); typed queries: [CDA type-generation.md](../../datocms-cda/references/type-generation.md).
-- **Live:** none. Reads use one read-only API token, also for the typed-query schema download: [the site token](../../datocms-frontend-integrations/references/draft-mode-concepts.md#the-site-token) (reuse the project's; creating one is a live change to approve). A repo with separate published and draft tokens keeps them.
+- **Live:** none. Reads use one read-only API token, also for the typed-query schema download: [the site token](../../datocms-frontend-integrations/references/draft-mode-concepts.md#the-site-token) (reuse the project's; creating one is a live change to approve).
 - **Verify:** build passes; one real query through the helper returns data; typed queries: an unknown field fails typecheck.
 
 ## Previews and visual editing

@@ -48,7 +48,7 @@ const data = await executeQuery<Result>(query, buildRequestOptions(draftMode));
 {draftMode && <QueryListener query={query} channelCreationUrl="/api/realtime-subscriptions" />}
 ```
 
-When content changes in DatoCMS, `<QueryListener />` detects the change and reloads the page, causing Astro to re-fetch the data server-side with the updated content. `channelCreationUrl` is a [route of the site](astro.md#subscription-route) that creates the channel: no token in the browser. The page and the route share [`buildRequestOptions()`](astro.md#query-function-modification), so both read the same content.
+When content changes in DatoCMS, `<QueryListener />` detects the change and reloads the page, causing Astro to re-fetch the data server-side with the updated content. `channelCreationUrl` is a [route of the site](astro.md#subscription-route) that creates the channel. The page and the route share [`buildRequestOptions()`](astro.md#query-function-modification), so both read the same content.
 
 ## Conditional Rendering
 

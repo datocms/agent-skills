@@ -27,7 +27,7 @@ Examine project setup:
 
 2. Find existing `executeQuery` or `rawExecuteQuery` imports to understand usage patterns.
 
-3. Check `.env*` files (incl. `.env.example`) for `*DATOCMS*TOKEN*` vars; reuse those names. Starters: `DATOCMS_READONLY_API_TOKEN` (Nuxt: `NUXT_` prefix; SvelteKit: `PRIVATE_`), one server-only token for published and draft content: `includeDrafts` chooses, never the token. Two tokens already there (`DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN`, `DATOCMS_DRAFT_CONTENT_CDA_TOKEN`) → keep them and their switch.
+3. Check `.env*` files (incl. `.env.example`) for `*DATOCMS*TOKEN*` vars; reuse those names. Starters: `DATOCMS_READONLY_API_TOKEN` (Nuxt: `NUXT_` prefix; SvelteKit: `PRIVATE_`).
 
 4. Check framework (Next.js, Astro, Remix, Nuxt, SvelteKit) to determine server vs client queries. Never send a token to the browser: reads from there go through a server route ([draft-mode-concepts.md](../datocms-frontend-integrations/references/draft-mode-concepts.md#the-site-token)).
 

@@ -259,7 +259,7 @@ type ExecuteQueryOptions<Variables> = {
 };
 ```
 
-`force-cache` holds published responses until `cacheTag` is revalidated; Core alone never does (Vercel Data Cache survives deploys). New wrapper: add bearer-`CACHE_INVALIDATION_WEBHOOK_SECRET` POST route (`src/app/api/revalidate/route.ts`, as in Cache Tags) calling `revalidateTag(cacheTag, { expire: 0 })` on Next 16+, `revalidateTag(cacheTag)` on Next ≤15 (check installed `next`), hit by a DatoCMS webhook (`cda_cache_tags` → `invalidate`, `Authorization: Bearer` header) — Cache Tags handler minus DB lookup. Patching: keep existing cache policy. Only `includeDrafts` picks draft/published content; [the token](draft-mode-concepts.md#the-site-token) is the same and stays on the server. Published-only variant (no draft mode yet): drop `includeDrafts`; keep `force-cache` + `tags` only with the invalidation route.
+`force-cache` holds published responses until `cacheTag` is revalidated; Core alone never does (Vercel Data Cache survives deploys). New wrapper: add bearer-`CACHE_INVALIDATION_WEBHOOK_SECRET` POST route (`src/app/api/revalidate/route.ts`, as in Cache Tags) calling `revalidateTag(cacheTag, { expire: 0 })` on Next 16+, `revalidateTag(cacheTag)` on Next ≤15 (check installed `next`), hit by a DatoCMS webhook (`cda_cache_tags` → `invalidate`, `Authorization: Bearer` header) — Cache Tags handler minus DB lookup. Patching: keep existing cache policy. Published-only variant (no draft mode yet): drop `includeDrafts`; keep `force-cache` + `tags` only with the invalidation route.
 
 ### Core Environment Variables
 
@@ -583,8 +583,6 @@ export async function POST(request: NextRequest): Promise<Response> {
   }
 }
 ```
-
-`buildRequestOptions()` is the function of the [pages](#query-function-modification): page and updates always read the same content.
 
 Live updates for visitors: leave out the 403 check. With no session the channel has published content.
 

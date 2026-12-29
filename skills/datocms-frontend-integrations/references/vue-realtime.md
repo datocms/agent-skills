@@ -4,7 +4,7 @@ Vue 3 composable for live content updates via DatoCMS's [Real-time Updates API](
 
 See `realtime-concepts.md` for shared initialization options, connection status values, error object shape, and the `fetcher` gotcha.
 
-`channelCreationUrl` is a [route of the site](realtime-concepts.md#the-subscription-route) that creates the channel, for editors in draft mode (for visitors only when the user wants it): no token in the browser. Nuxt wiring: [nuxt.md › Real-Time Updates](nuxt.md#real-time-updates-optional).
+`channelCreationUrl` is a [route of the site](realtime-concepts.md#the-subscription-route) that creates the channel, for editors in draft mode (for visitors only when the user wants it). Nuxt wiring: [nuxt.md › Real-Time Updates](nuxt.md#real-time-updates-optional).
 
 In Nuxt, use the [server/client query pattern](./nuxt.md#query-composable-with-real-time-subscription): render server-fetched data during SSR and start the subscription only in the browser. The subscription transport accesses `window`. Pass plain values for `variables`: Vue refs are not unwrapped. Remount a keyed consumer when its query variables change.
 

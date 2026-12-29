@@ -303,7 +303,7 @@ type ExecuteQueryOptions<Variables> = {
 };
 ```
 
-Published-only variant (no draft mode yet): drop `includeDrafts`. [The token](draft-mode-concepts.md#the-site-token) is the same in both modes and stays on the server.
+Published-only variant (no draft mode yet): drop `includeDrafts`.
 
 ### Usage in Astro pages
 
@@ -709,8 +709,6 @@ export const POST: APIRoute = async ({ cookies, request }) => {
   }
 };
 ```
-
-`buildRequestOptions()` is the function of the [pages](#query-function-modification), so a page and its updates always read the same content.
 
 Live updates for visitors: leave out the 403 check. With no session the channel has published content.
 

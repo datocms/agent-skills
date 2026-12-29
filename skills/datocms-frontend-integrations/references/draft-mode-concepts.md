@@ -18,7 +18,7 @@ Reference for implementing draft mode across frameworks.
 
 Draft mode lets editors preview unpublished content.
 
-Flow: enable endpoint receives secret token → sets draft cookie → redirects → query function detects draft mode → sets `includeDrafts: true`. The API token is the same in both modes.
+Flow: enable endpoint receives secret token → sets draft cookie → redirects → query function detects draft mode → sets `includeDrafts: true`.
 
 ## The Site Token
 
@@ -123,7 +123,7 @@ These frameworks use a custom cookie with a JWT token. The cookie attributes are
 Modify `executeQuery` wrapper (or create one):
 
 1. Accept `includeDrafts` option
-2. Send the same [site token](#the-site-token) in both cases (a repo with two tokens keeps its switch)
+2. Send the [site token](#the-site-token)
 3. Default to `excludeInvalid: true` (stable schema; while validations are changing it can error for minutes: use `filter: { _isValid: { eq: true } }` then, see `datocms-cda`)
 
 ```ts

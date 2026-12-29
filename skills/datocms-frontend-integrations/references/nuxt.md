@@ -731,8 +731,6 @@ export default eventHandler(async (event) => {
 });
 ```
 
-[`buildRequestOptions()`](#request-options) is the function of the [content route](#content-route): page and updates always read the same content.
-
 Live updates for visitors: leave out the 403 check. With no session the channel has published content.
 
 ### Query Composable with Real-Time Subscription
@@ -830,7 +828,7 @@ For webhook payload/CDN header table: [CDA cache tags](../../datocms-cda/referen
 
 ### Server query wrapper
 
-Keep requests in a server utility, preserving the existing draft cookie helper. Return the cache header alongside the result; do not put the token in public configuration.
+Keep requests in a server utility, preserving the existing draft cookie helper. Return the cache header alongside the result.
 
 The example assumes preview mode exists. For a published-only project, omit the draft helper and set `includeDrafts: false`. Preserve authenticated preview handling when already configured; do not add preview mode just to enable caching.
 

@@ -284,7 +284,7 @@ export function buildRequestOptions(includeDrafts = false) {
 
 /**
  * Executes a GraphQL query against the DatoCMS CDA. Draft mode selects
- * draft or published content; the API token is the same.
+ * draft or published content.
  *
  * Use in `+page.server.ts` load functions.
  */
@@ -302,7 +302,7 @@ export async function performQuery<Result, Variables>(
 }
 ```
 
-Published-only variant (no draft mode yet): drop `event` and the `#lib/draftMode.server.js` import (it doesn't exist before draft mode), no `includeDrafts`, also in `buildRequestOptions()`. [The token](draft-mode-concepts.md#the-site-token) is the same in both modes and stays on the server.
+Published-only variant (no draft mode yet): drop `event` and the `#lib/draftMode.server.js` import (it doesn't exist before draft mode), no `includeDrafts`, also in `buildRequestOptions()`.
 
 ### Usage in `+page.server.ts`
 
@@ -672,8 +672,6 @@ export const POST: RequestHandler = async (event) => {
   }
 };
 ```
-
-`buildRequestOptions()` is the function of the [pages](#query-function): page and updates always read the same content.
 
 Live updates for visitors: leave out the 403 check. With no session the channel has published content.
 

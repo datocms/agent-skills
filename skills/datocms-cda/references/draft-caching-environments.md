@@ -10,7 +10,7 @@
 
 ## Draft / Preview Mode
 
-Set `includeDrafts: true` to include draft (unpublished) content in responses. The option decides, not the token: the same read-only token returns published content without it. The token needs "Access the Content Delivery API in Preview Mode" enabled:
+Set `includeDrafts: true` to include draft (unpublished) content in responses. The token needs "Access the Content Delivery API in Preview Mode" enabled:
 
 ```ts
 const data = await executeQuery(query, {

@@ -21,7 +21,7 @@ Before a search UI can work, the Dato project needs:
 
 1. A **Search Index**
 2. A dedicated **role** with `can_perform_site_search` enabled
-3. An **API token** associated with that role, the only DatoCMS token that belongs in the browser
+3. An **API token** associated with that role
 
 Use a dedicated public-facing search token for client-side search requests. Site Search uses a CMA endpoint, so the **token** needs `can_access_cma: true`; disabling that transport gate returns 401 even when its role grants search. Keep `can_access_cda` and `can_access_cda_preview` false. Keep write, upload, configuration-management and trigger permissions disabled; never expose an administrator or write-capable token in the browser, nor the site's read-only token: it reads every record, drafts included.
 
