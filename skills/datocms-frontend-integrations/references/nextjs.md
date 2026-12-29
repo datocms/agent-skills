@@ -234,9 +234,7 @@ export async function executeQuery<Result, Variables>(
     variables: options?.variables,
     excludeInvalid: true,
     includeDrafts: options?.includeDrafts,
-    token: options?.includeDrafts
-      ? process.env.DATOCMS_DRAFT_CONTENT_CDA_TOKEN!
-      : process.env.DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN!,
+    token: process.env.DATOCMS_READONLY_API_TOKEN!,
     requestInitOptions: {
       cache: 'force-cache',
       next: {
@@ -254,13 +252,12 @@ type ExecuteQueryOptions<Variables> = {
 };
 ```
 
-`force-cache` holds published responses until `cacheTag` is revalidated; Core alone never does (Vercel Data Cache survives deploys). New wrapper: add bearer-`CACHE_INVALIDATION_WEBHOOK_SECRET` POST route (`src/app/api/revalidate/route.ts`, as in Cache Tags) calling `revalidateTag(cacheTag, { expire: 0 })` on Next 16+, `revalidateTag(cacheTag)` on Next ≤15 (check installed `next`), hit by a DatoCMS webhook (`cda_cache_tags` → `invalidate`, `Authorization: Bearer` header) — Cache Tags handler minus DB lookup. Patching: keep existing cache policy. `includeDrafts` picks draft/published token. Published-only variant (no draft mode yet): drop `includeDrafts` and the draft token, always `DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN`; keep `force-cache` + `tags` only with the invalidation route.
+`force-cache` holds published responses until `cacheTag` is revalidated; Core alone never does (Vercel Data Cache survives deploys). New wrapper: add bearer-`CACHE_INVALIDATION_WEBHOOK_SECRET` POST route (`src/app/api/revalidate/route.ts`, as in Cache Tags) calling `revalidateTag(cacheTag, { expire: 0 })` on Next 16+, `revalidateTag(cacheTag)` on Next ≤15 (check installed `next`), hit by a DatoCMS webhook (`cda_cache_tags` → `invalidate`, `Authorization: Bearer` header) — Cache Tags handler minus DB lookup. Patching: keep existing cache policy. Only `includeDrafts` picks draft/published content; [the token](draft-mode-concepts.md#the-site-token) is the same and stays on the server. Published-only variant (no draft mode yet): drop `includeDrafts`; keep `force-cache` + `tags` only with the invalidation route.
 
 ### Core Environment Variables
 
 ```
-DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN=   # Published content CDA token
-DATOCMS_DRAFT_CONTENT_CDA_TOKEN=       # Draft content CDA token (with "Include drafts")
+DATOCMS_READONLY_API_TOKEN=            # Read-only API token: published and draft content, server only
 SECRET_API_TOKEN=                       # Shared secret for endpoint auth
 ```
 
@@ -402,9 +399,7 @@ export async function executeQuery<Result, Variables>(
     variables: options?.variables,
     excludeInvalid: true,
     includeDrafts: options?.includeDrafts,
-    token: options?.includeDrafts
-      ? process.env.DATOCMS_DRAFT_CONTENT_CDA_TOKEN!
-      : process.env.DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN!,
+    token: process.env.DATOCMS_READONLY_API_TOKEN!,
     /*
      * Content Link: embeds stega-encoded metadata in text fields,
      * which the @datocms/content-link package uses to create
@@ -519,9 +514,61 @@ Required: `react-datocms` (`<ContentLink />`), `@datocms/content-link`
 
 ## Real-Time Updates (Optional)
 
-Create two helper components for real-time updates in draft mode.
+A [subscription route](realtime-concepts.md#the-subscription-route) and two helper components.
 
-Keep the draft token inside the server's enabled-draft branch. Passing it to a client component with a disabled subscription still serializes it into the public HTML/RSC payload; published renders must receive neither draft credentials nor draft subscription options.
+### Subscription Route
+
+**File:** `src/app/api/realtime-subscriptions/route.ts`
+
+```ts
+import { createChannel, RequestRefusedError, TooManyRequestsError } from 'datocms-listen';
+import { draftMode } from 'next/headers';
+import { type NextRequest, NextResponse } from 'next/server';
+import { handleUnexpectedError, invalidRequestResponse } from '../utils';
+
+// A channel URL expires after 15 seconds. Do not cache the response.
+export const dynamic = 'force-dynamic';
+
+/**
+ * Registers a query and returns the URL of its channel.
+ *
+ * The browser sends only the query and its variables. The draft mode session
+ * decides if the channel contains drafts.
+ */
+export async function POST(request: NextRequest): Promise<Response> {
+  const body = await request.json().catch(() => null);
+
+  if (typeof body?.query !== 'string') {
+    return invalidRequestResponse('Missing query', 400);
+  }
+
+  const { isEnabled: isDraftModeEnabled } = await draftMode();
+
+  try {
+    const { url } = await createChannel(body.query, {
+      token: process.env.DATOCMS_READONLY_API_TOKEN!,
+      variables: body.variables,
+      includeDrafts: isDraftModeEnabled,
+      excludeInvalid: true,
+    });
+
+    return NextResponse.json({ url });
+  } catch (error) {
+    if (error instanceof RequestRefusedError || error instanceof TooManyRequestsError) {
+      // The browser tries again after a 429, and stops after another 4xx status.
+      const retryAfter = error.response.headers.get('Retry-After');
+      return new Response(null, {
+        status: error.response.status,
+        headers: retryAfter ? { 'Retry-After': retryAfter } : {},
+      });
+    }
+
+    return handleUnexpectedError(error);
+  }
+}
+```
+
+**Combining with Content Link** — Add to `createChannel()` the `contentLink` and `baseEditingUrl` options of the query function.
 
 ### `generatePageComponent`
 
@@ -537,7 +584,8 @@ import type { RealtimeComponentType } from './generateRealtimeComponent';
 /**
  * Generates a Next.js page component that:
  * - When Draft Mode is ON: fetches draft content and renders realtimeComponent
- * - When Draft Mode is OFF: fetches published content and renders contentComponent
+ * - When Draft Mode is OFF: fetches published content and renders contentComponent,
+ *   or realtimeComponent if `liveForVisitors` is true
  */
 export function generatePageComponent<PageProps, Result, Variables>(
   options: GeneratePageComponentOptions<PageProps, Result, Variables>,
@@ -562,16 +610,13 @@ export function generatePageComponent<PageProps, Result, Variables>(
 
     const { realtimeComponent: RealTimeComponent, contentComponent: ContentComponent } = options;
 
-    return isDraftModeEnabled ? (
+    return isDraftModeEnabled || options.liveForVisitors ? (
       <RealTimeComponent
-        token={process.env.DATOCMS_DRAFT_CONTENT_CDA_TOKEN!}
-        environment={process.env.DATOCMS_ENVIRONMENT}
+        channelCreationUrl="/api/realtime-subscriptions"
         query={options.query}
         variables={variables}
         initialData={data}
         pageProps={pageProps}
-        includeDrafts={isDraftModeEnabled}
-        excludeInvalid={true}
       />
     ) : (
       <ContentComponent {...pageProps} data={data} />
@@ -590,14 +635,9 @@ export type GeneratePageComponentOptions<PageProps, Result, Variables> = {
   buildQueryVariables?: (pageProps: PageProps) => Promise<Variables> | Variables;
   contentComponent: ContentComponentType<PageProps, Result>;
   realtimeComponent: RealtimeComponentType<PageProps, Result, Variables>;
+  /** Also gives live updates to visitors. Each open page holds one connection. */
+  liveForVisitors?: boolean;
 };
-```
-
-**Note:** If user also selected Content Link, add these props to `RealTimeComponent` render:
-
-```tsx
-contentLink={isDraftModeEnabled ? 'v1' : undefined}
-baseEditingUrl={isDraftModeEnabled ? process.env.DATOCMS_BASE_EDITING_URL : undefined}
 ```
 
 ### `generateRealtimeComponent`
@@ -624,7 +664,8 @@ export function generateRealtimeComponent<PageProps, Result, Variables>({
   }) => {
     const { data, error } = useQuerySubscription(subscriptionOptions);
 
-    if (error) {
+    // A refused request stops only the updates: keep the content on the page.
+    if (error && !error.code.startsWith('SUBSCRIPTION_')) {
       return (
         <div>
           <pre>{error.code}</pre>: {error.message}
@@ -695,6 +736,7 @@ A production build does not exercise server-side CDA requests. Start the built a
 ### Real-Time Dependencies
 
 - `react-datocms` — For `useQuerySubscription` hook
+- `datocms-listen` — For `createChannel()`
 
 ## Cache Tags (Optional)
 
@@ -733,7 +775,7 @@ src/app/api/
 
 Replaces Core `executeQuery`. Backward-compatible: no `queryId` → falls back to simple single-tag approach.
 
-The example assumes preview mode exists. For a published-only project, omit `draftMode()` and the draft token, use the published token, and set `includeDrafts: false`. Preserve authenticated preview handling when already configured; do not add preview mode just to enable caching.
+The example assumes preview mode exists. For a published-only project, omit `draftMode()` and set `includeDrafts: false`. Preserve authenticated preview handling when already configured; do not add preview mode just to enable caching.
 
 ```ts
 import { rawExecuteQuery } from '@datocms/cda-client';
@@ -761,9 +803,7 @@ async function executeQueryFn<Result, Variables>(
     variables: options?.variables,
     excludeInvalid: true,
     includeDrafts,
-    token: includeDrafts
-      ? process.env.DATOCMS_DRAFT_CONTENT_CDA_TOKEN!
-      : process.env.DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN!,
+    token: process.env.DATOCMS_READONLY_API_TOKEN!,
     returnCacheTags: !!queryId && !includeDrafts,
     requestInitOptions: includeDrafts
       ? { cache: 'no-store' }

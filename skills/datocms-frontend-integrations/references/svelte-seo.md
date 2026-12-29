@@ -4,12 +4,6 @@ See `seo-concepts.md` for the shared GraphQL query shape and tag concatenation p
 
 Svelte component for rendering SEO meta tags, social share tags, and favicons from DatoCMS's `_seoMetaTags` and `faviconMetaTags` GraphQL queries. Unlike React's `renderMetaTags()` or Vue's `toHead()`, Svelte uses a `<Head />` component that directly injects `<title>`, `<meta>`, and `<link>` tags into the document's `<head>`.
 
-## Contents
-
-- GraphQL Queries
-- `<Head />`
-- Utility Summary
-
 ## GraphQL Queries
 
 See `seo-concepts.md` for the query shape and tag concatenation pattern. Examples below assume tags are fetched as `data.page.seo` and `data.site.favicon`.
@@ -50,54 +44,20 @@ In a SvelteKit page, use the `<Head />` component with data from your `load` fun
 
 `<Head />` serializes `data` once, at component init, and does not react to later changes. SvelteKit reuses the page component when navigating between URLs of the same route, so wrap `<Head />` in `{#key ...}` (as above) or the previous page's tags stay.
 
-### Full Example with Manual Fetch
+### Fetching the Tags
 
-```svelte
-<script>
-  import { onMount } from 'svelte';
-  import { Head } from '@datocms/svelte';
+Fetch in a server `load` function, never in the browser: a request from `onMount` exposes the API token, and crawlers miss the tags.
 
-  const query = `
-    query {
-      page: homepage {
-        title
-        seo: _seoMetaTags {
-          attributes
-          content
-          tag
-        }
-      }
-      site: _site {
-        favicon: faviconMetaTags {
-          attributes
-          content
-          tag
-        }
-      }
-    }
-  `;
+```ts
+// src/routes/+page.server.ts
+import { performQuery } from '$lib/datocms/queries';
+import type { PageServerLoad } from './$types';
+import { query } from './query';
 
-  let metaTags = null;
-
-  onMount(async () => {
-    const response = await fetch('https://graphql.datocms.com/', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: 'Bearer AN_API_TOKEN',
-      },
-      body: JSON.stringify({ query }),
-    });
-
-    const json = await response.json();
-    metaTags = [...json.data.page.seo, ...json.data.site.favicon];
-  });
-</script>
-
-{#if metaTags}
-  <Head data={metaTags} />
-{/if}
+export const load: PageServerLoad = (event) => performQuery(event, query);
 ```
+
+`performQuery`: [sveltekit.md › Query Function](sveltekit.md#core).
 
 ## Utility Summary
 

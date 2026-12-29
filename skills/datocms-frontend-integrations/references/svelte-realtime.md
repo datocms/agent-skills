@@ -4,7 +4,7 @@ Svelte store for live content updates via DatoCMS's [Real-time Updates API](http
 
 See `realtime-concepts.md` for shared initialization options, connection status values, error object shape, and the `fetcher` gotcha.
 
-`token` reaches the browser: pass the draft CDA token (e.g. `DATOCMS_DRAFT_CONTENT_CDA_TOKEN`) in from the server only while draft mode is on; never inline one. SvelteKit wiring: [sveltekit.md › Real-Time Updates](sveltekit.md#real-time-updates-optional).
+`channelCreationUrl` is a [route of the site](realtime-concepts.md#the-subscription-route) that creates the channel, for editors and visitors: no token in the browser. SvelteKit wiring: [sveltekit.md › Real-Time Updates](sveltekit.md#real-time-updates-optional).
 
 ## Contents
 
@@ -13,7 +13,6 @@ See `realtime-concepts.md` for shared initialization options, connection status 
 - Initialization Options
 - Connection Status
 - Error Object
-- Integration with Draft Mode
 - Full Example with SEO and Images
 
 ## Basic Usage
@@ -21,8 +20,6 @@ See `realtime-concepts.md` for shared initialization options, connection status 
 ```svelte
 <script>
   import { querySubscription } from '@datocms/svelte';
-
-  export let token;
 
   const subscription = querySubscription({
     query: `
@@ -33,7 +30,7 @@ See `realtime-concepts.md` for shared initialization options, connection status 
         }
       }
     `,
-    token,
+    channelCreationUrl: '/api/realtime-subscriptions',
   });
 
   $: ({ data, error, status } = $subscription);
@@ -91,38 +88,12 @@ See `realtime-concepts.md` for connection status values.
 
 See `realtime-concepts.md` for the error object shape.
 
-## Integration with Draft Mode
-
-When used in a draft mode context, pass the relevant options:
-
-```svelte
-<script>
-  import { querySubscription } from '@datocms/svelte';
-
-  const subscription = querySubscription({
-    query: QUERY,
-    token: draftModeToken,
-    includeDrafts: true,
-    excludeInvalid: true,
-    // For Content Link (visual editing):
-    contentLink: 'v1',
-    baseEditingUrl: 'https://your-project.admin.datocms.com',
-    // Server-fetched data as initial render:
-    initialData: serverData,
-  });
-
-  $: ({ data, error, status } = $subscription);
-</script>
-```
-
 ## Full Example with SEO and Images
 
 ```svelte
 <script>
   import { querySubscription } from '@datocms/svelte';
   import { Image, Head, StructuredText } from '@datocms/svelte';
-
-  export let token;
 
   const query = `
     query AppQuery($first: IntType) {
@@ -161,7 +132,7 @@ When used in a draft mode context, pass the relevant options:
   const subscription = querySubscription({
     query,
     variables: { first: 4 },
-    token,
+    channelCreationUrl: '/api/realtime-subscriptions',
   });
 
   $: ({ data, error, status } = $subscription);

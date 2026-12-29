@@ -15,7 +15,7 @@ const plain = value => JSON.parse(JSON.stringify(value));
 function run(code, imports = {}, globals = {}) {
     const exports = {};
     const js = ts.transpileModule(code, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
-    vm.runInNewContext(js, { exports, require: name => { assert(name in imports, `Unexpected import ${name}`); return imports[name]; }, Response, Request, Headers, URL, setTimeout, process: { env: { CACHE_INVALIDATION_WEBHOOK_SECRET: 'secret', DATOCMS_DRAFT_CONTENT_CDA_TOKEN: 'draft', DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN: 'published' } }, ...globals });
+    vm.runInNewContext(js, { exports, require: name => { assert(name in imports, `Unexpected import ${name}`); return imports[name]; }, Response, Request, Headers, URL, setTimeout, process: { env: { CACHE_INVALIDATION_WEBHOOK_SECRET: 'secret', DATOCMS_READONLY_API_TOKEN: 'readonly' } }, ...globals });
     return exports;
 }
 const common = selectBlock(blocks(read('skills/datocms-frontend-integrations/references/cache-tag-adapters.md')), s => s.includes('export function createPageCacheTags') && s.includes('export async function purgeInBatches'), 'cache-tag helpers');
@@ -137,11 +137,14 @@ const request = (tags, auth = 'secret') => new Request('https://fixture.invalid/
     const wrapper = selectBlock(fixtures.nextjs, s => s.includes('async function executeQueryFn'), 'Next.js query wrapper');
     const queryApi = run(wrapper, { '@datocms/cda-client': { rawExecuteQuery: async (q, o) => { options.push(o); return [{ ok: true }, response(200, { 'x-cache-tags': 'a b' })]; } }, 'next/headers': { draftMode: async () => ({ isEnabled: draft }) }, react: { cache: fn => fn }, './cache-tags-db': { cacheTagsDb: { storeTags: async (id, tags) => mapped.push([id, plain(tags)]) } } });
     await queryApi.executeQuery('query', { queryId: 'published' });
+    assert.equal(options[0].token, 'readonly');
+    assert.equal(options[0].includeDrafts, false);
     assert.equal(options[0].requestInitOptions.cache, 'force-cache');
     assert.deepEqual(mapped, [['published', ['a', 'b']]]);
     draft = true;
     await queryApi.executeQuery('query', { queryId: 'published' });
-    assert.equal(options[1].token, 'draft');
+    assert.equal(options[1].token, 'readonly');
+    assert.equal(options[1].includeDrafts, true);
     assert.equal(options[1].requestInitOptions.cache, 'no-store');
     assert.equal(options[1].returnCacheTags, false);
     assert.equal(mapped.length, 1);

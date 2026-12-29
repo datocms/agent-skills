@@ -6,15 +6,6 @@ Astro component for live content reloads via DatoCMS's [Real-time Updates API](h
 
 See `realtime-concepts.md` for shared initialization options and the `fetcher` gotcha.
 
-## Contents
-
-- Setup
-- Basic Usage
-- Integration with Draft Mode
-- Conditional Rendering
-- Initialization Options
-- Key Differences from React, Vue, and Svelte
-
 ## Setup
 
 ```js
@@ -29,96 +20,42 @@ The pattern for `<QueryListener />` is fundamentally different from React's `use
 
 1. **Fetch data server-side** in the Astro frontmatter (as usual)
 2. **Render the page** with the server-fetched data (as usual)
-3. **Add `<QueryListener />`** at the bottom — it subscribes client-side and triggers a page reload when content changes
+3. **Add `<QueryListener />`** at the bottom, in draft mode — it subscribes client-side and triggers a page reload when content changes
 
 ```astro
 ---
 import { QueryListener } from '@datocms/astro/QueryListener';
 import { executeQuery } from '@datocms/cda-client';
+import { DATOCMS_READONLY_API_TOKEN } from 'astro:env/server';
+import { isDraftModeEnabled } from '~/lib/draftMode';
+
+const draftMode = isDraftModeEnabled(Astro.cookies);
 
 const query = `
   query {
     homepage {
       title
-    }
-  }
-`;
-
-// Result: this query's shape; a string query returns `unknown` without it.
-const data = await executeQuery<Result>(query, { token: '<YOUR-API-TOKEN>' });
----
-
-<h1>{data.homepage.title}</h1>
-
-<QueryListener query={query} token="<YOUR-API-TOKEN>" />
-```
-
-When content changes in DatoCMS, `<QueryListener />` detects the change and reloads the page, causing Astro to re-fetch the data server-side with the updated content.
-
-## Integration with Draft Mode
-
-When used in a draft mode context, pass the relevant options to match your `executeQuery` call:
-
-```astro
----
-import { QueryListener } from '@datocms/astro/QueryListener';
-import { executeQuery } from '@datocms/cda-client';
-
-const query = `
-  query {
-    homepage {
-      title
-      content { value }
     }
   }
 `;
 
 // Result: this query's shape; a string query returns `unknown` without it.
 const data = await executeQuery<Result>(query, {
-  token: draftModeToken,
-  includeDrafts: true,
-  excludeInvalid: true,
-  contentLink: 'v1',
-  baseEditingUrl: 'https://your-project.admin.datocms.com',
+  token: DATOCMS_READONLY_API_TOKEN,
+  includeDrafts: draftMode,
 });
 ---
 
 <h1>{data.homepage.title}</h1>
 
-<QueryListener
-  query={query}
-  token={draftModeToken}
-  includeDrafts={true}
-  excludeInvalid={true}
-  contentLink="v1"
-  baseEditingUrl="https://your-project.admin.datocms.com"
-/>
+{draftMode && <QueryListener query={query} channelCreationUrl="/api/realtime-subscriptions" />}
 ```
 
-**Important:** The `<QueryListener />` options should match the options you pass to `executeQuery` so the subscription monitors the same query configuration.
+When content changes in DatoCMS, `<QueryListener />` detects the change and reloads the page, causing Astro to re-fetch the data server-side with the updated content. `channelCreationUrl` is a [route of the site](astro.md#subscription-route) that creates the channel: no token in the browser.
 
 ## Conditional Rendering
 
-Only render `<QueryListener />` when in draft mode to avoid unnecessary subscriptions in production:
-
-```astro
----
-import { QueryListener } from '@datocms/astro/QueryListener';
-
-const isDraftMode = /* your draft mode check */;
----
-
-<h1>{data.homepage.title}</h1>
-
-{isDraftMode && (
-  <QueryListener
-    query={query}
-    token={draftModeToken}
-    includeDrafts={true}
-    excludeInvalid={true}
-  />
-)}
-```
+Render `<QueryListener />` in draft mode. For visitors only when the user wants live published pages: every open page holds one connection.
 
 ## Initialization Options
 

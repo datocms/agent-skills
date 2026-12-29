@@ -9,6 +9,7 @@ Reference for real-time content updates in DatoCMS — live content streaming wi
 - When to Use
 - Client Libraries
 - Pattern: Fetch Initial + Subscribe
+- The Subscription Route
 - Initialization Options
 - Connection Status
 - Error Object
@@ -22,7 +23,7 @@ DatoCMS Real-time Updates API pushes content changes via Server-Sent Events (SSE
 
 ## How It Works
 
-1. **Client POSTs GraphQL query** to `https://graphql-listen.datocms.com`
+1. **Client POSTs GraphQL query** to a route of the site, which registers it on `https://graphql-listen.datocms.com` with the API token
 2. **Server returns ephemeral channel URL** (expires 15 seconds)
 3. **Client connects via EventSource** (SSE) to channel URL
 4. **Server pushes events:**
@@ -33,10 +34,8 @@ DatoCMS client libraries abstract SSE connection, reconnection, and event parsin
 
 ## When to Use
 
-- **Draft mode previews** — Editors see changes as they type, no refresh
-- **Visitor-facing live content** — Show live updates to visitors (e.g., live events, breaking news)
-
-Most commonly: draft mode only, where subscription is enabled alongside draft token.
+- **Draft mode previews** — Editors see changes as they type, no refresh. The common case
+- **Visitor-facing live content** — Only when the user wants it (e.g., live events, breaking news), page by page: every open page holds one connection
 
 ## Client Libraries
 
@@ -52,23 +51,63 @@ Framework-specific libraries wrap SSE subscription:
 
 ## Pattern: Fetch Initial + Subscribe
 
-Standard pattern:
-
-1. **Server-side:** Execute GraphQL query for initial data
-2. **Client-side:** Pass initial data + query + token to subscription library
-3. **Subscription takes over:** Uses initial data immediately, then listens for live updates
-
-Ensures fast initial page loads (server-rendered) with seamless live updates after hydration.
-
-Pass the same `environment` to the initial query and the subscription when targeting a sandbox. A subscription does not inherit the server query wrapper's options; omitting its environment reads the primary environment instead.
+Same pattern for editors and visitors:
 
 ```
-Server: executeQuery(query, { token, environment, includeDrafts: true })
+Server: executeQuery(query, { token, includeDrafts })            includeDrafts: from the draft mode session
          ↓ initialData
-Client: useQuerySubscription({ query, token, environment, initialData, includeDrafts: true })
-         ↓ live data
-Render: display data (auto-updates on changes)
+Client: useQuerySubscription({ query, variables, initialData, channelCreationUrl })
+         ↓ query + variables
+Route:  createChannel(query, { token, variables, includeDrafts })   same session, same options
+         ↓ channel URL
+Client: display data (auto-updates on changes)
 ```
+
+## The Subscription Route
+
+A route of the site creates the channel with `createChannel()` from `datocms-listen`, so [the token stays on the server](draft-mode-concepts.md#the-site-token). The browser subscribes with `channelCreationUrl` set to the route.
+
+```ts
+import { createChannel, RequestRefusedError, TooManyRequestsError } from 'datocms-listen';
+
+/**
+ * Registers a query and returns the URL of its channel.
+ *
+ * The browser sends only the query and its variables. The draft mode session
+ * decides if the channel contains drafts.
+ */
+export async function POST(request: Request): Promise<Response> {
+  const body = await request.json().catch(() => null);
+  if (typeof body?.query !== 'string') {
+    return new Response('Missing query', { status: 400 });
+  }
+  try {
+    const { url } = await createChannel(body.query, {
+      token: READONLY_API_TOKEN,
+      variables: body.variables,
+      includeDrafts: isDraftModeEnabled(request),
+      excludeInvalid: true,
+    });
+    return Response.json({ url }, { headers: { 'Cache-Control': 'no-store' } });
+  } catch (error) {
+    if (error instanceof RequestRefusedError || error instanceof TooManyRequestsError) {
+      // The browser tries again after a 429, and stops after another 4xx status.
+      const retryAfter = error.response.headers.get('Retry-After');
+      return new Response(null, {
+        status: error.response.status,
+        headers: retryAfter ? { 'Retry-After': retryAfter } : {},
+      });
+    }
+    throw error;
+  }
+}
+```
+
+- Per framework: [Next.js](nextjs.md#subscription-route), [Nuxt](nuxt.md#subscription-route), [SvelteKit 2](sveltekit.md#subscription-route) and [3](sveltekit-3.md#subscription-route), [Astro](astro.md#subscription-route).
+- The route applies the same access checks as the pages: the draft mode session (`isDraftModeEnabled` is their helper; no session → published content), and a login if the pages need one.
+- Give `createChannel()` the same options as the site's query wrapper (`environment`, `contentLink`, `baseEditingUrl`): a missing `environment` reads the primary one.
+- Never cache the response: the URL lives 15 seconds, and the browser asks for a new one at every connection.
+- `datocms-listen` without `createChannel`, or an SDK without `channelCreationUrl` in its types → update the package: `datocms-listen` 1.1.0, `react-datocms` 8.2.0, `vue-datocms` 8.2.0, `@datocms/svelte` 4.3.0, `@datocms/astro` 0.8.0, or later. Never give the token to the browser instead.
 
 ## Initialization Options
 
@@ -78,19 +117,14 @@ All framework implementations accept same core options:
 | - | - | - | - | - |
 | `enabled` | boolean | No | `true` | Whether subscription is active |
 | `query` | string \| `TypedDocumentNode` | Yes | — | GraphQL query to subscribe to |
-| `token` | string | Yes | — | DatoCMS API token |
+| `channelCreationUrl` | string | Yes | — | URL of the [subscription route](#the-subscription-route) |
 | `variables` | Object | No | — | GraphQL variables for query |
-| `includeDrafts` | boolean | No | — | If true, returns draft records |
-| `excludeInvalid` | boolean | No | — | If true, filters invalid records |
-| `environment` | string | No | primary | DatoCMS environment name |
-| `contentLink` | `'v1'` \| undefined | No | — | Enables Content Link metadata embedding |
-| `baseEditingUrl` | string | No | — | Base URL of DatoCMS project (for Content Link) |
-| `returnCacheTags` | boolean | No | — | If true, receives Cache Tags with query |
 | `initialData` | Object | No | — | Initial data for first render (e.g., server-fetched) |
 | `reconnectionPeriod` | number | No | `1000` | Milliseconds to wait before reconnecting on network error |
 | `fetcher` | fetch-like function | No | `window.fetch` | Custom fetch function for registration query |
 | `eventSourceClass` | EventSource-like class | No | `window.EventSource` | Custom EventSource class for SSE connection |
-| `baseUrl` | string | No | `https://graphql-listen.datocms.com` | Base URL for subscription endpoint |
+
+The route sets the other options (`includeDrafts`, `excludeInvalid`, `environment`, `contentLink`, `baseEditingUrl`): the types refuse them next to `channelCreationUrl`.
 
 ## Connection Status
 
@@ -98,13 +132,13 @@ All framework implementations accept same core options:
 | - | - |
 | `connecting` | Subscription channel trying to connect |
 | `connected` | Channel open, receiving live updates |
-| `closed` | Channel permanently closed due to fatal error (e.g., invalid query) |
+| `closed` | Channel closed: fatal error (e.g., invalid query), [refused request](#error-handling), `enabled: false`, or the wait before a reconnection |
 
 ## Error Object
 
 | Property | Type | Description |
 | - | - | - |
-| `code` | string | Error code (e.g., `INVALID_QUERY`) |
+| `code` | string | Error code (e.g., `INVALID_QUERY`, `SUBSCRIPTION_NOT_STARTED`, `SUBSCRIPTION_STOPPED`: see [Error Handling](#error-handling)) |
 | `message` | string | Human-friendly error description |
 | `response` | Object | Raw response from endpoint (if available) |
 
@@ -121,13 +155,26 @@ All framework implementations accept same core options:
 
 - **Max 500 concurrent SSE connections** per DatoCMS project — each active subscription holds one (a page with several subscribed components uses several)
 - **Update events consume CDA API requests** — each update re-executes query
-- **Homogeneous connections** (same query + token) share load efficiently — DatoCMS deduplicates identical subscriptions
+- **Homogeneous connections** (same query, variables and options) share load efficiently — DatoCMS deduplicates identical subscriptions
 
 ## Error Handling
 
 Subscription libraries surface errors with `fatal` flag:
 
-- **`fatal: true`** — Connection cannot recover. Reconnection won't help. Display error to user.
+- **`fatal: true`** — Connection cannot recover. Reconnection won't help. In draft mode, show the error.
 - **`fatal: false`** — Transient error. Library automatically attempts to reconnect.
+
+When the route refuses a request (3xx/4xx, but not 429), the subscription stops:
+
+| Refused request | React, Vue, Svelte (`status: 'closed'`) |
+| - | - |
+| First one | `error.code: 'SUBSCRIPTION_NOT_STARTED'` |
+| Reconnection | `error.code: 'SUBSCRIPTION_STOPPED'` |
+
+- Keep the content on the page in both cases: only the updates stop, and `data` holds `initialData` or the last update.
+- 429, 5xx and network errors: no `error`, the library tries again.
+- A first response that is not JSON or has no `url` is final too (`SUBSCRIPTION_NOT_STARTED`).
+- Astro `<QueryListener />` writes the refused request to the browser console, one time.
+- `subscribeToQuery` from `datocms-listen`: a refused first request rejects the promise, a refused reconnection goes to `onError`. `unsubscribe()` stops the subscription at any moment, also after a reconnection (`datocms-listen` 1.1.0 or later).
 
 See [Error Object](#error-object) table for full error shape.

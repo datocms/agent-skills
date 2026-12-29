@@ -4,14 +4,14 @@ React hook for live content updates via DatoCMS's [Real-time Updates API](https:
 
 See `realtime-concepts.md` for shared initialization options, connection status values, error object shape, and the `fetcher` gotcha.
 
-`token` reaches the browser: pass the draft CDA token (e.g. `DATOCMS_DRAFT_CONTENT_CDA_TOKEN`) in from the server only while draft mode is on; never inline one. Next.js wiring: [nextjs.md › Real-Time Updates](nextjs.md#real-time-updates-optional).
+`channelCreationUrl` is a [route of the site](realtime-concepts.md#the-subscription-route) that creates the channel, for editors and visitors: no token in the browser. Next.js wiring: [nextjs.md › Real-Time Updates](nextjs.md#real-time-updates-optional).
 
 ## Basic Usage
 
 ```jsx
 import { useQuerySubscription } from 'react-datocms/use-query-subscription';
 
-function App({ token }) {
+function App() {
   const { status, error, data } = useQuerySubscription({
     query: `
       query {
@@ -21,7 +21,7 @@ function App({ token }) {
         }
       }
     `,
-    token,
+    channelCreationUrl: '/api/realtime-subscriptions',
   });
 
   const statusMessage = {
@@ -75,24 +75,6 @@ See `realtime-concepts.md` for connection status values.
 ## Error Object
 
 See `realtime-concepts.md` for the error object shape.
-
-## Integration with Draft Mode
-
-When used in a draft mode context, pass the relevant options:
-
-```jsx
-const { data } = useQuerySubscription({
-  query: QUERY,
-  token: draftModeToken,
-  includeDrafts: true,
-  excludeInvalid: true,
-  // For Content Link (visual editing):
-  contentLink: 'v1',
-  baseEditingUrl: 'https://your-project.admin.datocms.com',
-  // Server-fetched data as initial render:
-  initialData: serverData,
-});
-```
 
 ## Critical: The `fetcher` Gotcha
 

@@ -21,6 +21,8 @@ server/api/
 ├── draft-mode/
 │   ├── enable.ts
 │   └── disable.ts
+└── content/
+    └── index.ts            (content for the pages)
 server/utils/
 └── draftMode.ts            (server-only signing/verification)
 lib/api/
@@ -42,8 +44,8 @@ import { enableDraftMode } from '~~/server/utils/draftMode';
 import { ensureHttpMethods, isRelativeUrl } from '~/lib/api/utils';
 
 /*
- * This API route enables Draft Mode. If the token is correct, it writes the API
- * Token into a signed cookie that allows access to DatoCMS draft content.
+ * This API route enables Draft Mode. If the token is correct, it writes a signed
+ * cookie that gives access to DatoCMS draft content.
  */
 export default eventHandler(async (event) => {
   ensureHttpMethods(event, 'GET');
@@ -113,14 +115,11 @@ import jwt, { type JwtPayload } from 'jsonwebtoken';
 import type { CookieSerializeOptions } from 'cookie-es';
 
 /**
- * Generates a JSON Web Token containing the DatoCMS draft CDA token.
+ * Generates the JSON Web Token of the Draft Mode cookie.
  */
 function jwtToken() {
   const config = useRuntimeConfig();
-  return jwt.sign(
-    { datocmsDraftContentCdaToken: config.datocmsDraftContentCdaToken },
-    config.signedCookieJwtSecret,
-  );
+  return jwt.sign({ enabled: true }, config.signedCookieJwtSecret);
 }
 
 const DRAFT_MODE_SERIALIZE_OPTIONS: CookieSerializeOptions = {
@@ -158,7 +157,7 @@ export function isDraftModeEnabled(event: H3Event<EventHandlerRequest>) {
 
   try {
     const payload = jwt.verify(cookie, config.signedCookieJwtSecret) as JwtPayload;
-    return !!payload.datocmsDraftContentCdaToken;
+    return payload.enabled === true;
   } catch (e) {
     return false;
   }
@@ -177,7 +176,6 @@ export function draftModeHeaders(): HeadersInit {
 
 Key points:
 
-- JWT payload contains draft CDA token (`datocmsDraftContentCdaToken`) — decoded client-side for real-time
 - Keep this helper server-only. Vue components and universal query composables use `useDraftMode`; importing `jsonwebtoken` or this signing helper into them can break browser hydration, even when its call is guarded by `import.meta.server`.
 - Cookie opts: `partitioned: true`, `secure: true`, `sameSite: 'none'`
 
@@ -254,35 +252,77 @@ Key points:
 **File:** `composables/useDraftMode.ts`
 
 ```ts
-import { jwtDecode } from 'jwt-decode';
-
+/**
+ * Tells if the Draft Mode cookie is present. It does not verify the cookie: use
+ * it only for the interface. The server routes verify the session.
+ */
 export function useDraftMode() {
   const config = useRuntimeConfig();
-  const cookie = useCookie(config.public.draftModeCookieName);
 
-  if (!cookie.value) {
-    return false;
-  }
-
-  try {
-    return jwtDecode<{ datocmsDraftContentCdaToken: string }>(cookie.value);
-  } catch (e) {
-    return false;
-  }
+  return !!useCookie(config.public.draftModeCookieName).value;
 }
 ```
 
-Key points:
+Universal: `useCookie` reads the request cookie during SSR and the browser cookie after hydration.
 
-- Universal: `useCookie` reads the request cookie during SSR and the browser cookie after hydration. Both query paths take the draft CDA token from this decoded payload.
-- Returns `false` if the cookie is absent or cannot be decoded; decoding does not verify the signature. The CDA authenticates the supplied token. Server actions that require a verified session use the server-only JWT helper.
+### Content Route
+
+Nuxt runs page queries in the browser on client-side navigation, so pages read content through a server route, which keeps [the token](draft-mode-concepts.md#the-site-token) and applies the same access checks as the pages: the draft mode session, and a login if the pages need one.
+
+**File:** `server/api/content/index.ts`
+
+```ts
+import { buildRequestInit } from '@datocms/cda-client';
+import { isDraftModeEnabled } from '~~/server/utils/draftMode';
+import { ensureHttpMethods } from '~/lib/api/utils';
+
+type ContentRequestBody = {
+  query: string;
+  variables?: Record<string, unknown>;
+};
+
+/**
+ * Executes a query for the pages. The browser sends only the query and its
+ * variables. The draft mode session decides if the response contains drafts.
+ */
+export default eventHandler(async (event) => {
+  ensureHttpMethods(event, 'POST');
+
+  const { datocmsReadonlyApiToken } = useRuntimeConfig();
+
+  if (!datocmsReadonlyApiToken) {
+    throw new Error('Missing API token');
+  }
+
+  const body = await readBody<ContentRequestBody | undefined>(event);
+
+  if (typeof body?.query !== 'string') {
+    throw createError({ statusCode: 422, message: 'Missing GraphQL query' });
+  }
+
+  const response = await fetch(
+    'https://graphql.datocms.com/',
+    buildRequestInit(body.query, {
+      token: datocmsReadonlyApiToken,
+      includeDrafts: isDraftModeEnabled(event),
+      excludeInvalid: true,
+      variables: body.variables,
+    }),
+  );
+
+  setResponseStatus(event, response.status);
+  return response.json();
+});
+```
+
+Published-only variant (no draft mode yet): drop `isDraftModeEnabled` and `includeDrafts`.
 
 ### Query Composable
 
 **File:** `composables/useQuery.ts`
 
 ```ts
-import { buildRequestInit } from '@datocms/cda-client';
+import { print } from '@0no-co/graphql.web';
 import type { TadaDocumentNode } from 'gql.tada';
 import { hash } from 'ohash';
 
@@ -294,24 +334,9 @@ export async function useQuery<Result, Variables>(
   query: TadaDocumentNode<Result, Variables>,
   options?: Options<Variables>,
 ) {
-  const config = useRuntimeConfig();
-  const draftMode = useDraftMode();
-
-  const apiToken = draftMode
-    ? draftMode.datocmsDraftContentCdaToken
-    : config.public.datocmsPublishedContentCdaToken;
-
-  if (!apiToken) {
-    throw new Error('Missing API token');
-  }
-
-  const data = await useFetch('https://graphql.datocms.com/', {
-    ...buildRequestInit(query, {
-      token: apiToken,
-      includeDrafts: Boolean(draftMode),
-      excludeInvalid: true,
-      variables: options?.variables,
-    }),
+  const data = await useFetch('/api/content', {
+    method: 'POST',
+    body: { query: print(query), variables: options?.variables },
     key: hash([query, options]),
     transform: (response: { data: Result; errors?: any[] }) => {
       if (response.errors)
@@ -328,10 +353,9 @@ export async function useQuery<Result, Variables>(
 
 Key points:
 
-- `buildRequestInit` from `@datocms/cda-client` with Nuxt's `useFetch`
-- Token: draft from JWT cookie, published from public config
+- During SSR `useFetch` calls the [route](#content-route) without an HTTP request, and forwards the draft mode cookie
+- `print` (`@0no-co/graphql.web`) turns a document into a string; plain string queries don't need it
 - Returns data directly (no real-time in core)
-- Published-only variant (no draft mode yet): drop `useDraftMode`, always `config.public.datocmsPublishedContentCdaToken` (declared in [Nuxt Config Additions](#nuxt-config-additions)), no `includeDrafts`
 
 ### Nuxt Config Additions
 
@@ -340,16 +364,14 @@ Add to `nuxt.config.ts`:
 ```ts
 export default defineNuxtConfig({
   runtimeConfig: {
-    // set by NUXT_DATOCMS_DRAFT_CONTENT_CDA_TOKEN env variable
-    datocmsDraftContentCdaToken: '',
+    // set by NUXT_DATOCMS_READONLY_API_TOKEN env variable
+    datocmsReadonlyApiToken: '',
     // set by NUXT_SECRET_API_TOKEN env variable
     secretApiToken: '',
     // set by NUXT_SIGNED_COOKIE_JWT_SECRET env variable
     signedCookieJwtSecret: '',
 
     public: {
-      // set by NUXT_PUBLIC_DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN env variable
-      datocmsPublishedContentCdaToken: '',
       // set by NUXT_PUBLIC_DRAFT_MODE_COOKIE_NAME env variable
       draftModeCookieName: '',
     },
@@ -359,14 +381,13 @@ export default defineNuxtConfig({
 
 Key points:
 
-- Private: `NUXT_` env vars
+- Private: `NUXT_` env vars. The API token belongs here, never under `public` ([why](draft-mode-concepts.md#the-site-token))
 - Public: `NUXT_PUBLIC_` env vars
 
 ### Core Environment Variables
 
 ```
-NUXT_PUBLIC_DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN=   # Published content CDA token (public)
-NUXT_DATOCMS_DRAFT_CONTENT_CDA_TOKEN=               # Draft content CDA token (private)
+NUXT_DATOCMS_READONLY_API_TOKEN=                     # Read-only API token: published and draft content (private)
 NUXT_SECRET_API_TOKEN=                               # Shared secret for endpoint auth (private)
 NUXT_SIGNED_COOKIE_JWT_SECRET=                       # JWT signing secret (private)
 NUXT_PUBLIC_DRAFT_MODE_COOKIE_NAME=                  # Cookie name, e.g. "datocms-draft-mode" (public)
@@ -376,12 +397,12 @@ NUXT_PUBLIC_DRAFT_MODE_COOKIE_NAME=                  # Cookie name, e.g. "datocm
 
 Required:
 
-- `@datocms/cda-client` — `buildRequestInit` in `useQuery`
+- `@datocms/cda-client` — `buildRequestInit` in the content route
+- `@0no-co/graphql.web` — `print` for the content route
 - `ohash` — `hash` for the `useFetch` key
 - `jsonwebtoken` — Sign/verify JWT cookies
 - `@types/jsonwebtoken` — TypeScript types (dev)
 - `serialize-error` — Serialize error objects
-- `jwt-decode` — Decode JWT client-side (`useDraftMode`)
 
 `gql.tada` — `TadaDocumentNode`, only when the repo uses gql.tada typed queries.
 
@@ -531,53 +552,11 @@ Required: `@datocms/rest-client-utils`, `@datocms/cma-client` (`RawApiTypes`)
 
 ## Content Link (Optional)
 
-To add Content Link, modify `useQuery` composable:
+Add these options to `buildRequestInit` in the [content route](#content-route), with `const draftModeEnabled = isDraftModeEnabled(event)`:
 
 ```ts
-import { buildRequestInit } from '@datocms/cda-client';
-import type { TadaDocumentNode } from 'gql.tada';
-import { hash } from 'ohash';
-
-type Options<Variables> = {
-  variables?: Variables;
-};
-
-export async function useQuery<Result, Variables>(
-  query: TadaDocumentNode<Result, Variables>,
-  options?: Options<Variables>,
-) {
-  const config = useRuntimeConfig();
-  const draftMode = useDraftMode();
-
-  const apiToken = draftMode
-    ? draftMode.datocmsDraftContentCdaToken
-    : config.public.datocmsPublishedContentCdaToken;
-
-  if (!apiToken) {
-    throw new Error('Missing API token');
-  }
-
-  const data = await useFetch('https://graphql.datocms.com/', {
-    ...buildRequestInit(query, {
-      token: apiToken,
-      includeDrafts: Boolean(draftMode),
-      excludeInvalid: true,
-      variables: options?.variables,
-      contentLink: draftMode ? 'v1' : undefined,
-      baseEditingUrl: config.public.datocmsBaseEditingUrl,
-    }),
-    key: hash([query, options]),
-    transform: (response: { data: Result; errors?: any[] }) => {
-      if (response.errors)
-        throw new Error(
-          `Something went wrong while executing the query: ${JSON.stringify(response.errors)}`,
-        );
-      return response.data;
-    },
-  });
-
-  return data.data;
-}
+contentLink: draftModeEnabled ? 'v1' : undefined,
+baseEditingUrl: useRuntimeConfig().public.datocmsBaseEditingUrl,
 ```
 
 ### Nuxt Config Content Link Addition
@@ -678,6 +657,61 @@ NUXT_PUBLIC_DATOCMS_BASE_EDITING_URL=   # For Content Link, e.g. https://your-pr
 
 ## Real-Time Updates (Optional)
 
+### Subscription Route
+
+See [the concept](realtime-concepts.md#the-subscription-route).
+
+**File:** `server/api/realtime-subscriptions/index.ts`
+
+```ts
+import { createChannel, RequestRefusedError, TooManyRequestsError } from 'datocms-listen';
+import { isDraftModeEnabled } from '~~/server/utils/draftMode';
+import { ensureHttpMethods, handleUnexpectedError } from '~/lib/api/utils';
+
+type SubscriptionRequestBody = {
+  query: string;
+  variables?: Record<string, unknown>;
+};
+
+/**
+ * Registers a query and returns the URL of its channel.
+ *
+ * The browser sends only the query and its variables. The draft mode session
+ * decides if the channel contains drafts.
+ */
+export default eventHandler(async (event) => {
+  ensureHttpMethods(event, 'POST');
+
+  const body = await readBody<SubscriptionRequestBody | undefined>(event);
+
+  if (typeof body?.query !== 'string') {
+    throw createError({ statusCode: 400, message: 'Missing GraphQL query' });
+  }
+
+  try {
+    const { url } = await createChannel(body.query, {
+      token: useRuntimeConfig().datocmsReadonlyApiToken,
+      variables: body.variables,
+      includeDrafts: isDraftModeEnabled(event),
+      excludeInvalid: true,
+    });
+
+    return { url };
+  } catch (error) {
+    if (error instanceof RequestRefusedError || error instanceof TooManyRequestsError) {
+      // The browser tries again after a 429, and stops after another 4xx status.
+      const retryAfter = Number(error.response.headers.get('Retry-After'));
+      if (retryAfter) setResponseHeader(event, 'Retry-After', retryAfter);
+      throw createError({ statusCode: error.response.status, message: error.message });
+    }
+
+    return handleUnexpectedError(error);
+  }
+});
+```
+
+**Combining with Content Link** — Add to `createChannel()` the `contentLink` and `baseEditingUrl` options of the [content route](#content-route).
+
 ### Query Composable with Real-Time Subscription
 
 Replace Core `useQuery` with real-time subscription version:
@@ -685,7 +719,7 @@ Replace Core `useQuery` with real-time subscription version:
 **File:** `composables/useQuery.ts`
 
 ```ts
-import { buildRequestInit } from '@datocms/cda-client';
+import { print } from '@0no-co/graphql.web';
 import type { TadaDocumentNode } from 'gql.tada';
 import { hash } from 'ohash';
 import { subscribeToQuery } from 'datocms-listen';
@@ -695,39 +729,28 @@ const isServer = typeof window === 'undefined';
 
 type Options<Variables> = {
   variables?: Variables;
+  /** Also gives live updates to visitors. Each open page holds one connection. */
+  liveForVisitors?: boolean;
 };
 
 export async function useQuery<Result, Variables>(
   query: TadaDocumentNode<Result, Variables>,
   options?: Options<Variables>,
 ) {
-  const config = useRuntimeConfig();
-  const draftMode = useDraftMode();
+  const live = !isServer && (useDraftMode() || options?.liveForVisitors);
 
   let disposed = false;
   let unsubscribe: (() => void) | undefined;
-  if (draftMode && !isServer) {
+  if (live) {
     onScopeDispose(() => {
       disposed = true;
       unsubscribe?.();
     });
   }
 
-  const apiToken = draftMode
-    ? draftMode.datocmsDraftContentCdaToken
-    : config.public.datocmsPublishedContentCdaToken;
-
-  if (!apiToken) {
-    throw new Error('Missing API token');
-  }
-
-  const initialData = useFetch('https://graphql.datocms.com/', {
-    ...buildRequestInit(query, {
-      token: apiToken,
-      includeDrafts: Boolean(draftMode),
-      excludeInvalid: true,
-      variables: options?.variables,
-    }),
+  const initialData = useFetch('/api/content', {
+    method: 'POST',
+    body: { query: print(query), variables: options?.variables },
     key: hash([query, options]),
     transform: (response: { data: Result; errors?: any[] }) => {
       if (response.errors)
@@ -738,7 +761,7 @@ export async function useQuery<Result, Variables>(
     },
   });
 
-  if (!draftMode || isServer) return (await initialData).data;
+  if (!live) return (await initialData).data;
 
   const data = shallowRef<Result>();
   await initialData;
@@ -747,9 +770,7 @@ export async function useQuery<Result, Variables>(
   void subscribeToQuery<Result, Variables>({
     query,
     variables: options?.variables,
-    token: apiToken,
-    includeDrafts: true,
-    excludeInvalid: true,
+    channelCreationUrl: '/api/realtime-subscriptions',
     onUpdate: ({ response }) => {
       if (!disposed) data.value = response.data;
     },
@@ -765,15 +786,13 @@ export async function useQuery<Result, Variables>(
 
 Key points:
 
-- Draft mode ON + client-side: `subscribeToQuery` from `datocms-listen`
-- Draft mode OFF or server-side: return data directly
+- Subscribes in the browser, in draft mode or with `liveForVisitors`; otherwise returns the data directly
 - Register disposal before awaiting the fetch, and immediately close a connection that finishes opening after disposal. This covers both navigation during the initial fetch and during subscription startup.
-
-**Combining with Content Link** — Keep `environment`, `contentLink` and `baseEditingUrl` consistent in both `buildRequestInit` and `subscribeToQuery`. Use the selected sandbox for both. If the query selects `_editingUrl`, retain `baseEditingUrl` for published reads too. Pass plain token and variable values to the subscription; key the consuming page by its route when query variables change so the previous subscription is disposed.
+- Pass plain variable values; key the consuming page by its route when they change, so the previous subscription is disposed
 
 ### Real-Time Dependencies
 
-- `datocms-listen` — `subscribeToQuery` listener
+- `datocms-listen` — `subscribeToQuery`, `createChannel()`
 
 ## Cache Tags (Optional)
 
@@ -788,9 +807,9 @@ For webhook payload/CDN header table: [CDA cache tags](../../datocms-cda/referen
 
 ### Server query wrapper
 
-Keep requests in a server utility, preserving the existing draft cookie helper and token selection. Return the cache header alongside the result; do not put draft tokens in public configuration.
+Keep requests in a server utility, preserving the existing draft cookie helper. Return the cache header alongside the result; do not put the token in public configuration.
 
-The example assumes preview mode exists. For a published-only project, omit the draft helper and draft token, use the published token, and set `includeDrafts: false`. Preserve authenticated preview handling when already configured; do not add preview mode just to enable caching.
+The example assumes preview mode exists. For a published-only project, omit the draft helper and set `includeDrafts: false`. Preserve authenticated preview handling when already configured; do not add preview mode just to enable caching.
 
 **File:** `server/utils/fetchWithCacheTags.ts`
 
@@ -809,7 +828,7 @@ export async function fetchWithCacheTags<Result, Variables>(
   const includeDrafts = isDraftModeEnabled(event);
   const [data, response] = await rawExecuteQuery<Result, Variables>(query, {
     variables, includeDrafts, excludeInvalid: true,
-    token: includeDrafts ? config.datocmsDraftContentCdaToken : config.public.datocmsPublishedContentCdaToken,
+    token: config.datocmsReadonlyApiToken,
     returnCacheTags: !includeDrafts,
     requestInitOptions: includeDrafts ? { cache: 'no-store' } : undefined,
   });

@@ -27,16 +27,16 @@ Examine project setup:
 
 2. Find existing `executeQuery` or `rawExecuteQuery` imports to understand usage patterns.
 
-3. Check `.env*` files (incl. `.env.example`) for `*DATOCMS*TOKEN*` vars; reuse those names. Starters: `DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN`, `DATOCMS_DRAFT_CONTENT_CDA_TOKEN`.
+3. Check `.env*` files (incl. `.env.example`) for `*DATOCMS*TOKEN*` vars; reuse those names. Starters: `DATOCMS_READONLY_API_TOKEN` (Nuxt: `NUXT_` prefix; SvelteKit: `PRIVATE_`), one server-only token for published and draft content: `includeDrafts` chooses, never the token. Two tokens already there (`DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN`, `DATOCMS_DRAFT_CONTENT_CDA_TOKEN`) → keep them and their switch.
 
-4. Check framework (Next.js, Astro, Remix, Nuxt, SvelteKit) to determine server vs client queries. Don't expose tokens to browser unless using public read-only token.
+4. Check framework (Next.js, Astro, Remix, Nuxt, SvelteKit) to determine server vs client queries. Never send a token to the browser: reads from there go through a server route ([draft-mode-concepts.md](../datocms-frontend-integrations/references/draft-mode-concepts.md#the-site-token)).
 
 5. Check type generation setup:
    - **gql.tada:** `gql.tada` in dependencies + `initGraphQLTada` call (typically `lib/datocms/graphql.ts`)
    - **graphql-codegen:** `@graphql-codegen/cli` in devDependencies + `graphql.config.ts`
    - Context only — match existing setup. Don't suggest setting up type generation.
 
-**CDA only needs read-only token**. If `DATOCMS_API_TOKEN` is also used for CMA, better suggesting a separate read-only token for CDA.
+**CDA only needs read-only token**. If `DATOCMS_API_TOKEN` can also write through the CMA, better suggesting a separate read-only token for CDA.
 
 ## Step 2: Load References
 
@@ -96,7 +96,7 @@ const query = /* GraphQL */ `query { ... }`
 
 Before presenting final code:
 
-1. **Token** — env variable (never hardcode), read permissions
+1. **Token** — server-only env variable (never hardcode, never a public prefix), read permissions
 2. **Error handling** — `ApiError` caught at boundaries
 3. **Pagination** — 500+ records? use `executeQueryWithAutoPagination`
 4. **Draft mode** — `includeDrafts` intentional (not exposing unpublished in prod)

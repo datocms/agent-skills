@@ -263,7 +263,7 @@ const query = `
 
 // Result: this query's shape, hand-written or generated (type-generation.md); a string query is `unknown` without it.
 const data = await executeQuery<Result>(query, {
-  token: process.env.DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN!,
+  token: process.env.DATOCMS_READONLY_API_TOKEN!,
   variables: { slug: "hello-world" },
 });
 

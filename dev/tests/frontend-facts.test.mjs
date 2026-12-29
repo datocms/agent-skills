@@ -141,7 +141,7 @@ test('nextjs.md gives the single-argument revalidateTag form for Next 15 and ear
 test('nuxt.md does not claim the Nuxt starter kit lacks Content Link options', () => {
   const nuxt = read('references/nuxt.md');
   assert.doesNotMatch(nuxt, /starter kit doesn't use `contentLink`|doesn't pass Content Link options/);
-  assert.match(nuxt, /To add Content Link, modify `useQuery` composable:/);
+  assert.match(nuxt, /Add these options to `buildRequestInit` in the \[content route\]/);
 });
 
 // frontend-5: the `remix` package throws RemixPackageNotUsedError on import and its types export

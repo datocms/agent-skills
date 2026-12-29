@@ -18,8 +18,8 @@ When real credentials and routes are available, run the app and check a represen
 - Disable flow clears draft state without requiring authentication.
 - The decoded redirect target passes `isRelativeUrl()` before that same value is redirected: relative destinations work; absolute, protocol-relative, backslash, and control-character variants are rejected.
 - Cookies use iframe-safe attributes where required.
-- The shared query wrapper supports `includeDrafts`, token switching, and `excludeInvalid: true`.
-- Secrets come from environment variables only.
+- The shared query wrapper supports `includeDrafts` and `excludeInvalid: true`; `includeDrafts` depends on a server-verified draft check.
+- Secrets come from environment variables only. The API token is in no HTML, payload, cookie or bundle, also in draft mode: load a page in both modes, navigate to another one, and search for it.
 
 ### Web Previews
 
@@ -47,8 +47,11 @@ When real credentials and routes are available, run the app and check a represen
 ### Real-Time Updates
 
 - The correct subscription primitive is used for the framework.
-- Subscription options match the draft-aware query wrapper.
-- Draft-only subscriptions stay draft-only when appropriate.
+- The browser subscribes with `channelCreationUrl`; the options of the route match the query wrapper.
+- A request to the route (and to a content route) with no draft mode session never gets drafts, also when its body, query string or headers ask for them. A body with no `query` gets a 400.
+- If the pages need a login, these routes refuse a request without it.
+- Only the pages that need it are live for visitors.
+- A refused subscription request leaves the content on the page.
 - Navigation and unmounting release the previous subscription, including connections still opening.
 - React / Vue custom fetchers are defined outside reactive render scope.
 - Astro uses page reload behavior through `<QueryListener />`, not live data hooks.

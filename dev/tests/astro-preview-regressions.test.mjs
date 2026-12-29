@@ -108,7 +108,7 @@ export default defineConfig(mergeConfig(documented, {
     return { title: options.includeDrafts ? 'Draft fixture article' : 'Published fixture article' };
   }`);
   write('src/listener.ts', `export { default as QueryListener } from './Listener.astro';`);
-  write('src/Listener.astro', `---\nconst { initialData, includeDrafts, excludeInvalid } = Astro.props;\nif (!includeDrafts || !excludeInvalid) throw new Error('Expected a draft subscription');\n---\n<aside id="fixture-query-listener" data-title={initialData.title}></aside>`);
+  write('src/Listener.astro', `---\nconst { query, channelCreationUrl, ...others } = Astro.props;\nif (channelCreationUrl !== '/api/realtime-subscriptions' || Object.keys(others).length > 0) throw new Error('Expected a subscription through the route of the site');\n---\n<aside id="fixture-query-listener" data-query={query}></aside>`);
   write('src/components/DraftModeQueryListener/Component.astro', select(blocks(realtime, 'astro'), 'const draftModeEnabled ='));
   const usage = select(blocks(realtime, 'astro'), 'import DraftModeQueryListener')
     .replace('const data = await', "const myQuery = 'fixture-query';\nconst data = await")
@@ -127,8 +127,7 @@ http.request = http.get = https.request = https.get = net.connect = net.createCo
 const server = createServer(handler); server.listen(0, '127.0.0.1', () => console.log('PREVIEW_FIXTURE_PORT=' + server.address().port));`);
   const env = {
     PATH: process.env.PATH, NO_COLOR: '1', ASTRO_TELEMETRY_DISABLED: '1',
-    DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN: 'published-fixture',
-    DATOCMS_DRAFT_CONTENT_CDA_TOKEN: 'draft-fixture', SECRET_API_TOKEN: 'preview-fixture',
+    DATOCMS_READONLY_API_TOKEN: 'readonly-fixture', SECRET_API_TOKEN: 'preview-fixture',
     SIGNED_COOKIE_JWT_SECRET: 'signing-fixture', DRAFT_MODE_COOKIE_NAME: 'verified-preview',
   };
   try {

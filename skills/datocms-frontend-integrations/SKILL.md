@@ -47,7 +47,7 @@ Categorize into:
 
 | Category | When to select |
 | - | - |
-| **Draft Mode Setup** | Draft cookies, enable/disable endpoints, or draft CDA token switching |
+| **Draft Mode Setup** | Draft cookies, enable/disable endpoints, or published/draft switching in the query helper |
 | **Web Previews Setup** | Preview-links endpoints, route mapping, Visual tab support |
 | **Responsive Images** | Dato image rendering helpers or component selection |
 | **Structured Text Rendering** | Structured Text query shapes or renderer wiring |
@@ -187,6 +187,7 @@ Follow loaded references and shared rules:
 
 - All secrets from environment variables
 - New runtime env vars: placeholder entry in `.env.example` and the repo's local git-ignored env file; reuse existing names; never commit real values. CLI/CMA tokens excluded (CLI authenticates via `login` + `link`)
+- One read-only API token per site, never in the browser, also in draft mode. The server sets `includeDrafts` from the draft mode session; browser reads and real-time subscriptions go through a route of the site. Rules: `references/draft-mode-concepts.md` › The Site Token
 - Validate dedicated preview/webhook secret env var where draft mode or preview-links flows require it; preserve existing repo naming when present
 - Use `isRelativeUrl()` for redirect validation
 - Do not require authentication on draft-mode disable endpoints
@@ -195,7 +196,7 @@ Follow loaded references and shared rules:
 
 - Shared helper: framework reference's `## Core` query helper — published-only variant until draft mode exists; document type follows the repo (`TadaDocumentNode` for `gql.tada`, codegen `TypedDocumentNode`, else `query: string`). Client options: [client-and-config.md](../datocms-cda/references/client-and-config.md)
 - Add or preserve `includeDrafts` option for draft-aware querying
-- Switch between published and draft CDA tokens based on that option
+- Send the same site token in both cases; in a repo with separate published and draft tokens, keep switching on that option
 - Default to `excludeInvalid: true` for draft-aware wrapper patterns unless task explicitly needs invalid records during schema work
 - Enable repo's existing `contentLink` mode (`'v1'` or `'vercel-v1'`) only in draft / visual-editing contexts
 - Supply the public `baseEditingUrl` whenever a query selects `_editingUrl`, including published reads
@@ -224,7 +225,7 @@ Follow loaded references and shared rules:
 ### Search and crawl safety rules
 
 - Use explicit search index ids
-- Use least-privilege public search tokens in browser
+- Use least-privilege public search tokens in browser (`references/site-search-api.md`), never the site's read-only token
 - Keep sitemap output on configured public domain only
 - Order Dato crawler `Allow` rules before any catch-all `Disallow: /`
 
