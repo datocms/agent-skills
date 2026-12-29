@@ -66,7 +66,7 @@ Update with `npx skills update`. To install for a whole team, install a single s
 
 ### Claude.ai and Claude Desktop chat
 
-Chat apps take skills as `.zip` uploads. Download the ones you need from [`zips/`](zips/), then upload and enable them under **Customize → Skills** in [Claude](https://claude.ai). For editorial work, start with [`datocms-content-modeling.zip`](zips/datocms-content-modeling.zip) (schema advice) and [`datocms-cma.zip`](zips/datocms-cma.zip) (content operations).
+Chat apps take skills as `.zip` uploads. Download the ones you need from the [latest release](https://github.com/datocms/agent-skills/releases/latest), then upload and enable them under **Customize → Skills** in [Claude](https://claude.ai). For editorial work, start with [`datocms-content-modeling.zip`](https://github.com/datocms/agent-skills/releases/latest/download/datocms-content-modeling.zip) (schema advice) and [`datocms-cma.zip`](https://github.com/datocms/agent-skills/releases/latest/download/datocms-cma.zip) (content operations).
 
 Schema advice needs no connection. To read or change a live project from chat, also connect the [DatoCMS MCP server](https://www.datocms.com/docs/mcp-server). Installing the skills in Claude Code does not enable them in chat.
 
@@ -133,7 +133,7 @@ npm --prefix dev run format:check
 npm --prefix dev test                         # offline tests
 ```
 
-The pre-commit hook formats staged Markdown, rebuilds the zips of changed skills and runs the repository checks. Tests that call a model cost money and run only on request: see [`evals/README.md`](evals/README.md) and [`dev/e2e/README.md`](dev/e2e/README.md). Never add a `package.json` or a lockfile at the repository root: Claude Code would install it for every plugin user, and the checks reject it.
+The pre-commit hook formats staged Markdown and runs the repository checks. CI runs those checks, the format check, and the repo-tooling and zip tests on every PR. Tests that call a model cost money and run only on request: see [`evals/README.md`](evals/README.md) and [`dev/e2e/README.md`](dev/e2e/README.md). Never add a `package.json` or a lockfile at the repository root: Claude Code would install it for every plugin user, and the checks reject it.
 
 ## Contributing
 
