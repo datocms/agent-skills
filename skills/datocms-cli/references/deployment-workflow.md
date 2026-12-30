@@ -18,6 +18,7 @@ Confirm these inputs when they are not already clear:
 - CLI profile to use
 - destination environment naming convention
 - whether maintenance mode is acceptable for this release
+- whether the project's plan has sandboxes (else [Plans Without Sandboxes](running-migrations.md#plans-without-sandboxes) replaces the sequence below)
 - whether promotion is manual-after-review or automatic in the proposed workflow
 - whether `--fast-fork` / `--force` are acceptable operationally
 
@@ -107,6 +108,8 @@ npx datocms migrations:run --source=my-feature --in-place
 ```
 
 ## CI/CD Integration
+
+`DATOCMS_API_TOKEN` needs a role that can edit the schema, manage and promote environments and toggle maintenance mode. No built-in API token type can: on a project with [fixed roles and API tokens](../../datocms-cma/references/access-control.md#fixed-roles-and-api-tokens) don't scaffold this workflow or the release helper's one; a logged-in owner or Admin runs the commands instead (the [release helper](#release-helper) works with that login where sandboxes exist).
 
 Example GitHub Actions workflow for deploying migrations:
 

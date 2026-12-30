@@ -101,7 +101,7 @@ DATOCMS_CLIENT_A_PROFILE_API_TOKEN=...
 DATOCMS_CLIENT_B_PROFILE_API_TOKEN=...
 ```
 
-Token needs CMA access. Linked profiles (`siteId`) never read these vars — CI must pass `--api-token`.
+Token needs CMA access and a role that can edit the schema and manage environments. Projects with [fixed roles and API tokens](../../datocms-cma/references/access-control.md#fixed-roles-and-api-tokens) have no such token: use Option A for them. Linked profiles (`siteId`) never read these vars — CI must pass `--api-token`.
 
 ## Daily Workflow
 
@@ -121,7 +121,7 @@ npx datocms migrations:run --profile=client_a --dry-run
 
 ### 3. Rehearse on each destination project
 
-Use fork-and-run to check the migrations without freezing editors:
+Use fork-and-run to check the migrations without freezing editors (a destination on a [plan without sandboxes](running-migrations.md#plans-without-sandboxes) can't rehearse or use the release helper: run it in place):
 
 ```bash
 npx datocms migrations:run --profile=client_a --destination=client-a-sync

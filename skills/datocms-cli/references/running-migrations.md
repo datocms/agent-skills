@@ -7,6 +7,7 @@ Executing pending migration scripts with `migrations:run`.
 - Inputs to confirm before running commands
 - Command
 - Default Behavior (Fork-and-Run)
+- Plans Without Sandboxes
 - In-Place Execution
 - Dry Run
 - Migration Tracking
@@ -70,6 +71,18 @@ This is the safest approach: if migrations fail, the source environment is untou
 
 Destination id already existing → run fails (`Environment "…" already exists!`) before forking. Without `--destination`, every run after the first hits this until `<source>-post-migrations` is promoted or destroyed: pass a fresh `--destination` per run.
 
+## Plans Without Sandboxes
+
+`npx datocms cma:call publicInfo find` → `extras.sandbox_environments_available: false`, or a fork refused with `PLAN_UPGRADE_REQUIRED`: no fork is possible, so pending migrations run on primary. Dry-run first, get explicit confirmation, keep each run additive ([order of the steps](../../datocms-cma/references/environments.md#without-sandboxes)):
+
+```bash
+npx datocms maintenance:on
+npx datocms migrations:run --in-place --allow-primary
+npx datocms maintenance:off # also when the run fails
+```
+
+There is no rollback environment: a failed script leaves its completed operations on primary.
+
 ## In-Place Execution
 
 Run migrations directly on an environment without forking:
@@ -101,6 +114,7 @@ The CLI uses a DatoCMS model to track which migrations have already been execute
 - Each migration that runs creates a record in this model
 - On subsequent runs, only migrations without a corresponding record are executed
 - Override the tracking model with `--migrations-model=<api_key>`
+- The first run creates the model, so it needs credentials that can change the schema. `MIGRATIONS_MODEL_NOT_CREATED` → no script ran: run `datocms login`, or use a token whose role can edit models and fields (none exists with [fixed API tokens](../../datocms-cma/references/access-control.md#fixed-roles-and-api-tokens))
 
 ## File Discovery
 

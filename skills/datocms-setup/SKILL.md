@@ -67,12 +67,17 @@ No app yet (no `package.json`) and a website goal, before any play:
    | Nuxt | <https://github.com/datocms/nuxt-starter-kit> | <https://www.datocms.com/marketplace/starters/nuxt-starter-kit> |
    | SvelteKit | <https://github.com/datocms/sveltekit-starter-kit> | <https://www.datocms.com/marketplace/starters/sveltekit-starter-kit> |
    | Astro | <https://github.com/datocms/astro-starter-kit> | <https://www.datocms.com/marketplace/starters/astro-starter-kit> |
-3. Starter chosen → guide creating it from the Marketplace page (or cloning the repo against a project created from it) and filling its env vars as its README says: one read-only API token of the project, kept on the server, plus secrets the user generates; no plays needed.
+3. Starter chosen → guide creating it from the Marketplace page (or cloning the repo against a project created from it) and filling its env vars as its README says: one read-only API token of the project, kept on the server, plus secrets the user generates; no plays needed. Creation refused because the starter's API tokens don't fit the plan → [access-control.md › Token types](../datocms-cma/references/access-control.md#token-types).
 4. Scaffold chosen → after the plan is agreed, create the app with the framework's own generator, then continue with website plays.
 
 ## Project
 
 Implementation needs a DatoCMS project and none is known → ask (header "Project"): "Do you already have a DatoCMS project, or should we create a new one?" Options: link existing (first), create new. Neither is recommended. Create → the user creates it at <https://dashboard.datocms.com/> and confirms; then **Connect the repo**, then schema design, then website plays.
+
+New or existing project, and the plan touches roles, API tokens, migrations, CI, webhooks or build triggers → check once, before planning, [what the DatoCMS plan allows](../datocms-cma/references/access-control.md#fixed-roles-and-api-tokens):
+
+- **Fixed roles and API tokens** → no API token can run migrations or manage webhooks and build triggers: an owner or an Admin does it with their login. Don't offer CI for migrations.
+- **No sandboxes** → no rehearsal, reset loop or Release migrations play: runs go to primary, each with its own explicit approval ([Plans Without Sandboxes](../datocms-cli/references/running-migrations.md#plans-without-sandboxes)). Say so in the plan.
 
 ## Questions
 

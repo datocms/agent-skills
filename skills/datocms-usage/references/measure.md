@@ -1,6 +1,6 @@
 # Measuring Usage
 
-Project-level reads. Need a role that can edit the schema (admin, full-access API token, CLI login of such a user); otherwise 401 `INSUFFICIENT_PERMISSIONS`. Figures cover one project; quotas are per account.
+Project-level reads. Need a role that can edit the schema (CLI login of an owner or an Admin, or an API token with such a role; no built-in API token type has it, so none exists where [API tokens are fixed](../../datocms-cma/references/access-control.md#fixed-roles-and-api-tokens)); otherwise 401 `INSUFFICIENT_PERMISSIONS`. Figures cover one project; quotas are per account.
 
 ## Per-day totals
 
@@ -38,7 +38,7 @@ EOF
 
 | Counter id | `value` |
 | - | - |
-| `cda_access_token_id_requests`, `cda_access_token_id_bytes` | API token id. Name: project API tokens page, or `client.accessTokens.list()` |
+| `cda_access_token_id_requests`, `cda_access_token_id_bytes` | API token id. Name: project API tokens page, or `client.accessTokens.list()`. `anonymous`: requests to a public project without a token |
 | `cda_referrer_requests`, `cda_referrer_bytes` | Referrer. Empty: a server or a build. A site origin: browsers on that site |
 | `cda_ip_requests`, `cda_ip_bytes`, `cma_ip_requests`, `cma_ip_bytes`, `assets_ip_bytes` | Caller IP (empty when the project has IP tracking off) |
 | `cma_endpoint_requests`, `cma_endpoint_bytes` | Method and path with real ids: `GET /items`, `GET /items/<id>` — one row per id |

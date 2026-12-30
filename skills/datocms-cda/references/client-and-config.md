@@ -9,6 +9,7 @@
 - TypedDocumentNode Support
 - Error Handling
 - Rate Limit Auto-Retry
+- Public Projects
 - Technical Limits
 - Custom Scalar Types
 - Custom Enum Types
@@ -46,7 +47,7 @@ const data = await executeQuery(query, {
 
 | Option | Type | Default | Description |
 | - | - | - | - |
-| `token` | `string` | — | **Required.** DatoCMS API token. The library sends it as `Authorization: Bearer <token>`. Must have at least "Access the Content Delivery API" permission enabled. Additionally enable "Access the Content Delivery API in Preview Mode" only if using `includeDrafts: true`. Custom tokens scoped to specific models hide all other models from the GraphQL schema (including introspection). Legacy projects (created before 2024-01-08, "Improved GraphQL Security" not activated): inaccessible fields stay in schema, return `null`. |
+| `token` | `string` | — | **Required.** DatoCMS API token. The library sends it as `Authorization: Bearer <token>`. Must have at least "Access the Content Delivery API" permission enabled. Additionally enable "Access the Content Delivery API in Preview Mode" only if using `includeDrafts: true`. The built-in read-only type ("Content read-only") has both, so keep it on the server. Custom tokens scoped to specific models hide all other models from the GraphQL schema (including introspection). Legacy projects (created before 2024-01-08, "Improved GraphQL Security" not activated): inaccessible fields stay in schema, return `null`. |
 | `includeDrafts` | `boolean` | `false` | Return draft/unpublished content. When enabled, `_status` returns `draft`, `published`, or `updated`. |
 | `excludeInvalid` | `boolean` | `false` | Filter out invalid records and narrow GraphQL types — required fields become non-nullable; asset fields with image validation get non-nullable `focalPoint`/`width`/`height`/`responsiveImage`; video assets get non-nullable `video`. **Recommended for production.** |
 | `environment` | `string` | — | Target a specific DatoCMS environment. Omit to use the primary environment. |
@@ -149,13 +150,19 @@ try {
 }
 ```
 
-API error codes: `INVALID_AUTHORIZATION_HEADER`, `INVALID_ENVIRONMENT`, `INSUFFICIENT_PERMISSIONS`, `DEACTIVATED_SITE`, `SITE_NOT_READY`, `ENVIRONMENT_NOT_READY`, `INVALID_JSON_BODY`, `INVALID_X_INCLUDE_DRAFTS_HEADER` (must be `true` or omitted — `false` is an error), `INVALID_X_EXCLUDE_INVALID_HEADER` (same — `true` or omit), `INVALID_X_VISUAL_EDITING_HEADER`, `INVALID_X_BASE_EDITING_URL_HEADER`.
+API error codes: `INVALID_AUTHORIZATION_HEADER`, `INVALID_ENVIRONMENT`, `INSUFFICIENT_PERMISSIONS`, `DEACTIVATED_SITE`, `SITE_NOT_READY`, `ENVIRONMENT_NOT_READY`, `INVALID_JSON_BODY`, `INVALID_X_INCLUDE_DRAFTS_HEADER` (must be `true` or omitted — `false` is an error), `INVALID_X_EXCLUDE_INVALID_HEADER` (same — `true` or omit), `INVALID_X_VISUAL_EDITING_HEADER`, `INVALID_X_BASE_EDITING_URL_HEADER`, `INVALID_X_SITE_ID_HEADER` and `ANONYMOUS_ACCESS_BLOCKED` ([Public Projects](#public-projects)).
 
 ## Rate Limit Auto-Retry
 
 When `autoRetry` is `true` (the default), the client automatically retries 429 responses. It reads the `X-RateLimit-Reset` header to determine when to retry.
 
 **Do not add custom retry logic for rate limits.** The client handles this transparently.
+
+## Public Projects
+
+A project is private or public; its owner chooses in the dashboard (some plans have only public ones). In a public project anyone who knows the project ID can read, without a token, the published content of every model and the assets, the GraphQL schema included, in every environment. Models with draft mode off publish at each save. Drafts, the CMA and Site Search always need a token. So: never store private data in published content of a public project, whatever the site shows.
+
+**Always send the token anyway**, from the server. Code then keeps working if the project becomes private, and does not share the per-IP rate limit of token-less requests, which count in the monthly usage like the others. Token-less requests name the project in the `X-Site-Id` header; `INVALID_X_SITE_ID_HEADER` → that ID does not match the token's project; 403 `ANONYMOUS_ACCESS_BLOCKED` → too many wrong IDs from that IP.
 
 ## Technical Limits
 

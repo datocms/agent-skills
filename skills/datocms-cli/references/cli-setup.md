@@ -243,7 +243,7 @@ Once active profile known, CLI resolves API token in this order:
    - default profile: `DATOCMS_API_TOKEN`
    - named profile `client_a`: `DATOCMS_CLIENT_A_PROFILE_API_TOKEN`
 
-Token must have CMA access enabled (`can_access_cma: true`).
+Token must have CMA access enabled (`can_access_cma: true`), and a role that allows the command: read-only is enough for `schema:generate` and `schema:inspect`; `migrations:run`, `environments:*` and `maintenance:*` need schema and environment permissions.
 
 `migrations:new` and `migrations:run` also need `datocms.config.json` with the active profile, whatever the auth: with a token alone they stop at `No config file found` or `No profile specified!`. The other commands run on a token alone.
 
@@ -251,7 +251,7 @@ Token must have CMA access enabled (`can_access_cma: true`).
 
 ```env
 # For the default profile
-DATOCMS_API_TOKEN=your_full_access_token
+DATOCMS_API_TOKEN=your_cma_token
 
 # For a named profile
 DATOCMS_CLIENT_A_PROFILE_API_TOKEN=your_client_a_token

@@ -111,7 +111,7 @@ When real credentials and routes are available, run the app and check a represen
 - React / Vue widget-based setups use `@datocms/cma-client-browser`.
 - Svelte, Astro, and custom stacks use the low-level Search API pattern.
 - `search_index_id` is always explicit.
-- Browser code uses a least-privilege search token only.
+- Browser code uses a search-only token (type `site_search`, or a role that allows nothing else).
 - Missing index ids, tokens, or route wiring are called out clearly.
 
 ## Search and Crawl

@@ -8,6 +8,16 @@ Covers sandbox environment management: forking, promoting, deleting.
 
 Every project has one **primary** environment (production) and zero or more **sandboxes**. A sandbox is a fork — full copy of schema and content, isolated. Schema/content edits flow primary → sandbox → primary via `fork` then `promote`. Identify primary in a list with `env.meta.primary === true`.
 
+## Without sandboxes
+
+`client.publicInfo.find()` → `extras.sandbox_environments_available: false`, or a fork refused with `PLAN_UPGRADE_REQUIRED`: the plan has no sandbox, so there is no fork, no promote and no rollback environment. Say so before planning a schema change, then, with the user's explicit confirmation for primary:
+
+1. Additive steps first (new field, backfill, verify); a drop or lossy type change is a separate, later step with its own confirmation.
+2. Export the records the change touches before writing: the version history can be short and does not bring back a deleted field.
+3. Activate maintenance mode, run on primary, verify, deactivate it in `finally`. CLI: `migrations:run --in-place --allow-primary`.
+
+A separate project, or a plan with sandboxes, is the alternative when the change must be rehearsed.
+
 ## Fork is asynchronous
 
 Include planned sandboxes in the per-project batch check for [included allowances and paid extras](project-settings-and-usage.md#included-allowances-and-paid-extras), reusing current verified information and cost authorization. Being below the hard environment limit does not establish that the addition is included in the plan.
