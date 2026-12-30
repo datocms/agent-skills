@@ -16,7 +16,7 @@ const read = (file) => JSON.parse(readFileSync(join(dir, file), 'utf8'));
 const tuning = read('scenarios.json');
 const heldOut = read('scenarios-heldout.json');
 const all = [...tuning, ...heldOut];
-const skills = readdirSync('skills').map((name) => name.replace(/^datocms-/, ''));
+const skills = readdirSync('skills').filter((name) => name.startsWith('datocms-')).map((name) => name.replace(/^datocms-/, ''));
 const MONEY = /[€$£]\s?\d|\b\d[\d.,]*\s?(EUR|USD|GBP|euros?|dollars?)\b/i;
 
 test('the built scenario files match their folders', () => {

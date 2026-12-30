@@ -26,8 +26,8 @@ A site uses one read-only DatoCMS API token, `DATOCMS_READONLY_API_TOKEN` (Nuxt:
 
 - **The token stays on the server**, also in draft mode: never in a public variable, prop, HTML, payload, cookie or client bundle. What the browser must fetch goes through a route of the site, which adds the token: [content](nuxt.md#content-route), [real-time updates](realtime-concepts.md#the-subscription-route).
 - **The server chooses the content**: it sets `includeDrafts` from the draft mode session, with the same helper in pages and routes. Never take it from the body, the query string or a header.
-- **A route that answers visitors accepts any query**, so it exposes what the role of the token can read: exclude from that role the models that must not be public.
-- **Where it comes from**: Project settings → API tokens. Any token with a role that only reads content and all three API accesses on (CDA, CDA preview, CMA). `CDA Only (Draft)`, which new projects have, lacks only the CMA access. No such token → create one, or turn on the missing access, with the user's approval ([access-control.md](../../datocms-cma/references/access-control.md#api-tokens)).
+- **A route that answers visitors accepts any query**, so it exposes what the token can read: every model with the built-in `readonly` type, so models that must not be public need a token with a custom role, where the plan has them.
+- **Where it comes from**: the project's "Content read-only" token (Project settings → API tokens). None → create one, with the user's approval: built-in type `readonly`, all three API accesses on ([access-control.md](../../datocms-cma/references/access-control.md#token-types)); no custom role is needed.
 - **Existing site that gives a token to the browser** → propose moving that read or subscription to a route, then replacing the exposed token.
 - **Existing site with separate server tokens** (`DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN`, `DATOCMS_DRAFT_CONTENT_CDA_TOKEN`, `DATOCMS_CMA_TOKEN`): keep its names and its switch, and adapt the snippets. Move to one token only when asked.
 - A client-only app, with no server, cannot keep a token secret: tell the user.
@@ -161,7 +161,7 @@ Core env variables (names vary by framework):
 
 | Variable | Description | Where to find it |
 | - | - | - |
-| Read-only API token | Reads published and draft content; server only | DatoCMS → Project settings → API tokens ([details](#the-site-token)) |
+| Read-only API token | Reads published and draft content; server only | DatoCMS → Project settings → API tokens → "Content read-only" ([details](#the-site-token)) |
 | Secret API Token | Shared secret for endpoint authentication | Generate with `openssl rand -hex 32` |
 | Signed Cookie JWT Secret | Secret for signing the draft mode JWT cookie (non-Next.js only) | Generate with `openssl rand -hex 32` |
 | Draft Mode Cookie Name | Name of the draft mode cookie (non-Next.js only) | Choose any name, e.g., `datocms-draft-mode` |

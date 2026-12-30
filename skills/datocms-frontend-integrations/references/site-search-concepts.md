@@ -17,7 +17,7 @@ import { buildClient } from '@datocms/cma-client-browser';
 const client = buildClient({ apiToken: siteSearchToken });
 ```
 
-Configure a dedicated browser search token and role as described in [Site Search API prerequisites](site-search-api.md#dato-side-prerequisites). The CMA transport flag must be enabled; the role's content permissions govern permitted record reads.
+Configure a dedicated browser search token (built-in type `site_search`) as described in [Site Search API prerequisites](site-search-api.md#dato-side-prerequisites). Its CMA access must be on.
 
 ## Initialization Options
 

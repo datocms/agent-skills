@@ -224,7 +224,7 @@ Follow loaded references and shared rules:
 ### Search and crawl safety rules
 
 - Use explicit search index ids
-- Use least-privilege public search tokens in browser (`references/site-search-api.md`)
+- Use the search-only token type in browser (`references/site-search-api.md`)
 - Keep sitemap output on configured public domain only
 - Order Dato crawler `Allow` rules before any catch-all `Disallow: /`
 

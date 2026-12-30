@@ -17,7 +17,7 @@ Load for code that constructs its own client, or for the error-handling details 
 Before constructing a client in local app/server code or unattended automation:
 
 1. Inspect `package.json` for the installed CMA package and runtime. Search existing `buildClient()` calls and client wrappers; reuse the package, client configuration, token source, and environment targeting already used by the project.
-2. Check existing credential variable names/configuration, including `.env` or `.env.local` when applicable, without printing secret values. An unattended runtime needs a token with `can_access_cma: true` and the role permissions the task requires. A site's read-only token (`DATOCMS_READONLY_API_TOKEN`) is enough for CMA reads of records, assets and schema when its CMA access is on, never for writes; a CDA-only token (`DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN`, `DATOCMS_DRAFT_CONTENT_CDA_TOKEN`) for neither. Writes: request a separate credential only for that runtime. Full access is not required: scope it to the needed models, actions, and environments.
+2. Check existing credential variable names/configuration, including `.env` or `.env.local` when applicable, without printing secret values. An unattended runtime needs a token with `can_access_cma: true` and the role permissions the task requires. A site's read-only token (`DATOCMS_READONLY_API_TOKEN`) is enough for CMA reads of records, assets and schema when its CMA access is on, never for writes; a CDA-only token (`DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN`, `DATOCMS_DRAFT_CONTENT_CDA_TOKEN`) for neither. Writes: request a separate credential only for that runtime, never full access: a `content_editor` token for record and upload work, a role limited to the needed models, actions and environments where custom roles exist. Which one the project allows: [access-control.md](access-control.md#fixed-roles-and-api-tokens).
 3. Look for existing generated CMA types and generation scripts before adding files or commands. Reuse the current module and output path. Do not proactively introduce type generation; consult `type-generation.md` only when the requested local code needs missing or updated types.
 
 ## Package Selection
@@ -92,7 +92,7 @@ const client = buildClient({
 | Upload tags | `client.uploadTags` | List, create manual asset tags |
 | Job results | `client.jobResults` | Find async job status (usually auto-polled) |
 | Audit log | `client.auditLogEvents` | Query events with filters |
-| Subscription limits | `client.subscriptionLimits` | List plan limits and current usage |
+| Subscription limits | `client.subscriptionLimits` | Legacy per-project plans only ([what to use](project-settings-and-usage.md#subscription-limits-and-features-as-pre-flight-checks)) |
 | Search results | `client.searchResults` | CMA-side site search |
 
 The client also exposes resources for record versions, webhook calls, SSO, daily usage, subscription features, white-label settings, and more.
@@ -141,7 +141,7 @@ try {
 
 ### Error codes
 
-Each error entity carries `attributes.code` (e.g. `INVALID_FIELD`, `INSUFFICIENT_PERMISSIONS`, `MISSING_LOCALES`, `STALE_ITEM_VERSION`, `UPLOAD_IS_CURRENTLY_IN_USE`) plus an `attributes.details` object that often nests a more specific `details.code` (e.g. `INVALID_FORMAT`, `INVALID_LOCALES`, `VALIDATION_UNIQUENESS`) and the offending `field`. Pass that code as the first argument to `error.findError()` and match nested details with its second filter argument, as in the uniqueness example above. These are part of the HTTP response contract, so prefer branching on them over message strings. Full catalogue with meanings and fixes: <https://www.datocms.com/docs/content-management-api/errors.md>.
+Each error entity carries `attributes.code` (e.g. `INVALID_FIELD`, `INSUFFICIENT_PERMISSIONS`, `MISSING_LOCALES`, `STALE_ITEM_VERSION`, `PLAN_UPGRADE_REQUIRED`, `INVALID_ACCESS_TOKEN_TYPE`, `UPLOAD_IS_CURRENTLY_IN_USE`) plus an `attributes.details` object that often nests a more specific `details.code` (e.g. `INVALID_FORMAT`, `INVALID_LOCALES`, `VALIDATION_UNIQUENESS`) and the offending `field`. Pass that code as the first argument to `error.findError()` and match nested details with its second filter argument, as in the uniqueness example above. These are part of the HTTP response contract, so prefer branching on them over message strings. Full catalogue with meanings and fixes: <https://www.datocms.com/docs/content-management-api/errors.md>.
 
 ### `TimeoutError`
 

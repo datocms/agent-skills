@@ -7,7 +7,7 @@ import test from 'node:test';
 process.chdir(new URL('../..', import.meta.url).pathname);
 
 const routing = 'dev/e2e/routing';
-const skills = readdirSync('skills').map((name) => name.replace(/^datocms-/, ''));
+const skills = readdirSync('skills').filter((name) => name.startsWith('datocms-')).map((name) => name.replace(/^datocms-/, ''));
 const workspaces = ['empty', ...readdirSync(join(routing, 'workspaces'))];
 const read = (file) => JSON.parse(readFileSync(join(routing, file), 'utf8'));
 

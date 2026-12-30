@@ -25,7 +25,7 @@ Explain, forecast or reduce what a project consumes: CDA calls, CMA calls, bandw
 | Video | HLS streaming: time watched, not bytes; above 1080p counts 3x (only where 4K streaming was enabled for the account). A video file served by its upload `url`: bandwidth ([streaming](https://www.datocms.com/docs/streaming-videos/how-to-stream-videos-efficiently)) |
 | Real-time | Each re-fetch after a relevant content change = 1 CDA call, shared by all clients whose request is identical (query, variables, every other request detail); open connections capped per project ([limits](https://www.datocms.com/docs/real-time-updates-api/limits-and-pricing)) |
 
-Quotas: monthly, reset on the 1st, shared by every project of the account. Free plan at a limit: the account's projects suspended until the 1st or an upgrade. Paid plans: service continues, excess billed ([overages](https://www.datocms.com/docs/plans-pricing-and-billing/overcharges-on-api-and-bandwidth), [free plan](https://www.datocms.com/docs/plans-pricing-and-billing/free-developer-plan-limits-and-deactivations)).
+Quotas: monthly, reset on the 1st, shared by every project of the account. Plan that sells no extra for a resource: at the limit the account's projects are suspended until the 1st or an upgrade. Otherwise service continues, excess billed ([overages](https://www.datocms.com/docs/plans-pricing-and-billing/overcharges-on-api-and-bandwidth), [free plan](https://www.datocms.com/docs/plans-pricing-and-billing/free-developer-plan-limits-and-deactivations)).
 
 ## Step 1: Measure first
 
@@ -43,6 +43,7 @@ Read failed (401, CLI not logged in or linked, project suspended): say so with t
 | - | - |
 | CDA calls with empty referrer | Server or build code: rendering per request with no cache, a build fetching per page, a scheduled job |
 | CDA calls with the site's origin as referrer | Browser code: client-side fetch, polling, real-time subscription. A token there is public: report it, more urgently if it reads drafts |
+| CDA counter value `anonymous` | Requests without a token: public projects answer them ([what is open](../datocms-cda/references/client-and-config.md#public-projects)). The site's own code → send its token; else a third party (check referrer and IP counters): only making the project private stops it |
 | One CDA token dominant | The deployment or tool holding it (counter gives the token id, not its name) |
 | Many CMA rows like `GET /items/<id>`, each small | A loop reading records one by one. Rows carry real ids and stop at 50: their sum far below the day's total means a long tail of per-id calls |
 | CMA calls from one `AccessToken:` or `User:` | A script, CI job, scheduled job, plugin, or site code writing to the CMS |

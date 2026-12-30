@@ -191,10 +191,10 @@ Both accept **JSON5** — more shell-friendly than strict JSON:
 
 ```bash
 # JSON5: unquoted keys (avoids shell quote escaping)
-npx datocms cma:call roles create --data '{name: "Editor", can_edit_site: true}'
+npx datocms cma:call uploadTags create --data '{name: "press"}'
 
 # Strict JSON also works
-npx datocms cma:call roles create --data '{"name": "Editor", "can_edit_site": true}'
+npx datocms cma:call uploadTags create --data '{"name": "press"}'
 ```
 
 JSON5 allows: unquoted keys, trailing commas, single-quoted strings, comments.
@@ -248,7 +248,7 @@ npx datocms cma:call items create --data '{item_type: {type: "item_type", id: "<
 
 # Update — entity ID as path arg, changed fields in --data
 npx datocms cma:call items update <ITEM_ID> --data '{title: "Updated Title"}'
-npx datocms cma:call roles update <ROLE_ID> --data '{name: "Senior Editor"}'
+npx datocms cma:call menuItems update <MENU_ITEM_ID> --data '{label: "Articles"}'
 
 # Publish / unpublish
 npx datocms cma:call items publish <ITEM_ID>

@@ -54,6 +54,7 @@ For CLI work, use `npx datocms schema:inspect` (not manually joined model and fi
 
 - **Interactive CLI execution**: OAuth via `login` + `link`. Never ask user to paste token or add `DATOCMS_API_TOKEN=...` to `.env` for this case.
 - **Unattended execution** (CI, cron, server-side app, shared scripts without OAuth session): CMA-enabled token via env var. Site's read-only token (`DATOCMS_READONLY_API_TOKEN`) covers reads (`schema:generate`, `schema:inspect`), never writes; CDA-only tokens (`DATOCMS_PUBLISHED_CONTENT_CDA_TOKEN`, `DATOCMS_DRAFT_CONTENT_CDA_TOKEN`) cover nothing here — flag that separate token is needed.
+- **Schema changes, migrations, environments, maintenance mode**: token's role must allow them; no built-in API token type does. On projects whose plan has fixed roles and API tokens, unattended migrations are not possible: logged-in owner or Admin runs them. Detect it before proposing CI: [access-control.md](../datocms-cma/references/access-control.md#fixed-roles-and-api-tokens).
 
 ## Step 2: Resolve the Workflow
 
@@ -71,7 +72,7 @@ Ask user when row is not obvious from request — reversibility and workflow pre
 
 | Task | Approach |
 | - | - |
-| Destructive schema change: drop fields/models, `bulk_destroy` records, lossy `field_type` changes (e.g. `string → json`; anything discarding stored values) | Migration (`migrations:new`) against forked sandbox first. Never against primary without explicit, repeated user confirmation. |
+| Destructive schema change: drop fields/models, `bulk_destroy` records, lossy `field_type` changes (e.g. `string → json`; anything discarding stored values) | Migration (`migrations:new`) against forked sandbox first. Never against primary without explicit, repeated user confirmation. Plan without sandboxes → [additive steps on primary](../datocms-cma/references/environments.md#without-sandboxes). |
 | Reversible schema change: add field/model/block, rename field, toggle `required`, add/tighten validation, reorder fieldsets | Ask _"Do you want this as reviewable migration, or direct mutation against sandbox?"_ — answer, not first-loaded skill, decides owner. Lean to migration when repo uses migrations or user is on secondary branch; direct mutation fine for quick sandbox iteration. Default to migration only when user has no preference AND repo shows migration conventions (`migrations/` directory, prior migration commits). |
 | Explicit one-off or opt-out ("just patch this", "without migrations workflow", "don't scaffold migrations") | Honor direct mutation. Don't re-suggest migrations unless change turns out destructive. |
 | Content operation: publish/unpublish, delete individual records, fix slugs, bulk field value updates, re-tag uploads | No migration needed. |

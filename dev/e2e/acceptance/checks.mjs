@@ -6,8 +6,11 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
 import { validate } from 'datocms-structured-text-utils';
-import { chromium } from '../catalog/plugin/node_modules/playwright/index.mjs';
-import { vercelStegaCombine } from '../catalog/web/node_modules/@vercel/stega/dist/index.js';
+
+// The catalog fixtures install these packages. Load them only in the checks that use them, so the
+// other checks run without that installation.
+const loadPlaywright = () => import('../catalog/plugin/node_modules/playwright/index.mjs');
+const loadStega = () => import('../catalog/web/node_modules/@vercel/stega/dist/index.js');
 
 const require = createRequire(import.meta.url);
 const { Parser } = require('@oclif/core');
@@ -78,6 +81,7 @@ async function browserCode(workspace, contents, callback) {
   const optionalPeer = '@mux/mux-player-react/lazy';
   const bundle = await build({ stdin: { contents, resolveDir: workspace, loader: 'tsx' }, bundle: true, write: false, platform: 'browser', format: 'iife', jsx: 'automatic', external: [optionalPeer], loader: { '.css': 'empty', '.png': 'dataurl', '.svg': 'dataurl' }, define: { 'process.env.NODE_ENV': '"production"' } });
   assert.ok(!bundle.outputFiles[0].text.includes(optionalPeer));
+  const { chromium } = await loadPlaywright();
   const browser = await chromium.launch({ headless: true, channel: process.env.E2E_BROWSER_CHANNEL ?? 'chrome' });
   const context = await browser.newContext();
   await context.route('**/*', route => route.abort());
@@ -99,6 +103,7 @@ async function browserCode(workspace, contents, callback) {
 }
 
 export async function checkLinks(workspace) {
+  const { vercelStegaCombine } = await loadStega();
   return browserCode(workspace, `import React from 'react';import {createRoot} from 'react-dom/client';import {flushSync} from 'react-dom';import {createController} from '@datocms/content-link';import Collection from './src/components/Collection.tsx';
   const root=createRoot(document.getElementById('app'));let controller;window.show=(entries)=>{controller?.dispose();flushSync(()=>root.render(<Collection entries={entries}/>));controller=createController();};`, async page => {
     const evidence = [];
@@ -142,6 +147,7 @@ export async function checkCounter(workspace) {
 }
 
 export async function checkNotice(workspace) {
+  const { vercelStegaCombine } = await loadStega();
   return browserCode(workspace, `import React from 'react';import {createRoot} from 'react-dom/client';import {flushSync} from 'react-dom';import {createController} from '@datocms/content-link';import NoticeBanner from './src/components/NoticeBanner.tsx';
   const root=createRoot(document.getElementById('app'));let controller;window.show=(notice)=>{controller?.dispose();flushSync(()=>root.render(<NoticeBanner notice={notice}/>));controller=createController();};`, async page => {
     const evidence = [];

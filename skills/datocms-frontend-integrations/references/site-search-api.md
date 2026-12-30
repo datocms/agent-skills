@@ -20,10 +20,25 @@ Use this reference when you need DatoCMS Site Search outside the packaged React/
 Before a search UI can work, the Dato project needs:
 
 1. A **Search Index**
-2. A dedicated **role** with `can_perform_site_search` enabled
-3. An **API token** associated with that role
+2. A dedicated search **API token**
 
-Use a dedicated public-facing search token for client-side search requests. Site Search uses a CMA endpoint, so the **token** needs `can_access_cma: true`; disabling that transport gate returns 401 even when its role grants search. Keep `can_access_cda` and `can_access_cda_preview` false. Keep write, upload, configuration-management and trigger permissions disabled; never expose an administrator or write-capable token in the browser, nor the site's read-only token: it reads every record, drafts included.
+Prefer the built-in type `site_search`: it searches and reads no record or asset (it can read the schema), needs no role, and works on projects with [fixed roles and API tokens](../../datocms-cma/references/access-control.md#fixed-roles-and-api-tokens):
+
+```ts
+await client.accessTokens.create({
+  name: 'Site Search',
+  hardcoded_type: 'site_search',
+  can_access_cda: false,
+  can_access_cda_preview: false,
+  can_access_cma: true, // Site Search is a CMA endpoint: without it, 401
+});
+```
+
+Never use the site's read-only token (type `readonly`) in the browser: it searches too, but reads every record, drafts included. Same for any token that can write.
+
+### Search token with a custom role
+
+Only where the type isn't assignable (`INVALID_ACCESS_TOKEN_TYPE`, legacy per-project plans), or to keep an existing setup: a dedicated role with `can_perform_site_search`, and a token with that role and the same three flags. Keep write, upload, configuration-management and trigger permissions disabled.
 
 CMA record reads can also be allowed by the token's role. Under **Configuration → Content permissions**, limit **View** access to the intended models (e.g. Posts only), removing broader or inherited grants in each accessible environment. These rules scope CMA reads; limit crawl/index scope separately to restrict search results.
 
@@ -33,7 +48,7 @@ Always pass `search_index_id` explicitly, even if the project currently has a si
 
 ## Search index provisioning via CMA
 
-Search-index creation belongs on a trusted server or one-shot setup script using a CMA-capable token:
+Search-index creation belongs on a trusted server or in a one-shot setup script, with a login or token that has the permissions below. No built-in token type has them: on projects with fixed API tokens run it with `cma:script` as an owner or an Admin (`client` is ready there, skip `buildClient`):
 
 ```ts
 import { buildClient } from '@datocms/cma-client-node';
@@ -54,7 +69,7 @@ await client.searchIndexes.trigger(searchIndex.id);
 
 `frontend_url` is the crawl start point: the deployed public site (the crawler can't reach localhost).
 
-Provisioning token's role needs: `can_manage_search_indexes` (create/edit indexes), `can_manage_users` (create/edit roles), `can_manage_access_tokens` (tokens). Manual re-index (`trigger`) is gated by the role's `positive_search_index_permissions`, not `can_manage_search_indexes`. On a permission failure, name the missing one.
+Provisioning role needs: `can_manage_search_indexes` (create/edit indexes), `can_manage_access_tokens` (tokens), `can_manage_users` (only to create/edit a custom role). Manual re-index (`trigger`) is gated by the role's `positive_search_index_permissions`, not `can_manage_search_indexes`. On a permission failure, name the missing one.
 
 Useful CMA methods:
 
@@ -140,5 +155,5 @@ Keep the helper responsible for pagination math and API calling. Keep the route 
 
 - The only token in the browser is the search-only one; never one that can read records or write
 - Always pass `search_index_id`
-- Keep search tokens read-only and scoped to Site Search
+- Keep search tokens scoped to Site Search
 - Treat missing token values or missing index ids as a `scaffolded` result
